@@ -257,7 +257,8 @@ from the registered marketplace folder for as long as a session runs, so
 `registeredPackage` (`packages/asana-sessions/src/setup.js`) registers the
 Claude plugin through `current`. Codex copies plugins into its own cache, so
 it registers the real directory. The installer runs `setup --refresh` after
-each install, then prunes old install directories. Core asanamate already
+each install, then prunes old install directories only if refresh succeeds.
+Failed provider checks preserve old directories. Core asanamate already
 builds a Homebrew cask (`homebrew_casks` in `.goreleaser.yaml`), but
 `skip_upload` stays on until `sadmachine/homebrew-tap` and
 `HOMEBREW_TAP_TOKEN` exist.

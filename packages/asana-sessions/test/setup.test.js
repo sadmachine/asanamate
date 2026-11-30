@@ -25,6 +25,49 @@ function entry(name, fields = {}) {
   return { id: PLUGIN_ID, pluginId: PLUGIN_ID, version: '0.1.0', enabled: true, readFromFolder: path, source: { path }, ...fields };
 }
 
+test('plugin status scopes Codex listing to its owned marketplace', async () => {
+  for (const name of ['claude', 'codex']) {
+    const c = context(name, { entry: entry(name) });
+    const exec = c.exec;
+    c.exec = async (command, args, env) => {
+      if (command === 'codex' && args[0] === 'plugin' && !args.includes('--marketplace')) {
+        return { ok: false, stdout: '', stderr: 'unrelated marketplace unavailable' };
+      }
+      return exec(command, args, env);
+    };
+    assert.equal((await pluginStatus(name, c)).state, 'ready');
+    assert.deepEqual(c.calls.find((call) => call[1] === 'plugin'), name === 'codex'
+      ? ['codex', 'plugin', 'list', '--marketplace', 'asana-sessions', '--json']
+      : ['claude', 'plugin', 'list', '--json']);
+  }
+});
+
+test('refresh fails on provider errors so the installer cannot prune registrations', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'asana-sessions-refresh-error-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await symlink(join(pkg, 'bin/asana-sessions.js'), join(dir, 'asana-sessions'));
+  for (const afterRegistration of [false, true]) {
+    const c = context('codex', { entry: entry('codex', { version: '0.0.1' }) });
+    c.env.PATH = dir;
+    const exec = c.exec;
+    let listings = 0;
+    c.exec = async (command, args, env) => {
+      if (command === 'codex' && args[0] === 'plugin' && args[1] === 'list' &&
+          ++listings > (afterRegistration ? 1 : 0)) {
+        return { ok: false, stdout: '', stderr: 'marketplace unavailable' };
+      }
+      return exec(command, args, env);
+    };
+    assert.equal(await refresh(c), 1);
+    assert.match(c.output, /codex: error: codex plugin list failed: marketplace unavailable/);
+    const registrations = c.calls.filter((call) => call[1] === 'plugin' && call[2] === 'add');
+    assert.equal(registrations.length, afterRegistration ? 1 : 0);
+  }
+  const incompatible = context('codex', { version: '0.1.0' });
+  incompatible.env.PATH = dir;
+  assert.equal(await refresh(incompatible), 1);
+});
+
 test('plugin status distinguishes missing, incompatible, registered, stale, disabled and trust', async () => {
   assert.equal((await pluginStatus('codex', context('codex', { missing: true }))).state, 'missing');
   assert.equal((await pluginStatus('codex', context('codex', { version: '0.1.0' }))).state, 'incompatible');

@@ -19,7 +19,7 @@ async function fixture(t) {
   return { root, prefix, command, library };
 }
 
-async function archive(root, version, { lockVersion = version, link } = {}) {
+async function archive(root, version, { lockVersion = version, link, refreshStatus = 0 } = {}) {
   const source = join(root, version);
   const pkg = join(source, 'package');
   await mkdir(join(pkg, 'bin'), { recursive: true });
@@ -29,7 +29,7 @@ async function archive(root, version, { lockVersion = version, link } = {}) {
     name: manifest.name, version: lockVersion, lockfileVersion: 3,
     packages: { '': { ...manifest, version: lockVersion } },
   }));
-  await writeFile(join(pkg, 'bin', 'asana-sessions.js'), `#!/usr/bin/env node\nconsole.log(${JSON.stringify(version)});\n`);
+  await writeFile(join(pkg, 'bin', 'asana-sessions.js'), `#!/usr/bin/env node\nif (process.argv[2] === 'setup') process.exit(${refreshStatus});\nconsole.log(${JSON.stringify(version)});\n`);
   if (link) await symlink(link, join(pkg, 'escape'));
   const path = join(root, `${version}.tgz`);
   execFileSync('tar', ['-czf', path, '-C', source, 'package']);
@@ -108,6 +108,24 @@ test('failed dependency installation preserves command and cleans staging files'
   assert.equal(await readlink(command), old);
   assert.deepEqual(await readdir(library), directories);
   assert.deepEqual(await readdir(dirname(command)), ['asana-sessions']);
+});
+
+test('failed plugin refresh keeps old installations and the new command', async (t) => {
+  const { root, prefix, command, library } = await fixture(t);
+  const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
+  for (const version of ['0.0.1', '0.0.2']) {
+    const result = install(await archive(root, version), prefix);
+    assert.equal(result.status, 0, result.stderr);
+    const directory = dirname(dirname(await realpath(command)));
+    await utimes(directory, old, old);
+  }
+  const before = await readdir(library);
+  const result = install(await archive(root, '0.0.3', { refreshStatus: 1 }), prefix);
+  assert.match(result.stderr, /Plugin refresh failed; run asana-sessions setup/);
+  assert.equal(execFileSync(process.execPath, [command], { encoding: 'utf8' }), '0.0.3\n');
+  const after = await readdir(library);
+  assert.equal(after.length, before.length + 1);
+  for (const name of before) assert.ok(after.includes(name), `${name} must survive a failed refresh`);
 });
 
 test('installer refuses to replace ordinary files or directories', async (t) => {

@@ -1,0 +1,28 @@
+packages/asana-sessions/test/install.test.js
+  s_2eefa9c5dba5c7::t_cfd8f751b36f2b 22,32,113-128
+  s_2eefa9c5dba5c7::t_a39f51b289fab8 129-130
+packages/asana-sessions/src/setup.js
+  s_2eefa9c5dba5c7::t_e3a6efed3da09d 30,41-42,114-115,293-295
+docs/deferred-ideas.md
+  s_2eefa9c5dba5c7::t_cfd8f751b36f2b 260-261
+packages/asana-sessions/CHANGELOG.md
+  s_2eefa9c5dba5c7::t_cfd8f751b36f2b 5-7
+packages/asana-sessions/test/setup.test.js
+  s_2eefa9c5dba5c7::t_6c5e2172499671 28-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2ba3e7ded905476adf23156ca5b65b437d8d506f",
+  "prompts": {},
+  "sessions": {
+    "s_2eefa9c5dba5c7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d0d-5d89-7e83-a785-90dfa593b242",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

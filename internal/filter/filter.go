@@ -13,7 +13,7 @@
 //
 // The other keys read values the caller supplies through Env.Lookup: agent
 // (the linked agents' states), branch (a branch saved for the ticket or set
-// in its branch field), git (dirty or unpushed work on that branch), new
+// in its branch field), git (dirty, unpushed, or gone upstream on that branch), new
 // (what arrived since you last looked at the ticket), waiting (what the
 // ticket waits on), pr (its pull requests' states), and checks and review
 // (its open and draft pull requests' checks and reviews).

@@ -605,10 +605,14 @@ Space-separated terms, all of which must match:
 - `branch:any` matches a ticket with a branch saved for it (**Set branch**) or
   set in its `branch_field`; `branch:none` one whose branch falls back to its
   ID field or title slug; `branch:<name>` that exact branch
-- `git:dirty` matches a ticket whose branch has uncommitted files and
-  `git:unpushed` one with commits not pushed (or no upstream), in the working
-  trees the [Feed panel](#feed-panel)'s git check finds; `git:any` either,
-  `git:none` neither. They update when that check runs
+- `git:dirty` matches a ticket whose branch has uncommitted files,
+  `git:unpushed` one with commits ahead of its upstream (or no configured
+  upstream), and `git:gone` one whose configured upstream no longer exists
+  locally, in the working trees the [Feed panel](#feed-panel)'s git check
+  finds. Deleted upstreams do not count as unpushed work or make a clean
+  branch Active in the default state grouping. Run `git fetch --prune` to
+  detect remote deletions; the check does not fetch. `git:any` matches any
+  of these states, `git:none` none. They update when that check runs
 - `blocked:any` matches a ticket waiting on a dependency that is still open,
   `blocked:none` one that is not
 - `new:` matches what reached one of your tickets since you last opened it

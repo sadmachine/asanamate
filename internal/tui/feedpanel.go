@@ -200,7 +200,8 @@ func (m *Model) checkGit() tea.Cmd {
 
 // gitItems reports each target's pending work, once per working tree, how
 // many working trees have commits not pushed, and each ticket's git filter
-// values: dirty for uncommitted files, unpushed for commits not pushed.
+// values: dirty for uncommitted files, unpushed for commits not pushed,
+// gone for a configured upstream that no longer exists locally.
 func gitItems(ctx context.Context, targets []gitTarget) (items []feed.Item, unpushed int, states map[string][]string) {
 	// found holds each working tree's git values, so tickets sharing one all
 	// get them while its items appear once.
@@ -230,6 +231,9 @@ func gitItems(ctx context.Context, targets []gitTarget) (items []feed.Item, unpu
 						unpushed++
 						values = append(values, gitUnpushed)
 					}
+					if p.UpstreamGone {
+						values = append(values, gitGone)
+					}
 				}
 				found[wt] = values
 			}
@@ -247,6 +251,7 @@ func gitItems(ctx context.Context, targets []gitTarget) (items []feed.Item, unpu
 const (
 	gitDirty    = "dirty"
 	gitUnpushed = "unpushed"
+	gitGone     = "gone"
 )
 
 // gitStates is t's git filter values from the last git check.

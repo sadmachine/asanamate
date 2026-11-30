@@ -162,17 +162,22 @@ func TestBlockedAndGitTerms(t *testing.T) {
 		if t.GID == "b" {
 			return []string{"dirty", "unpushed"}
 		}
+		if t.GID == "c" {
+			return []string{"gone"}
+		}
 		return nil
 	}
 	env := Env{Lookup: map[string]func(asana.Task) []string{KeyGit: git}}
 	for q, want := range map[string]string{
-		"blocked:any":  "b",
-		"blocked:none": "cf",
-		"git:dirty":    "b",
-		"git:unpushed": "b",
-		"git:any":      "b",
-		"git:none":     "cf",
-		"-git:dirty":   "cf",
+		"blocked:any":   "b",
+		"blocked:none":  "cf",
+		"git:dirty":     "b",
+		"git:unpushed":  "b",
+		"git:gone":      "c",
+		"git:any":       "bc",
+		"git:none":      "f",
+		"-git:dirty":    "cf",
+		"-git:unpushed": "cf",
 	} {
 		got := ""
 		for _, task := range Parse(q).Apply([]asana.Task{blocked, cleared, free}, env) {

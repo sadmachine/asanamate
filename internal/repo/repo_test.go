@@ -281,6 +281,30 @@ func TestPendingWork(t *testing.T) {
 	if p, err := PendingWork(context.Background(), clone); err != nil || !p.NoUpstream || p.CommitAt.IsZero() {
 		t.Fatalf("no upstream = %+v, %v", p, err)
 	}
+	git("-C", clone, "push", "-q", "-u", "origin", "feat/x")
+	git("-C", clone, "push", "-q", "origin", "--delete", "feat/x")
+	git("-C", clone, "fetch", "-q", "--prune")
+	p, err = PendingWork(context.Background(), clone)
+	if err != nil || !p.UpstreamGone || p.NoUpstream || p.Unpushed != 0 || !p.CommitAt.IsZero() || p.Uncommitted != 1 {
+		t.Fatalf("deleted upstream with dirty files = %+v, %v", p, err)
+	}
+	git("-C", clone, "clean", "-q", "-f")
+	if p, err := PendingWork(context.Background(), clone); err != nil || !p.UpstreamGone || !p.Empty() {
+		t.Fatalf("deleted upstream without pending work = %+v, %v", p, err)
+	}
+	git("-C", clone, "branch", "--unset-upstream")
+	if p, err := PendingWork(context.Background(), clone); err != nil || p.UpstreamGone || !p.NoUpstream || p.Empty() {
+		t.Fatalf("unset upstream = %+v, %v", p, err)
+	}
+	git("-C", clone, "switch", "-q", "--detach")
+	if p, err := PendingWork(context.Background(), clone); err != nil || p.UpstreamGone || !p.NoUpstream || p.CommitAt.IsZero() {
+		t.Fatalf("detached HEAD = %+v, %v", p, err)
+	}
+	empty := filepath.Join(dir, "empty")
+	git("init", "-q", empty)
+	if p, err := PendingWork(context.Background(), empty); err != nil || p.UpstreamGone || !p.Empty() {
+		t.Fatalf("unborn branch = %+v, %v", p, err)
+	}
 	if _, err := PendingWork(context.Background(), filepath.Join(dir, "missing")); err == nil {
 		t.Fatal("missing tree: want an error")
 	}

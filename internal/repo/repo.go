@@ -141,11 +141,12 @@ func Worktree(repoPath, branch string) string {
 
 // Pending is the work in a working tree that is not on its remote yet.
 type Pending struct {
-	Uncommitted int       // changed or untracked files
-	ChangedAt   time.Time // newest modification time among them
-	Unpushed    int       // commits ahead of the upstream
-	NoUpstream  bool      // the branch tracks no upstream, so nothing is pushed
-	CommitAt    time.Time // time of the newest commit, when unpushed or untracked
+	Uncommitted  int       // changed or untracked files
+	ChangedAt    time.Time // newest modification time among them
+	Unpushed     int       // commits ahead of the upstream
+	NoUpstream   bool      // the branch has no configured upstream
+	UpstreamGone bool      // the configured upstream no longer exists locally
+	CommitAt     time.Time // time of the newest commit, when ahead or no upstream is configured
 }
 
 // Empty reports whether nothing is waiting to be committed or pushed.
@@ -178,7 +179,27 @@ func PendingWork(ctx context.Context, path string) (Pending, error) {
 		}
 	}
 	if ahead, err := git("rev-list", "--count", "@{upstream}..HEAD"); err != nil {
+		// An unresolved upstream can be unconfigured or deleted. Only the
+		// former means the branch has not been pushed.
+		refs, lookupErr := git("for-each-ref", "--format=%(HEAD) %(upstream) %(upstream:track)", "refs/heads")
+		if lookupErr != nil {
+			return p, fmt.Errorf("git for-each-ref in %s: %w", path, lookupErr)
+		}
 		p.NoUpstream = true
+		for _, line := range strings.Split(refs, "\n") {
+			fields := strings.Fields(line)
+			if len(fields) == 0 || fields[0] != "*" {
+				continue
+			}
+			if len(fields) > 1 {
+				p.NoUpstream = false
+				p.UpstreamGone = len(fields) == 3 && fields[2] == "[gone]"
+				if !p.UpstreamGone {
+					return p, fmt.Errorf("git rev-list in %s: %w", path, err)
+				}
+			}
+			break
+		}
 	} else if p.Unpushed, err = strconv.Atoi(strings.TrimSpace(ahead)); err != nil {
 		return p, fmt.Errorf("git rev-list in %s: %w", path, err)
 	}

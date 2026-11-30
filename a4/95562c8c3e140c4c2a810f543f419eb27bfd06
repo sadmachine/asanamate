@@ -1,0 +1,44 @@
+docs/specs/11-feed-panel.md
+  s_1785e5123161b3::t_a48066a5ba5e84 75-78
+internal/tui/feedpanel_test.go
+  s_1785e5123161b3::t_70b0c7f2b69122 313-334
+internal/whatsnew/unreleased/git-gone.md
+  s_1785e5123161b3::t_a48066a5ba5e84 1-7
+internal/filter/filter_test.go
+  s_1785e5123161b3::t_c83db95884635b 165-167,180
+  s_1785e5123161b3::t_cb3d8798fa7693 172-179
+internal/tui/rulegroups_test.go
+  s_1785e5123161b3::t_70b0c7f2b69122 53-56
+internal/tui/filterhelp.go
+  s_1785e5123161b3::t_a48066a5ba5e84 106
+internal/repo/repo_test.go
+  s_1785e5123161b3::t_70b0c7f2b69122 284-298
+  s_1785e5123161b3::t_c83db95884635b 299-307
+internal/filter/filter.go
+  s_1785e5123161b3::t_a48066a5ba5e84 16
+internal/repo/repo.go
+  s_1785e5123161b3::t_cb3d8798fa7693 144-149
+  s_1785e5123161b3::t_a48066a5ba5e84 182-187,189-202
+README.md
+  s_1785e5123161b3::t_a48066a5ba5e84 608-615
+internal/tui/feedpanel.go
+  s_1785e5123161b3::t_a15cccf05cef72 254
+  s_1785e5123161b3::t_a48066a5ba5e84 203-204,234-235
+  s_1785e5123161b3::t_4601a77158ef24 236
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a495562c8c3e140c4c2a810f543f419eb27bfd06",
+  "prompts": {},
+  "sessions": {
+    "s_1785e5123161b3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d34-052a-7610-956c-d24914cf812c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

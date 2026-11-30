@@ -103,7 +103,7 @@ func (m *Model) filterHelpView() string {
 		key("agent:any  agent:none  agent:<state>") + " filter linked agents\n" +
 		dimStyle.Render("States: waiting, working, completed, idle, unknown") + "\n" +
 		key("branch:any  branch:none  branch:<name>") + " filter saved branches\n" +
-		key("git:dirty  git:unpushed  git:any  git:none") + " filter work on the branch\n" +
+		key("git:dirty  git:unpushed  git:gone  git:any  git:none") + " filter branch state\n" +
 		key("blocked:any  blocked:none") + " filter open dependencies\n" +
 		key("new:ticket  new:change  new:comment  new:mention  new:assigned") + " since you looked\n" +
 		key("waiting:reply") + " your comment is the newest\n" +

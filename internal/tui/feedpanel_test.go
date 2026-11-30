@@ -310,6 +310,28 @@ func TestGitItemsReportPendingWork(t *testing.T) {
 	if len(m.feed.git) == 0 {
 		t.Fatal("a stale git check replaced a newer one")
 	}
+	for _, args := range [][]string{
+		{"-C", main, "remote", "add", "origin", main},
+		{"-C", main, "update-ref", "refs/remotes/origin/feat/x", "HEAD"},
+		{"-C", wt, "branch", "--set-upstream-to=origin/feat/x"},
+		{"-C", main, "update-ref", "-d", "refs/remotes/origin/feat/x"},
+	} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, out)
+		}
+	}
+	items, n, states = gitItems(context.Background(), targets)
+	if got := itemTexts(wrapRows(items)); !slices.Equal(got, []string{"1 uncommitted file"}) || n != 0 ||
+		!maps.EqualFunc(states, map[string][]string{"1": {gitDirty, gitGone}, "2": {gitDirty, gitGone}}, slices.Equal) {
+		t.Fatalf("deleted upstream with dirty files = %q, %d unpushed, states %v", got, n, states)
+	}
+	if err := os.Remove(filepath.Join(wt, "a.txt")); err != nil {
+		t.Fatal(err)
+	}
+	items, n, states = gitItems(context.Background(), targets)
+	if len(items) != 0 || n != 0 || !maps.EqualFunc(states, map[string][]string{"1": {gitGone}, "2": {gitGone}}, slices.Equal) {
+		t.Fatalf("deleted upstream = %+v, %d unpushed, states %v", items, n, states)
+	}
 }
 
 func wrapRows(items []feed.Item) []feedRow {

@@ -72,7 +72,10 @@ ccmux, Hub, or any future plugin.
     the newest changed file's modification time, in the warn tone.
   - **Unpushed commits:** `2 unpushed commits · <ticket title>`, timed at
     the newest unpushed commit, in the warn tone. A branch with no upstream
-    reports `not pushed` instead.
+    reports `not pushed` instead. A branch whose configured upstream no
+    longer exists locally has the `git:gone` filter state and reports no
+    unpushed commits; its uncommitted files still appear. Remote deletions
+    become visible after a fetch with pruning; the check does not fetch.
 
   Its summary counts affected branches, such as `2 unpushed`. It runs on
   `feed.refresh_interval`, with each git command bounded by the feed

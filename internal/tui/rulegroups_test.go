@@ -50,4 +50,8 @@ func TestStateGroupingRegroupsOnGitChecks(t *testing.T) {
 	if m.visible[0].GID != "1" || m.groups[0] != "Active" {
 		t.Fatalf("a dirty branch must move its ticket to Active: %q", m.groups)
 	}
+	m.Update(gitMsg{seq: m.feed.gitSeq, states: map[string][]string{"1": {gitGone}}})
+	if !slices.Equal(m.groups, []string{"Blocked", "Ready", config.OtherSection}) {
+		t.Fatalf("a deleted upstream must not keep its ticket Active: %q", m.groups)
+	}
 }

@@ -27,6 +27,7 @@ const NATIVE = {
   claude: {
     label: 'Claude Code',
     stable: true,
+    list: ['plugin', 'list', '--json'],
     register: (root) => [['plugin', 'marketplace', 'add', root], ['plugin', 'install', PLUGIN_ID]],
     unregister: [['plugin', 'uninstall', PLUGIN_ID], ['plugin', 'marketplace', 'remove', MARKETPLACE]],
     next: 'Start a new Claude Code session, or run /reload-plugins in an open one, to load the hooks and skill.',
@@ -37,6 +38,8 @@ const NATIVE = {
   },
   codex: {
     label: 'Codex',
+    // Unfiltered listing also queries unrelated and remote marketplaces.
+    list: ['plugin', 'list', '--marketplace', MARKETPLACE, '--json'],
     register: (root) => [['plugin', 'marketplace', 'add', root], ['plugin', 'add', PLUGIN_ID]],
     unregister: [['plugin', 'remove', PLUGIN_ID], ['plugin', 'marketplace', 'remove', MARKETPLACE]],
     next: 'Start Codex, run /hooks, then review and trust the asana-sessions prompt, PostToolUse, and Stop hooks; Codex skips untrusted plugin hooks.',
@@ -108,12 +111,12 @@ export async function pluginStatus(name, c, version) {
   if (older(v, semver(TESTED[name]))) {
     return { state: 'incompatible', detail: `${name} ${v.join('.')} is older than the tested ${TESTED[name]}` };
   }
-  const listed = await exec(name, ['plugin', 'list', '--json'], c.env);
+  const native = NATIVE[name];
+  const listed = await exec(name, native.list, c.env);
   const data = json(listed);
   if (!listed.ok || data === undefined) {
     return { state: 'error', detail: `${name} plugin list failed: ${firstLine(listed)}` };
   }
-  const native = NATIVE[name];
   const entries = native.entries(data);
   const entry = Array.isArray(entries) ? entries.find((e) => (e?.id ?? e?.pluginId) === PLUGIN_ID) : undefined;
   if (!entry) {
@@ -287,6 +290,9 @@ export async function refresh(c) {
       s = await pluginStatus(name, c);
     }
     say(`${name}: ${s.state}: ${s.detail}`);
+    // A successful refresh lets the installer prune old source directories.
+    // Unknown or incompatible registrations must keep their files.
+    failed ||= ['error', 'incompatible'].includes(s.state);
   }
   return failed ? 1 : 0;
 }

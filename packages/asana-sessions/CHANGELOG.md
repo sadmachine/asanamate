@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Check only the asana-sessions marketplace in Codex so unrelated marketplace
+  requests cannot stall plugin refresh or doctor. Failed provider checks stop
+  the installer from pruning old plugin source directories.
 - Update the shipped `hono` (4.13.18) and `@hono/node-server` (2.1.8)
   dependencies to fix published vulnerabilities.
 

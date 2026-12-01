@@ -7,6 +7,8 @@
   the installer from pruning old plugin source directories.
 - Update the shipped `hono` (4.13.18) and `@hono/node-server` (2.1.8)
   dependencies to fix published vulnerabilities.
+- Update the shipped `cross-spawn` (7.1.2) dependency to fix
+  GHSA-ghv9-86vm-4v8m.
 
 ## 0.1.5
 

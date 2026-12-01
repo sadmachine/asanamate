@@ -57,6 +57,10 @@ func (m *Model) mode() (name string, pill lipgloss.Style, hints [][2]string) {
 				hints = append(hints, [2]string{open, "show all"})
 			} else if strings.HasPrefix(m.fieldKey, prKeyPrefix) {
 				hints = append(hints, [2]string{open, "open pull request"})
+			} else if m.fieldKey == parentKey {
+				hints = append(hints, [2]string{open, "open parent"})
+			} else if isLinkKey(m.fieldKey) {
+				hints = append(hints, [2]string{open, "open ticket"}, [2]string{keyLabel("main", "complete"), "complete / reopen"})
 			} else if t, ok := m.selectedDetail(); ok && m.selectedComment(t) != nil {
 				hint := "comment menu"
 				if m.clipped[m.fieldKey] {

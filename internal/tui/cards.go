@@ -32,6 +32,13 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 	m.fieldLines, m.fieldEnds, m.clipped = map[string]int{}, map[string]int{}, map[string]bool{}
 	m.commentText = map[string]hitArea{}
 	head := m.titleHead(t, width)
+	m.cardTargets = m.cardTargets[:0]
+	if t.Parent != nil {
+		head = m.parentLine(*t.Parent, width) + "\n" + head
+		m.fieldLines[titleKey]++
+		m.fieldEnds[titleKey]++
+		m.cardTargets = append(m.cardTargets, parentKey)
+	}
 	if line := m.branchLine(t.Task, width); line != "" {
 		head += "\n" + line
 	}
@@ -43,7 +50,7 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 		head += "\n" + ansi.Truncate(line, width, "…")
 	}
 	fields := m.fieldTargets(t)
-	m.cardTargets = append(m.cardTargets[:0], fields[:len(fields)-1]...)
+	m.cardTargets = append(m.cardTargets, fields[:len(fields)-1]...)
 	var agentLines []string
 	for _, a := range m.viewAgents(t.Task) {
 		agentLines = append(agentLines, m.agentLabel(a, stateStyles[a.State].Bold(true))+dimStyle.Render(" — "+ticket.OneLine(filepath.Base(a.Path))))
@@ -68,7 +75,7 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 		m.fieldLines[otherAgentsKey] = line + len(agentLines) - 1
 		m.cardTargets = append(m.cardTargets, otherAgentsKey)
 	}
-	subtaskTitle, subtasks := m.subtasks(t)
+	subtaskTitle := m.subtaskTitle(t)
 	// flash names the section to draw in the accent color: boxed sections
 	// color their border; open ones get the reader's margin bar, from
 	// m.flashLines.
@@ -115,6 +122,16 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 			m.cardTargets = append(m.cardTargets, key)
 		}
 	}
+	// addLinks adds a section of linked tickets, a target per ticket under
+	// its heading, when there are any.
+	addLinks := func(key, title, prefix string, tasks []asana.Task) {
+		if len(tasks) == 0 {
+			return
+		}
+		add(key, title, m.linkRows(prefix, tasks, width))
+		m.markLinks(prefix, tasks, m.fieldLines[key]+1)
+	}
+	addSubtasks := func() { addLinks("section:subtasks", subtaskTitle, subtaskKeyPrefix, t.Subtasks) }
 	if m.readerView == config.ViewStreamlined {
 		// The details go in rows of chips: built-in fields under the
 		// head, custom fields under a Fields rule.
@@ -129,7 +146,7 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 			m.flashLines = [2]int{chipTop, lipgloss.Height(strings.Join(blocks, "\n\n")) - 1}
 		}
 		addSince()
-		if width >= sideBySideW && len(agentLines) > 0 && subtasks != "" {
+		if width >= sideBySideW && len(agentLines) > 0 && len(t.Subtasks) > 0 {
 			top := lipgloss.Height(strings.Join(blocks, "\n\n")) + 1
 			leftW := (width - 1) / 2
 			rightW := width - leftW - 1
@@ -138,18 +155,19 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 			m.cardTargets = append(m.cardTargets, agentsKey)
 			markOthers(top + 1)
 			key := "section:subtasks"
-			list := m.card(subtaskTitle, wrap(subtasks, rightW-4), rightW, m.fieldKey == key, flash == key)
+			list := m.card(subtaskTitle, m.linkRows(subtaskKeyPrefix, t.Subtasks, rightW-4), rightW, m.fieldKey == key, flash == key)
 			m.fieldLines[key], m.fieldEnds[key] = top, top+lipgloss.Height(list)-1
 			m.cardTargets = append(m.cardTargets, key)
+			m.markLinks(subtaskKeyPrefix, t.Subtasks, top+1)
 			blocks = append(blocks, lipgloss.JoinHorizontal(lipgloss.Top, agents, " ", list))
 		} else {
 			add(agentsKey, "Agents", cutLines(agentLines, width))
 			markOthers(m.fieldLines[agentsKey] + 1)
-			add("section:subtasks", subtaskTitle, wrap(subtasks, width))
+			addSubtasks()
 		}
 		addPRs()
 		add("section:description", "Description", m.renderRich(t.HTMLNotes, width))
-	} else if width >= sideBySideW && (len(agentLines) > 0 || subtasks != "") {
+	} else if width >= sideBySideW && (len(agentLines) > 0 || len(t.Subtasks) > 0) {
 		leftW := (width - 1) / 2
 		rightW := width - leftW - 1
 		var side []string
@@ -164,11 +182,12 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 			markOthers(sideLine + 1)
 			sideLine += lipgloss.Height(card) + 1
 		}
-		if subtasks != "" {
+		if len(t.Subtasks) > 0 {
 			key := "section:subtasks"
 			m.fieldLines[key] = sideLine
 			m.cardTargets = append(m.cardTargets, key)
-			card := m.card(subtaskTitle, wrap(subtasks, rightW-4), rightW, m.fieldKey == key, flash == key)
+			m.markLinks(subtaskKeyPrefix, t.Subtasks, sideLine+1)
+			card := m.card(subtaskTitle, m.linkRows(subtaskKeyPrefix, t.Subtasks, rightW-4), rightW, m.fieldKey == key, flash == key)
 			m.fieldEnds[key] = sideLine + lipgloss.Height(card) - 1
 			side = append(side, card)
 		}
@@ -184,10 +203,10 @@ func (m *Model) renderCards(t ticket.Ticket, width int) string {
 		addSince()
 		addPRs()
 		add("section:description", "Description", m.renderRich(t.HTMLNotes, width))
-		add("section:subtasks", subtaskTitle, wrap(subtasks, width))
+		addSubtasks()
 	}
-	add("section:blocked-by", "Blocked by", wrap(refLines(t.Dependencies), width))
-	add("section:blocking", "Blocking", wrap(refLines(t.Dependents), width))
+	addLinks("section:blocked-by", "Blocked by", blockedByKeyPrefix, refTasks(t.Dependencies))
+	addLinks("section:blocking", "Blocking", blockingKeyPrefix, refTasks(t.Dependents))
 
 	var attachments []string
 	for i, a := range t.Attachments {
@@ -286,22 +305,19 @@ func truncatePath(path string, width int) string {
 	return ansi.Truncate(tail, width, "…")
 }
 
-// subtasks returns the subtasks section's title, with a progress bar, and its
-// lines; both are "" when t has none.
-func (m *Model) subtasks(t ticket.Ticket) (title, body string) {
+// subtaskTitle returns the subtasks section's title, with a progress bar;
+// "" when t has none.
+func (m *Model) subtaskTitle(t ticket.Ticket) string {
 	if len(t.Subtasks) == 0 {
-		return "", ""
+		return ""
 	}
-	lines := make([]string, len(t.Subtasks))
 	done := 0
-	for i, s := range t.Subtasks {
-		lines[i] = dimStyle.Render(m.sym.open) + " " + ticket.OneLine(s.Name)
+	for _, s := range t.Subtasks {
 		if s.Completed {
 			done++
-			lines[i] = okStyle.Render(m.sym.done) + " " + dimStyle.Strikethrough(true).Render(ticket.OneLine(s.Name))
 		}
 	}
-	return fmt.Sprintf("Subtasks %s %d/%d", m.progress(done, len(t.Subtasks)), done, len(t.Subtasks)), strings.Join(lines, "\n")
+	return fmt.Sprintf("Subtasks %s %d/%d", m.progress(done, len(t.Subtasks)), done, len(t.Subtasks))
 }
 
 // progressCells is the width of a progress bar.
@@ -428,10 +444,11 @@ func shortDate(d, today time.Time) string {
 }
 
 // detailMeta inserts the Add project row after the ticket's projects. It
-// leaves out the URL, which o and y cover, and the Status of an open ticket.
+// leaves out the URL, which o and y cover, the Status of an open ticket, and
+// the Parent, which the parent line above the title shows.
 func detailMeta(t ticket.Ticket) []ticket.Field {
 	rows := slices.DeleteFunc(t.Meta(), func(f ticket.Field) bool {
-		return f.Key == "" && (f.Label == "URL" || f.Label == "Status" && !t.Completed)
+		return f.Key == "" && (f.Label == "URL" || f.Label == "Parent" || f.Label == "Status" && !t.Completed)
 	})
 	index := -1
 	for i, f := range rows {
@@ -751,13 +768,6 @@ func (m *Model) textWidth(width int) int {
 	return width
 }
 
-func wrap(s string, width int) string {
-	if s == "" {
-		return ""
-	}
-	return lipgloss.NewStyle().Width(width).Render(s)
-}
-
 // cutLines joins lines, each cut to width with an ellipsis.
 func cutLines(lines []string, width int) string {
 	out := make([]string, len(lines))
@@ -765,14 +775,6 @@ func cutLines(lines []string, width int) string {
 		out[i] = ansi.Truncate(l, width, "…")
 	}
 	return strings.Join(out, "\n")
-}
-
-func refLines(refs []asana.Ref) string {
-	lines := make([]string, len(refs))
-	for i, r := range refs {
-		lines[i] = "- " + ticket.OneLine(r.Name)
-	}
-	return strings.Join(lines, "\n")
 }
 
 // commentTarget is the card target key of comment c at index i.

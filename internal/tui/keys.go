@@ -179,10 +179,15 @@ func handlers() map[string]handler {
 		"due":          {run: edit(editDue)},
 		"move_section": {run: edit(editSection)},
 		"assign":       {run: edit(editAssignee)},
-		"complete":     {run: edit(editComplete)},
-		"log_time":     {run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd { return m.requestMenu(m.openTime) }},
-		"attachments":  {run: menu(func(m *Model) func() { return m.openAttachments })},
-		"links":        {run: menu(func(m *Model) func() { return m.openContentLinks })},
+		"complete": {run: func(m *Model, msg tea.KeyPressMsg) tea.Cmd {
+			if cmd, ok := m.completeTarget(); ok {
+				return cmd
+			}
+			return edit(editComplete)(m, msg)
+		}},
+		"log_time":    {run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd { return m.requestMenu(m.openTime) }},
+		"attachments": {run: menu(func(m *Model) func() { return m.openAttachments })},
+		"links":       {run: menu(func(m *Model) func() { return m.openContentLinks })},
 		"open_browser": {run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd {
 			if t, ok := m.selected(); ok {
 				return openURL(t.PermalinkURL)
@@ -282,6 +287,8 @@ func (m *Model) open(tea.KeyPressMsg) tea.Cmd {
 		return m.openAgents()
 	case strings.HasPrefix(m.fieldKey, prKeyPrefix):
 		return openURL(strings.TrimPrefix(m.fieldKey, prKeyPrefix))
+	case isLinkKey(m.fieldKey):
+		return m.openLinked()
 	case m.fieldKey != "" && m.editableTarget():
 		return m.openField(m.fieldKey)
 	}

@@ -222,6 +222,13 @@ func (m *Model) toggleComplete() tea.Cmd {
 		done := c.value("complete", "", "", strconv.FormatBool(t.Completed)) != "true"
 		return m.stageChange(writeback.Change{Kind: "complete", Value: strconv.FormatBool(done)}, strconv.FormatBool(done), strconv.FormatBool(t.Completed))
 	}
+	return m.writeComplete()
+}
+
+// writeComplete completes the ticket being edited in Asana, or reopens it
+// when it is complete.
+func (m *Model) writeComplete() tea.Cmd {
+	t := m.edit.ticket
 	svc, gid, done := m.writer(), t.GID, !t.Completed
 	what, status := "reopen "+ticket.Clean(t.Name), "Reopened "+ticket.Clean(t.Name)
 	if done {

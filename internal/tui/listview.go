@@ -358,6 +358,10 @@ func (m *Model) listRow(i int, cols []int) (row []string, tail string) {
 	}
 	name = tagTitle(name, nameStyle)
 	title := dimStyle.Render(mark) + "  " + name
+	if t.Parent != nil {
+		// A subtask names its parent after its title.
+		title += dimStyle.Render("  " + m.sym.child + " " + ticket.OneLine(t.Parent.Name))
+	}
 	rc, today := m.rowContext(), m.now()
 	if m.deps.Config.List.Layout == config.LayoutMulti {
 		var parts []string

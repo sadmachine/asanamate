@@ -303,7 +303,12 @@ Activity, your recent saved views, and recent projects. Press `0`, move with
 `j`/`k`, and open one with `enter`. How the open place is grouped, sorted, or
 filtered shows in the bottom bar and changes with `b`, `B`, and `/`. Press `Z` to show or hide this panel independently of the reader.
 It hides automatically below 160 columns. In a reader at least 90 columns wide,
-the cards view puts the agents and subtasks beside the details card. The cards
+the cards view puts the agents and subtasks beside the details card. Each
+subtask row shows its due date and assignee, and `j`/`k` select each subtask,
+Blocked by, and Blocking row: `enter` opens that ticket, `x` completes or
+reopens it. A subtask shows its parent on a line above its title, which
+`enter` opens, and in the list a subtask's title is followed by its parent's
+name. The cards
 view's Comments and All tabs show the ticket's comments, or its whole activity
 with system changes such as assignment and due dates on faint lines between the
 comments; `enter` on the tabs switches them, and the choice holds until you
@@ -381,7 +386,7 @@ key press.
 | `ctrl+d`/`ctrl+u` | half page down/up in the list, or scroll the reader half a page |
 | `ctrl+f`/`ctrl+b` (or pgdown/pgup) | page down/up in the list, or scroll the reader a page |
 | `tab`/`shift+tab`, `l`/`h` | focus the next/previous pane: the Places panel (wide screens), the list, and the reader; in the cards view, entering the reader selects its first editable row, the title |
-| `enter` | in the list, open the ticket in the reader; in the reader, edit the selected row (the title opens the title editor; Add comment opens the comment editor; the Comments and All tabs switch between comments and the whole activity; Show all lists the older entries, since the cards view shows the newest `reader.comments.latest`), show a comment cut to its preview in full, or open the selected comment's menu: `e` edits, `d` deletes after confirmation, `r` reacts with an emoji (`1`-`9` pick one; picking one you reacted with removes it). Edit and Delete appear only for comments Asana allows you to edit |
+| `enter` | in the list, open the ticket in the reader; in the reader, edit the selected row (the title opens the title editor; Add comment opens the comment editor; the Comments and All tabs switch between comments and the whole activity; Show all lists the older entries, since the cards view shows the newest `reader.comments.latest`; a subtask, Blocked by, or Blocking row, or a subtask's parent line above its title, opens that ticket, keeping it in the Viewing section when the view doesn't show it), show a comment cut to its preview in full, or open the selected comment's menu: `e` edits, `d` deletes after confirmation, `r` reacts with an emoji (`1`-`9` pick one; picking one you reacted with removes it). Edit and Delete appear only for comments Asana allows you to edit |
 | `'` | jump to a section of the reader's cards view, from the list or the reader: `t` details, `a` agents, `d` description, `s` subtasks, `b` blocked by, `B` blocking, `f` attachments, `c` comments; the menu lists only the sections the ticket has, and picking one focuses the reader on it and outlines the section in the accent color for a moment |
 | `esc` | return focus to the list |
 | `0` / `1` / `2` / `3` | focus the Places panel (wide screens) / the list / the reader / the Feed panel (expanding it) |
@@ -400,7 +405,7 @@ key press.
 | `e` | edit the selected ticket: change its title or description, add a comment, move it to a section (of a project, or of My Tasks when it is yours), add or remove a project, set a custom field (text, number, date, single- or multi-select, people), assign it, mark it complete or reopen it, or set its branch (saved locally, overrides `branch_field`; empty removes it) |
 | `c` | add a comment to the selected ticket, from the list or the reader; in the comment box, `alt+v` pastes a clipboard image and `tab` then `enter` on **Files** attaches files (see [Writing back to Asana](#writing-back-to-asana)) |
 | `d` / `m` / `@` | set the due date / move to a section / assign, skipping the `e` menu |
-| `x` | mark the selected ticket complete, or reopen it when it is complete; a ticket the filter now hides stays in Viewing until you move away, so `x` again undoes it |
+| `x` | mark the selected ticket complete, or reopen it when it is complete; a ticket the filter now hides stays in Viewing until you move away, so `x` again undoes it. In the reader, on a subtask, Blocked by, or Blocking row, `x` completes or reopens that ticket instead |
 | `n` | create a ticket from a title: in the viewed project (in the selected ticket's section when the list is grouped by section), or in My Tasks assigned to you; then select it in the reader (under Viewing when the filter hides it). Set other fields with the edit keys |
 | `N` | create a subtask of the selected ticket from a title, then show the ticket in the reader |
 | `.` | run the last picked action again on the selected ticket |
@@ -598,7 +603,8 @@ Space-separated terms, all of which must match:
   full name (case-insensitive), such as `project:web[backlog]` or
   `project:web["in progress"]`; separate sections with `|` to match any of
   them, such as `-project:web[done|"in review"]`
-- `is:open`, `is:done`
+- `is:open`, `is:done`; `is:subtask` matches a subtask, so `-is:subtask`
+  hides subtasks
 - `due:overdue`, `due:today`, `due:week` (the next 7 days, today included),
   `due:none`
 - `agent:any`, `agent:none`, `agent:<state>` match linked [agents](#agents-optional)

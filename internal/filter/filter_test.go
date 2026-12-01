@@ -17,7 +17,7 @@ var (
 		Memberships:     []asana.Membership{{Project: asana.Ref{Name: "Web"}, Section: &asana.Ref{Name: "In Progress"}}},
 	}
 	done = asana.Task{
-		GID: "b", Name: "Write docs", Completed: true,
+		GID: "b", Name: "Write docs", Completed: true, Parent: &asana.Ref{GID: "p", Name: "Docs epic"},
 		Memberships: []asana.Membership{{Project: asana.Ref{Name: "Docs"}, Section: &asana.Ref{Name: "Done"}}},
 	}
 )
@@ -32,6 +32,8 @@ func TestMatch(t *testing.T) {
 		{"is:open", "a"},
 		{"is:done", "b"},
 		{"-is:done", "a"},
+		{"is:subtask", "b"},
+		{"-is:subtask", "a"},
 		{`section:"in progress"`, "a"},
 		{"section:today", "a"},
 		{"-section:done", "a"},

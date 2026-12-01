@@ -18,3 +18,5 @@ shot h-image-viewer 1100,560
 shot i-now 1600,900
 shot i-now 1600,900 '#state' j-work-state
 shot i-now 1600,900 '#reader' k-reader-title
+shot l-subtasks 1600,900
+shot l-subtasks 1600,900 '#child' m-subtask-open

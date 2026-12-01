@@ -80,8 +80,8 @@ func (m *Model) filterHelpView() string {
 	if m.width < 72 {
 		return key("Filters") + "\n\n" +
 			key("words") + " search titles\n" +
-			key("section:  project:  is:open  is:done") + "\n" +
-			key("assignee:  tag:") + " match names\n" +
+			key("section:  project:  assignee:  tag:") + "\n" +
+			key("is:open  is:done  is:subtask") + "\n" +
 			key("due:") + " overdue today week none\n" +
 			key("agent:any  agent:none  agent:<state>") + "\n" +
 			dimStyle.Render("waiting working completed idle unknown") + "\n" +
@@ -98,7 +98,7 @@ func (m *Model) filterHelpView() string {
 		key("words") + " search titles\n" +
 		key("section:  project:  assignee:  tag:") + " match names\n" +
 		key("project:<name>[<a>|<b>]") + " matches named sections of that project\n" +
-		key("is:open  is:done") + " filter completion\n" +
+		key("is:open  is:done  is:subtask") + " filter completion and subtasks\n" +
 		key("due:overdue  due:today  due:week  due:none") + " filter due dates\n" +
 		key("agent:any  agent:none  agent:<state>") + " filter linked agents\n" +
 		dimStyle.Render("States: waiting, working, completed, idle, unknown") + "\n" +

@@ -6,7 +6,8 @@
 // unassigned ones.
 // project:<name>[<section>] matches a section within that project only, by
 // exact name; project:<name>[<a>|<b>] matches any of the listed sections.
-// is:open and is:done match completion. due:overdue, due:today, due:week (the
+// is:open and is:done match completion, and is:subtask a ticket with a
+// parent task. due:overdue, due:today, due:week (the
 // next 7 days, today included), and due:none match the due date.
 // blocked:any matches a ticket waiting on an open dependency, and
 // blocked:none one that is not.
@@ -214,6 +215,8 @@ func (tm term) match(t asana.Task, env Env) bool {
 			return !t.Completed
 		case "done":
 			return t.Completed
+		case "subtask":
+			return t.Parent != nil
 		}
 		return false
 	case "due":

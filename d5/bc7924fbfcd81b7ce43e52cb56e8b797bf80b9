@@ -1,0 +1,50 @@
+internal/tui/ticketlinks.go
+  s_383d19f58eca7f::t_92c5f563a862d2 1-151
+internal/asana/api.go
+  s_383d19f58eca7f::t_126b6d58e2257b 15-16,75
+internal/tui/statusline.go
+  s_383d19f58eca7f::t_e28e2720655c14 60-63
+README.md
+  s_383d19f58eca7f::t_46c2f0b2cd4875 606-607
+  s_383d19f58eca7f::t_20027c42988dbc 306-311,389,408
+internal/tui/edit.go
+  s_383d19f58eca7f::t_c84f503c90a332 225-231
+internal/tui/ticketlinks_test.go
+  s_383d19f58eca7f::t_61048fc0ffef4f 59
+  s_383d19f58eca7f::t_60c2d35549ac33 1-52,56-58,60-116
+  s_383d19f58eca7f::t_88e76f653ba698 53-55
+internal/tui/filterhelp.go
+  s_383d19f58eca7f::t_a17d96ad1b833a 101
+  s_383d19f58eca7f::t_e35601a2c128b4 83-84
+internal/filter/filter_test.go
+  s_383d19f58eca7f::t_ca1d5cc90326e7 20,35-36
+internal/tui/cards.go
+  s_383d19f58eca7f::t_eb247406cb6209 35-41,53,78,125-134,149,158,161,166,170,185,189-190,206,208-209,308-310,312,315,320
+  s_383d19f58eca7f::t_88e76f653ba698 447-448,451
+internal/tui/symbols.go
+  s_383d19f58eca7f::t_e1fb2381e15576 21-22,64,66,85
+internal/tui/listview.go
+  s_383d19f58eca7f::t_e28e2720655c14 361-364
+internal/whatsnew/unreleased/subtask-links.md
+  s_383d19f58eca7f::t_20027c42988dbc 1-8
+internal/filter/filter.go
+  s_383d19f58eca7f::t_46c2f0b2cd4875 9-10,218-219
+internal/tui/keys.go
+  s_383d19f58eca7f::t_c84f503c90a332 182-190,290-291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d5bc7924fbfcd81b7ce43e52cb56e8b797bf80b9",
+  "prompts": {},
+  "sessions": {
+    "s_383d19f58eca7f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03eb289e-6d09-45f7-94d4-5494cb971186",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

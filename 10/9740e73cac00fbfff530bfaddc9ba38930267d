@@ -1,0 +1,21 @@
+docs/mocks/src/render.sh
+  s_383d19f58eca7f::t_e96c8466a51ce7 21-22
+docs/mocks/src/l-subtasks.html
+  s_383d19f58eca7f::t_cc04720a076320 1-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "109740e73cac00fbfff530bfaddc9ba38930267d",
+  "prompts": {},
+  "sessions": {
+    "s_383d19f58eca7f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03eb289e-6d09-45f7-94d4-5494cb971186",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

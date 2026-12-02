@@ -5,6 +5,43 @@ section and, only when needed, a `### Changed` section; see AGENTS.md.
 Unreleased highlights wait in `unreleased/`, one file per change, until a
 release moves them here.
 
+## v0.4.10
+
+### New
+
+- **Actions refresh the ticket and can block.** When an action finishes, the
+  ticket now reloads, so a branch name or field the action wrote shows at
+  once; set `refresh = false` to skip it. Set `block = true` on a background
+  action to show a loading modal until it finishes. Try it: add
+  `block = true` to a background action in `~/.config/asanamate/actions/` and
+  run it with `a`.
+- **Find branches with deleted upstreams.** `git:gone` matches a ticket whose
+  branch's configured upstream no longer exists locally. These branches no
+  longer count as `git:unpushed` or make a clean ticket Active in the default
+  state grouping. Try it: run `git fetch --prune` in the repo, then filter
+  tickets with `/` and `git:gone`.
+- **Mention suggestions in comments.** Typing `@` and a letter in the comment
+  box suggests up to five matching people; `tab` or `enter` fills in the
+  mention. Try it: press `c` on a ticket and type `@` followed by a name.
+- **Open subtasks from their parent.** Subtask, Blocked by, and Blocking rows
+  in the reader are now selectable: `enter` opens the ticket and `x`
+  completes or reopens it. A subtask shows a line linking to its parent
+  above its title, and list rows name a subtask's parent; `-is:subtask` hides
+  subtasks. Try it: open a ticket with subtasks, press `'` then `s`, and move
+  with `j`/`k`.
+
+### Changed
+
+- **Loading modal while pickers load.** Commands that load from Asana before
+  opening a picker, menu, or image now show a loading modal instead of
+  appearing frozen, and `esc` cancels the load. Try it: press `L` to open
+  the repo links picker.
+- **Custom fields stack while selected.** In the streamlined view, selecting a
+  custom field now stacks the shown custom fields one to a row with their
+  values lined up, as the built-in fields do. Hidden empty fields stay folded
+  until you show them. Try it: press `v` until the reader shows the
+  streamlined view, then `tab` into the reader and move onto a custom field.
+
 ## v0.4.9
 
 ### New

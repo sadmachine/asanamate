@@ -143,7 +143,8 @@ type Model struct {
 	linkNames       map[string]string          // names of linked projects outside projects
 	projectFields   map[string]map[string]bool // project gid -> its custom field gids
 	projectCatalogs map[string][]asana.Ref     // project gid -> its custom field names and gids
-	users           []asana.Ref                // workspace users, loaded on first assign
+	users           []asana.Ref                // workspace users, loaded on first assign or comment
+	loadingPeople   bool                       // a background load of users is running
 	meGID           string                     // your user GID; seeded from the activity cache, then loaded at startup
 
 	agents    []agents.Agent
@@ -406,7 +407,11 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		if msg.err == nil {
 			m.users, m.meGID = msg.users, cmp.Or(msg.me, m.meGID)
 		}
-		m.openUserPicker(msg.err)
+		if msg.pick {
+			m.openUserPicker(msg.err)
+		} else {
+			m.loadingPeople = false
+		}
 	case editDoneMsg:
 		return m, m.editDone(msg)
 	case commentDoneMsg:

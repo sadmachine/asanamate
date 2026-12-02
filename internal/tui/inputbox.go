@@ -25,6 +25,7 @@ type inputBox struct {
 	images         bool                 // paste_image inserts clipboard images as Markdown
 	oneLine        bool                 // enter adds no newline, as for a title
 	maxTextWidth   int                  // caps the text's wrap width, as reader.max_text_width; 0 for none
+	mentions       *mentionMenu         // optional: suggests people after an @
 }
 
 // imagePasteMsg is a clipboard image saved to path for an input box, or why not.
@@ -46,6 +47,9 @@ func newInputBox(title, placeholder string) *inputBox {
 // update returns done with the trimmed text on submit, or cancelled on cancel.
 func (b *inputBox) update(msg tea.Msg) (res pickResult, cmd tea.Cmd) {
 	if key, ok := msg.(tea.KeyPressMsg); ok {
+		if b.mentionKey(key) {
+			return pickResult{}, nil
+		}
 		switch bound("input", key, true) {
 		case "cancel":
 			return pickResult{cancelled: true}, nil
@@ -106,7 +110,7 @@ func (b *inputBox) update(msg tea.Msg) (res pickResult, cmd tea.Cmd) {
 		b.err = "ctrl+v paste failed (" + b.area.Err.Error() + "); use your terminal's paste instead"
 		b.area.Err = nil
 	}
-	return pickResult{}, cmd
+	return pickResult{}, tea.Batch(cmd, b.refreshMention())
 }
 
 func (b *inputBox) view(width, height int, look modalLook) string {
@@ -137,6 +141,9 @@ func (b *inputBox) layout(width, height int, look modalLook, footer string, keyH
 
 // body is layout without the title, for a pane whose edge shows it.
 func (b *inputBox) body(width, height int, look modalLook, footer string, keyHints ...[2]string) string {
+	if len(b.mentionMatches()) > 0 {
+		keyHints = [][2]string{{typedLabel("picker", "down", "up"), "move"}, {"tab/enter", "mention"}, {keyLabel("input", "cancel"), "close"}}
+	}
 	hints := wrapHints(look.accent, max(width-2, 1), keyHints...)
 	available := height - lipgloss.Height(hints)
 	if footer != "" {
@@ -169,5 +176,5 @@ func (b *inputBox) body(width, height int, look modalLook, footer string, keyHin
 	if !b.area.DynamicHeight {
 		b.area.SetHeight(min(available, 8))
 	}
-	return b.area.View() + "\n" + status + footer + hints
+	return b.overlayMentions(b.area.View()+"\n"+status+footer+hints, look)
 }

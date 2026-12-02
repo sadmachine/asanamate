@@ -64,17 +64,20 @@ type commentDoneMsg struct {
 	events   []hookEvent
 }
 
-func (m *Model) openCommentComposer(t asana.Task) {
-	m.openCommentInput(t.GID, "", "Comment on "+ticket.Clean(t.Name), "")
+func (m *Model) openCommentComposer(t asana.Task) tea.Cmd {
+	cmd := m.openCommentInput(t.GID, "", "Comment on "+ticket.Clean(t.Name), "")
 	t.CustomFields, t.Memberships = slices.Clone(t.CustomFields), slices.Clone(t.Memberships)
 	m.composer.task = &t
+	return cmd
 }
 
-func (m *Model) openCommentEditor(gid string, story asana.Story) {
-	m.openCommentInput(gid, story.GID, "Edit comment by "+ticket.Author(story), ticket.CommentMarkdown(story))
+func (m *Model) openCommentEditor(gid string, story asana.Story) tea.Cmd {
+	return m.openCommentInput(gid, story.GID, "Edit comment by "+ticket.Author(story), ticket.CommentMarkdown(story))
 }
 
-func (m *Model) openCommentInput(gid, storyGID, title, initial string) {
+// openCommentInput opens the composer and starts loading the people its
+// mention suggestions offer.
+func (m *Model) openCommentInput(gid, storyGID, title, initial string) tea.Cmd {
 	b := newInputBox(title, "comment text")
 	b.area.DynamicHeight = true
 	b.area.MinHeight = 10
@@ -82,6 +85,7 @@ func (m *Model) openCommentInput(gid, storyGID, title, initial string) {
 	b.images = true
 	b.maxTextWidth = m.deps.Config.Reader.MaxTextWidth
 	b.area.SetValue(initial)
+	b.mentions = &mentionMenu{people: func() []asana.Ref { return m.users }, load: m.loadPeople, closedAt: [2]int{-1, -1}}
 	c := &commentComposer{gid: gid, storyGID: storyGID, original: initial, box: b, footer: -1}
 	identity := gid
 	if storyGID != "" {
@@ -110,6 +114,17 @@ func (m *Model) openCommentInput(gid, storyGID, title, initial string) {
 	if m.composerFits() {
 		m.focusReaderPane()
 	}
+	return m.loadPeople()
+}
+
+// loadPeople loads the workspace users in the background, for mention
+// suggestions, unless they are loaded or loading.
+func (m *Model) loadPeople() tea.Cmd {
+	if m.users != nil || m.loadingPeople || m.deps.Client == nil {
+		return nil
+	}
+	m.loadingPeople = true
+	return loadUsers(m.deps.Client, m.deps.Config.Workspace, false)
 }
 
 // composerPaneMinH is the least pane height that fits the composer pane, at
@@ -275,7 +290,8 @@ func (m *Model) updateComment(msg tea.Msg) tea.Cmd {
 	if c.busy {
 		return nil
 	}
-	if key, ok := msg.(tea.KeyPressMsg); ok && c.task != nil && c.confirm == nil {
+	// Open mention suggestions take tab and enter before the task controls.
+	if key, ok := msg.(tea.KeyPressMsg); ok && c.task != nil && c.confirm == nil && len(c.box.mentionMatches()) == 0 {
 		switch key.String() {
 		case "tab", "shift+tab":
 			step := 1

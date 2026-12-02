@@ -43,7 +43,7 @@ func (m *Model) openCommentMenu(gid string, c asana.Story) {
 		case commentReact:
 			m.openReactPicker(gid, c)
 		case commentEdit:
-			m.openCommentEditor(gid, c)
+			return m.openCommentEditor(gid, c)
 		case commentDelete:
 			m.confirmDeleteComment(gid, c)
 		case commentFiles:

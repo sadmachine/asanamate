@@ -211,7 +211,9 @@ func TestComposerClosesWhenAttachingFailsAfterPosting(t *testing.T) {
 	m, _ := editModel(t)
 	var writes []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		writes = append(writes, r.Method+" "+r.URL.Path)
+		if r.Method != http.MethodGet {
+			writes = append(writes, r.Method+" "+r.URL.Path)
+		}
 		if r.URL.Path == "/attachments" {
 			w.WriteHeader(http.StatusBadRequest)
 			io.WriteString(w, `{"errors":[{"message":"upload rejected"}]}`)

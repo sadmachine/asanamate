@@ -124,6 +124,7 @@ type meMsg struct {
 type usersMsg struct {
 	users []asana.Ref
 	me    string // your user GID; "" when Asana did not say
+	pick  bool   // opens the user picker once loaded
 	err   error
 }
 
@@ -312,11 +313,12 @@ func loadMe(c *asana.Client) tea.Cmd {
 	})
 }
 
-func loadUsers(c *asana.Client, workspace string) tea.Cmd {
+// loadUsers loads the workspace's users, then opens the user picker when pick.
+func loadUsers(c *asana.Client, workspace string, pick bool) tea.Cmd {
 	return request(func(ctx context.Context) tea.Msg {
 		users, err := c.WorkspaceUsers(ctx, workspace)
 		me, _ := c.Me(ctx)
-		return usersMsg{users: users, me: me.GID, err: err}
+		return usersMsg{users: users, me: me.GID, pick: pick, err: err}
 	})
 }
 

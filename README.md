@@ -2215,6 +2215,12 @@ and picks the longest name that fits, so `@victoria andersen` tags Victoria
 Andersen even if a Victoria also exists. An `@` inside a word, or one that
 matches no one or two people with the same name, stays as plain text.
 
+In the TUI comment box, typing `@` and a letter suggests up to five people
+from the workspace, whose names start with what you typed or have a word that
+does. `down`/`up` move, `tab` or `enter` inserts the selected `@Full Name`,
+and `esc` closes the suggestions. A person whose name another user shares is
+inserted as a `[@Name](asana:<gid>)` link so the right person is mentioned.
+
 ## tmux
 
 ```tmux

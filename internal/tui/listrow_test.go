@@ -86,6 +86,31 @@ func TestListViewLayouts(t *testing.T) {
 	}
 }
 
+func TestListViewScrollsOnlyAtEdges(t *testing.T) {
+	m, _ := testModel(t, config.Config{List: config.List{Layout: config.LayoutSingle}})
+	var tasks []asana.Task
+	for _, name := range []string{"A", "B", "C", "D", "E"} {
+		tasks = append(tasks, asana.Task{GID: name, Name: name})
+	}
+	m.Update(tasksMsg{tasks: tasks})
+	for _, step := range []struct {
+		cursor, height int
+		want           []string
+	}{
+		{0, 3, []string{"□  A", "□  B", "□  C"}},
+		{4, 3, []string{"□  C", "□  D", "□  E"}},
+		{2, 3, []string{"□  C", "□  D", "□  E"}},
+		{1, 3, []string{"□  B", "□  C", "□  D"}},
+		{3, 3, []string{"□  B", "□  C", "□  D"}},
+		{3, 5, []string{"□  A", "□  B", "□  C", "□  D", "□  E"}},
+	} {
+		m.moveTo(step.cursor)
+		if got := listLines(m, 10, step.height); !slices.Equal(got, step.want) {
+			t.Fatalf("cursor %d height %d = %q, want %q", step.cursor, step.height, got, step.want)
+		}
+	}
+}
+
 func TestListViewSeparator(t *testing.T) {
 	a, b, c := asana.Task{GID: "1", Name: "A"}, asana.Task{GID: "2", Name: "B"}, asana.Task{GID: "3", Name: "C"}
 	single, _ := testModel(t, config.Config{List: config.List{Layout: config.LayoutSingle, Separator: true}})

@@ -32,6 +32,7 @@ type listState struct {
 	groupBy     string      // list field the list is grouped by; "" for none
 	listW       int         // fitted list pane width; 0 for the default split
 	cursor      int
+	top         int             // first visible index drawn; the view scrolls only when the cursor passes an edge
 	cols        []int           // width of each list field column; 0 when empty or folded
 	folded      []bool          // list columns whose one value per section shows in its header
 	badgeW      int             // width of the widest agent badge
@@ -191,24 +192,33 @@ func (m *Model) listRows(width, height int) (lines []string, rows []int) {
 		}
 		return itemH + sepH
 	}
-	// Scroll so the cursor's row is the last that fits, then fill below it.
+	// Keep the last top while the cursor fits below it. A cursor above it
+	// becomes the first row; one past the bottom becomes the last that fits.
 	start, used := m.cursor, sepH+rowH(m.cursor, m.cursor)
-	for start > 0 {
-		prev := start - 1
-		if m.hidden(prev) {
-			prev = m.sectionStart(prev)
+	back := func(limit int) {
+		for start > limit {
+			prev := start - 1
+			if m.hidden(prev) {
+				prev = m.sectionStart(prev)
+			}
+			next := used - rowH(start, start) + rowH(start, prev) + rowH(prev, prev)
+			if next > height {
+				break
+			}
+			start, used = prev, next
 		}
-		next := used - rowH(start, start) + rowH(start, prev) + rowH(prev, prev)
-		if next > height {
-			break
-		}
-		start, used = prev, next
 	}
+	back(m.top)
 	end := m.cursor + 1
 	for end < len(m.visible) && used+rowH(end, start) <= height {
 		used += rowH(end, start)
 		end++
 	}
+	// Fill spare rows below the last ticket with the tickets above the top.
+	if end == len(m.visible) {
+		back(0)
+	}
+	m.top = start
 	counts := m.groupCounts()
 	sep := dimStyle.Render(strings.Repeat("─", width))
 	// The marker style keeps a gutter on every row so text doesn't shift.

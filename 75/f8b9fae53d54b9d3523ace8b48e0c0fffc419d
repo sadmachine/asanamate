@@ -1,0 +1,22 @@
+internal/tui/listview.go
+  s_a30b99c6861dd5::t_e9704a42dd6a3c 35
+  s_a30b99c6861dd5::t_92ff932ce26a30 195-196,198-208,211,217-221
+internal/tui/listrow_test.go
+  s_a30b99c6861dd5::t_7b9b3ed0711c95 89-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "75f8b9fae53d54b9d3523ace8b48e0c0fffc419d",
+  "prompts": {},
+  "sessions": {
+    "s_a30b99c6861dd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8993843b-4bdd-42ae-8289-b18ab1f99972",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

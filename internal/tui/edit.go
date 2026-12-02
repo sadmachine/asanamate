@@ -103,10 +103,11 @@ func (m *Model) pickedEdit(op editOp) tea.Cmd {
 	case editTitle, editDescription:
 		m.openTextEdit(op)
 	case editComment:
-		m.openCommentComposer(t.Task)
+		return m.openCommentComposer(t.Task)
 	case editMultiple:
-		m.openCommentComposer(t.Task)
+		cmd := m.openCommentComposer(t.Task)
 		m.openBatchReview()
+		return cmd
 	case editSection:
 		targets := m.sectionTargets(t.Task)
 		switch len(targets) {
@@ -370,7 +371,7 @@ func (m *Model) requestUsers() tea.Cmd {
 		m.openUserPicker(nil)
 		return nil
 	}
-	return m.wait("Loading people…", loadUsers(m.deps.Client, m.deps.Config.Workspace))
+	return m.wait("Loading people…", loadUsers(m.deps.Client, m.deps.Config.Workspace, true))
 }
 
 func (m *Model) openSectionPicker(msg sectionsMsg) {

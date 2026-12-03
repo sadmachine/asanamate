@@ -15,15 +15,14 @@ and coding agents can do what you can. macOS and Linux only.
   activity, and attachments, with images inline in kitty-graphics terminals. See
   [Layout](#layout).
 - **Edit** a ticket: change its title or description, comment (with images),
-  move it to a section, assign or
-  unassign it, set its due date or a custom field, add or remove projects, and
-  mark it complete or reopen it. Edit or delete your comments, or react with an
-  emoji. See [Keys](#keys).
+  move it to a section, assign or unassign it, set its start date, due date, or
+  a custom field, add or remove projects, and mark it complete or reopen it.
+  Edit or delete your comments, or react with an emoji. See [Keys](#keys).
 - **Create** a ticket in a project or My Tasks, or a subtask. See
   [Keys](#keys).
 - **Script** every edit and create from the CLI: `asanamate title`, `description`,
   `comment`, `edit-comment`, `delete-comment`, `move`,
-  `field`, `assign`, `due`, `project`, `complete`, `react`, `create`, and
+  `field`, `assign`, `due`, `start`, `project`, `complete`, `react`, `create`, and
   `batch` for several changes with one confirmation. See
   [Writing back to Asana](#writing-back-to-asana).
 - **Act** on a ticket: run your own commands with the ticket as context, such
@@ -482,8 +481,9 @@ ticket has a saved draft; opening the comment editor again restores it,
 including after a restart.
 
 Press `e`, then `m` for **Edit multiple** to stage several details on one ticket.
-The modal lists assignee, due date, completion, each project's section, editable
-custom fields, project membership, the local branch, and an optional comment.
+The modal lists assignee, start and due dates, completion, each project's
+section, editable custom fields, project membership, the local branch, and an
+optional comment.
 Pick a detail to change it; each picker returns to the same draft. `*` marks a
 pending change. Press `ctrl+s`, shown in the modal's footer, to send them.
 Returning a detail to its original value removes its pending change.
@@ -2072,25 +2072,35 @@ asanamate move    [--yes] --my-tasks <gid> "Later"          # a section of your 
 asanamate field   [--yes] [--project <gid>] <gid> "Branch Name" feature/fix-login
 asanamate assign  [--yes] <gid> "Ann Lee"                   # or me; "" unassigns
 asanamate due     [--yes] <gid> 2026-10-01                  # "" clears the date
+asanamate start   [--yes] <gid> 2026-09-28                  # "" clears the date
 asanamate project add    [--yes] <gid> <project-gid>
 asanamate project remove [--yes] <gid> <project-gid>
 asanamate complete [--yes] [--reopen] <gid>                 # --reopen marks it incomplete
 asanamate react   [--yes] [--remove] <comment-gid> 👍       # --remove takes it back
 asanamate create  [--yes] [--project <gid> [--section "To Do"] | --parent <gid>] \
-                  [--assignee "Ann Lee"] [--due 2026-10-01] [--notes <markdown | ->] "Fix login"
+                  [--assignee "Ann Lee"] [--due 2026-10-01 [--start 2026-09-28]] \
+                  [--notes <markdown | ->] "Fix login"
 ```
 
 The TUI's edits run the same code, so each one is also a command here.
 
 `asanamate batch` takes a JSON array, or `-` to read it from stdin. Each change
 has `kind` and `value`. Kinds are `title`, `description` (Markdown), `assign`,
-`due`, `complete` (`"true"` or
+`due`, `start`, `complete` (`"true"` or
 `"false"`), `field` (`target` names the field), `move` (`project` selects the
 project, or `"my_tasks"`), `project_add`, and `project_remove` (`target` is the
-project gid). Empty values clear description, assignee, due date, or a custom field. Every
-change is validated before the first write, with one confirmation for the batch.
+project gid). Empty values clear the description, assignee, dates, or a custom
+field. Every change is validated before the first write, with one confirmation
+for the batch. To add both dates to a task without a deadline, put the `due`
+change before the `start` change.
 Writes run in array order and stop on failure; the error reports how many saved.
 Retry only the remaining changes. Comments use `asanamate comment` separately.
+
+To add or edit a start date in the TUI, press `e`, then `D` for **Set start
+date**. Enter a date in `YYYY-MM-DD` format or use relative text such as
+`+1 day`. Press `ctrl+s` to save. Submit an empty value to clear the date.
+The reader displays the current start date. Asana requires a due date or
+time when setting a start date. For CLI creation, pair `--start` with `--due`.
 
 To edit a ticket's title or description in the TUI, press `e`, then `t` for
 **Edit title** or `n` for **Edit description**. Both start with the current

@@ -4,12 +4,14 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
 	"github.com/sadmachine/asanamate/internal/asana"
 	"github.com/sadmachine/asanamate/internal/keymap"
+	"github.com/sadmachine/asanamate/internal/ticket"
 	"github.com/sadmachine/asanamate/internal/writeback"
 )
 
@@ -100,6 +102,49 @@ func TestBatchStagesAllDetailsAndSubmitsWithoutComment(t *testing.T) {
 	send(m, ctrlS)
 	if m.composer != nil || len(*writes) != 2 || !strings.Contains((*writes)[0], `"due_on":"2026-10-20"`) || !strings.Contains((*writes)[1], `"completed":true`) {
 		t.Fatalf("writes = %v, composer = %+v", *writes, m.composer)
+	}
+}
+
+func TestBatchAddsStartAndDueDates(t *testing.T) {
+	m, writes := editModel(t)
+	press(m, "e", "m")
+	chooseBatch(t, m, "Start date")
+	m.input.area.SetValue("2026-09-28")
+	send(m, ctrlS)
+	chooseBatch(t, m, "Due date")
+	m.input.area.SetValue("2026-10-01")
+	send(m, ctrlS)
+	chooseBatch(t, m, "Start date")
+	if m.input.area.Value() != "2026-09-28" || len(*writes) != 0 {
+		t.Fatalf("staged start date = %q, writes = %v", m.input.area.Value(), *writes)
+	}
+	press(m, "esc")
+	send(m, ctrlS)
+	if m.composer != nil || len(*writes) != 2 ||
+		!sameWrite((*writes)[0], `PUT /tasks/1 {"data":{"due_on":"2026-10-01"}}`) ||
+		!sameWrite((*writes)[1], `PUT /tasks/1 {"data":{"due_on":"2026-10-01","start_on":"2026-09-28"}}`) {
+		t.Fatalf("writes = %v, status = %q", *writes, m.status)
+	}
+
+	press(m, "e", "D")
+	m.input.area.SetValue("2026-09-29")
+	send(m, ctrlS)
+	if len(*writes) != 3 || !sameWrite((*writes)[2], `PUT /tasks/1 {"data":{"due_on":"2026-10-01","start_on":"2026-09-29"}}`) {
+		t.Fatalf("direct edit writes = %v, status = %q", *writes, m.status)
+	}
+
+	drain(m, m.loadDetail("1"))
+	if !slices.Contains(detailMeta(m.details["1"]), ticket.Field{Label: "Start", Value: "2026-09-29", Key: ticket.KeyStart}) {
+		t.Fatal("reader details are missing the saved start date")
+	}
+	drain(m, m.openField(ticket.KeyStart))
+	if m.input == nil || m.input.area.Value() != "2026-09-29" {
+		t.Fatal("start date row did not open with its current value")
+	}
+	m.input.area.SetValue("")
+	send(m, ctrlS)
+	if len(*writes) != 4 || !sameWrite((*writes)[3], `PUT /tasks/1 {"data":{"due_on":"2026-10-01","start_on":null}}`) {
+		t.Fatalf("clear writes = %v, status = %q", *writes, m.status)
 	}
 }
 

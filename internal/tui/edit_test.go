@@ -67,6 +67,7 @@ func TestDescriptionEditKeepsLongText(t *testing.T) {
 func editModel(t *testing.T) (*Model, *[]string) {
 	t.Helper()
 	var writes []string
+	dueOn, startOn := json.RawMessage("null"), json.RawMessage("null")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.URL.Path == "/users/me":
@@ -78,7 +79,8 @@ func editModel(t *testing.T) (*Model, *[]string) {
 		case r.URL.Path == "/workspaces/w/users":
 			io.WriteString(w, `{"data":[{"gid":"u2","name":"zed"},{"gid":"u1","name":"Amy"}]}`)
 		case r.URL.Path == "/tasks/1" && r.Method == http.MethodGet:
-			io.WriteString(w, `{"data":{"gid":"1","name":"Fix","assignee_section":{"gid":"m1","name":"Inbox"},
+			io.WriteString(w, `{"data":{"gid":"1","name":"Fix","due_on":`+string(dueOn)+`,"start_on":`+string(startOn)+`,
+				"assignee_section":{"gid":"m1","name":"Inbox"},
 				"memberships":[{"project":{"gid":"p1","name":"Web"}}],
 				"custom_fields":[
 					{"gid":"f1","name":"Branch","resource_subtype":"text"},
@@ -94,6 +96,20 @@ func editModel(t *testing.T) (*Model, *[]string) {
 		case r.Method != http.MethodGet:
 			b, _ := io.ReadAll(r.Body)
 			writes = append(writes, r.Method+" "+r.URL.Path+" "+string(b))
+			if r.Method == http.MethodPut && r.URL.Path == "/tasks/1" {
+				var body struct {
+					Data map[string]json.RawMessage `json:"data"`
+				}
+				if err := json.Unmarshal(b, &body); err != nil {
+					t.Error(err)
+				}
+				if date, ok := body.Data["due_on"]; ok {
+					dueOn = date
+				}
+				if date, ok := body.Data["start_on"]; ok {
+					startOn = date
+				}
+			}
 			io.WriteString(w, `{"data":{"gid":"9","name":"New"}}`)
 		case r.URL.Path == "/tasks/9":
 			io.WriteString(w, `{"data":{"gid":"9","name":"New"}}`)

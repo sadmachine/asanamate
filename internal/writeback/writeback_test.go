@@ -524,11 +524,66 @@ func TestSetDueRejectsBadDates(t *testing.T) {
 	}
 }
 
+func TestSetStart(t *testing.T) {
+	const date = "2026-09-28"
+	const due = "2026-10-01"
+	const timed = "2026-10-01T15:30:00.000Z"
+	for _, tt := range []struct {
+		name, deadline, input string
+		want                  map[string]any
+		err                   string
+	}{
+		{"set", `,"due_on":"` + due + `"`, " " + date + " ", map[string]any{"start_on": date, "due_on": due}, ""},
+		{"clear", `,"due_on":"` + due + `"`, "", map[string]any{"start_on": nil, "due_on": due}, ""},
+		{"timed", `,"due_on":"` + due + `","due_at":"` + timed + `"`, date, map[string]any{"start_on": date, "due_at": timed}, ""},
+		{"missing due", "", date, nil, "start date requires a due date"},
+		{"invalid", "", "2026-02-30", nil, "start date:"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var body struct {
+				Data map[string]any `json:"data"`
+			}
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/tasks/1":
+					io.WriteString(w, `{"data":{"gid":"1","name":"Fix login"`+tt.deadline+`}}`)
+				case r.Method == http.MethodPut && r.URL.Path == "/tasks/1":
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Error(err)
+					}
+					io.WriteString(w, `{"data":{"gid":"1"}}`)
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer srv.Close()
+			c := asana.New("tok")
+			c.BaseURL = srv.URL
+			err := (Service{Client: c}).SetStart(ctx, "1", tt.input)
+			if tt.err == "" && err != nil || tt.err != "" && (err == nil || !strings.Contains(err.Error(), tt.err)) {
+				t.Fatalf("SetStart(%q) = %v, want error %q", tt.input, err, tt.err)
+			}
+			if !reflect.DeepEqual(body.Data, tt.want) {
+				t.Errorf("body = %#v, want %#v", body.Data, tt.want)
+			}
+		})
+	}
+}
+
+func TestSetStartDeclined(t *testing.T) {
+	c, writes := fake(t)
+	var question string
+	svc := Service{Client: c, Confirm: func(p string) (bool, error) { question = p; return false, nil }}
+	err := svc.SetStart(ctx, "1", "2026-09-28")
+	if err == nil || question != `Set the start date of "Fix login" to 2026-09-28?` || len(*writes) != 0 {
+		t.Fatalf("err = %v, confirmation = %q, writes = %+v", err, question, *writes)
+	}
+}
+
 func TestDateWritesResolveRelativeDates(t *testing.T) {
-	// A stub gdate resolves every relative date to one fixed day, so this runs
-	// on every platform and never depends on today.
+	// A stub gdate resolves relative dates to fixed days on every platform.
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "gdate"), []byte("#!/bin/sh\necho 2026-10-02\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "gdate"), []byte("#!/bin/sh\nif [ \"$2\" = \"+2 days\" ]; then echo 2026-10-03; else echo 2026-10-02; fi\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -540,10 +595,11 @@ func TestDateWritesResolveRelativeDates(t *testing.T) {
 	if err := (Service{Client: c}).SetField(ctx, "1", "When", "+1 day", ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := (Service{Client: c}).Create(ctx, NewTicket{Name: "New", Parent: "1", Due: "+1 day"}); err != nil {
+	if _, err := (Service{Client: c}).Create(ctx, NewTicket{Name: "New", Parent: "1", Due: "+2 days", Start: "+1 day"}); err != nil {
 		t.Fatal(err)
 	}
-	if len(*writes) != 3 || (*writes)[0].body["due_on"] != resolved || (*writes)[2].body["due_on"] != resolved ||
+	if len(*writes) != 3 || (*writes)[0].body["due_on"] != resolved ||
+		(*writes)[2].body["due_on"] != "2026-10-03" || (*writes)[2].body["start_on"] != resolved ||
 		!reflect.DeepEqual((*writes)[1].body["custom_fields"], map[string]any{"f4": map[string]any{"date": resolved}}) {
 		t.Fatalf("writes = %+v, want %s", *writes, resolved)
 	}

@@ -19,6 +19,8 @@ func TestBatchValidatesAllChangesBeforeWriting(t *testing.T) {
 		{Kind: "move", Project: "p1", Value: "missing"},
 		{Kind: "assign", Value: "unknown"},
 		{Kind: "due", Value: "2026-99-99"},
+		{Kind: "start", Value: "2026-99-99"},
+		{Kind: "start", Value: "2026-09-28"}, // no due date
 		{Kind: "complete", Value: "maybe"},
 		{Kind: "project_add"},
 		{Kind: "unknown"},

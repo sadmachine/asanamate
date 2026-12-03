@@ -83,6 +83,9 @@ const usage = `usage:
   asanamate due     [--yes] <gid> <date | "">
                                                    set a task's due date: YYYY-MM-DD or date -d
                                                    text, such as "+1 day" ("" clears it)
+  asanamate start   [--yes] <gid> <date | "">
+                                                   set a task's start date using the same syntax
+                                                   as due ("" clears it)
   asanamate project add|remove [--yes] <gid> <project-gid>
                                                    add a task to a project or remove it
   asanamate complete [--yes] [--reopen] <gid>        mark a task complete (--reopen reopens it)
@@ -90,7 +93,7 @@ const usage = `usage:
                                                    react to a comment (--remove takes it back;
                                                    comment gids are in show --format json)
   asanamate create  [--yes] [--project <gid> [--section <name>] | --parent <gid>]
-                    [--assignee <name | me>] [--due <date>] [--notes <markdown | ->] <title>
+                    [--assignee <name | me>] [--due <date> [--start <date>]] [--notes <markdown | ->] <title>
                                                    create a ticket (default: in My Tasks, assigned
                                                    to you) or a subtask; prints its gid
   asanamate conversations [--json] <gid | url>    list saved Claude Code and Codex conversations linked
@@ -119,7 +122,7 @@ func run(args []string) int {
 		err = runConfig(args[1:])
 	case "comment", "edit-comment", "delete-comment", "move", "field", "batch":
 		err = writeCommand(name, args[1:])
-	case "assign", "due", "project", "title", "description":
+	case "assign", "due", "start", "project", "title", "description":
 		err = writeCommand(name, args[1:])
 	case "complete", "react":
 		err = writeCommand(name, args[1:])
@@ -247,7 +250,7 @@ func runWrite(name string, args []string, stdin io.Reader, writer func(bool) (wr
 		return err
 	}
 	rest := fs.Args()
-	want := map[string]int{"comment": 2, "edit-comment": 2, "delete-comment": 1, "title": 2, "description": 2, "batch": 2, "move": 2, "field": 3, "assign": 2, "due": 2, "project add": 2, "project remove": 2, "react": 2}[name]
+	want := map[string]int{"comment": 2, "edit-comment": 2, "delete-comment": 1, "title": 2, "description": 2, "batch": 2, "move": 2, "field": 3, "assign": 2, "due": 2, "start": 2, "project add": 2, "project remove": 2, "react": 2}[name]
 	if name == "complete" {
 		want = 1
 	}
@@ -332,6 +335,8 @@ func runWrite(name string, args []string, stdin io.Reader, writer func(bool) (wr
 		return svc.Assign(ctx, gid, rest[1])
 	case "due":
 		return svc.SetDue(ctx, gid, rest[1])
+	case "start":
+		return svc.SetStart(ctx, gid, rest[1])
 	case "project add":
 		return svc.AddProject(ctx, gid, *project)
 	case "project remove":
@@ -355,6 +360,7 @@ func runCreate(args []string, stdin io.Reader, stdout io.Writer, writer func(yes
 	fs.StringVar(&nt.Parent, "parent", "", "parent task gid; makes a subtask")
 	fs.StringVar(&nt.Assignee, "assignee", "", `full name or gid of the assignee, or "me"`)
 	fs.StringVar(&nt.Due, "due", "", "due date as YYYY-MM-DD or date -d text, such as +1 day")
+	fs.StringVar(&nt.Start, "start", "", "start date as YYYY-MM-DD or date -d text (requires --due)")
 	fs.StringVar(&nt.Notes, "notes", "", `description in Markdown ("-" reads stdin)`)
 	if err := fs.Parse(args); err != nil {
 		return err

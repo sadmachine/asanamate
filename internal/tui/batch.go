@@ -67,19 +67,23 @@ func (m *Model) stageChange(change writeback.Change, label, original string) tea
 	} else {
 		delete(c.labels, key)
 	}
-	// Move within My Tasks before assigning away. Remove memberships last.
-	slices.SortStableFunc(c.changes, func(a, b writeback.Change) int {
-		rank := func(c writeback.Change) int {
-			if c.Kind == "move" {
-				return 0
-			}
-			if c.Kind == "project_remove" {
+	// Move within My Tasks before assigning away. Set a first deadline before
+	// the start date. Remove memberships last.
+	hasDue := c.task.DueOn != nil || c.task.DueAt != nil
+	rank := func(c writeback.Change) int {
+		switch c.Kind {
+		case "move":
+			return 0
+		case "project_remove":
+			return 3
+		case "start":
+			if !hasDue {
 				return 2
 			}
-			return 1
 		}
-		return rank(a) - rank(b)
-	})
+		return 1
+	}
+	slices.SortStableFunc(c.changes, func(a, b writeback.Change) int { return rank(a) - rank(b) })
 	m.returnToDraft()
 	return nil
 }
@@ -155,6 +159,11 @@ func (m *Model) openBatchReview() {
 		due = *t.DueOn
 	}
 	add("Due date", due, writeback.Change{Kind: "due"}, func() tea.Cmd { return m.beginDraftEdit(editDue) })
+	start := ""
+	if t.StartOn != nil {
+		start = *t.StartOn
+	}
+	add("Start date", start, writeback.Change{Kind: "start"}, func() tea.Cmd { return m.beginDraftEdit(editStart) })
 	add("Completed", strconv.FormatBool(t.Completed), writeback.Change{Kind: "complete"}, func() tea.Cmd { return m.beginDraftEdit(editComplete) })
 	add("Title", t.Name, writeback.Change{Kind: "title"}, func() tea.Cmd { return m.beginDraftEdit(editTitle) })
 	add("Description", ticket.Ticket{Task: t}.DescriptionMarkdown(), writeback.Change{Kind: "description"}, func() tea.Cmd { return m.beginDraftEdit(editDescription) })
@@ -335,10 +344,14 @@ func (m *Model) applyDraftChanges(changes []writeback.Change) {
 				t.AssigneeSection = nil
 			}
 		case "due":
-			t.DueOn = nil
+			t.DueOn, t.DueAt = nil, nil
 			if change.Value != "" {
-				value := change.Value
-				t.DueOn = &value
+				t.DueOn = new(change.Value)
+			}
+		case "start":
+			t.StartOn = nil
+			if change.Value != "" {
+				t.StartOn = new(change.Value)
 			}
 		case "complete":
 			t.Completed = change.Value == "true"

@@ -25,6 +25,7 @@ const (
 	editField
 	editAssignee
 	editDue
+	editStart
 	editAddProject
 	editRemoveProject
 	editBranch
@@ -42,7 +43,6 @@ var myTasks = asana.Ref{Name: "My Tasks"}
 type pendingEdit struct {
 	ticket  ticket.Ticket
 	field   *asana.CustomField // the field being set, once picked
-	due     bool               // editing the task's built-in due date
 	project string             // the gid of the project to move within, or writeback.MyTasks
 	hook    bool               // a hook opened the edit, so it raises no hook events
 }
@@ -86,6 +86,7 @@ func (m *Model) openEditMenu() {
 		{Label: "Set custom field", Key: "f", Value: editField},
 		{Label: "Assign", Key: "a", Value: editAssignee},
 		{Label: "Set due date", Key: "d", Value: editDue},
+		{Label: "Set start date", Key: "D", Value: editStart},
 		{Label: "Add to project", Key: "p", Value: editAddProject},
 		{Label: "Remove from project", Key: "r", Value: editRemoveProject},
 		{Label: "Set branch", Key: "b", Value: editBranch},
@@ -126,15 +127,8 @@ func (m *Model) pickedEdit(op editOp) tea.Cmd {
 		m.openFieldPicker()
 	case editAssignee:
 		return m.requestUsers()
-	case editDue:
-		m.edit.due = true
-		m.input = newInputBox("Due date", "YYYY-MM-DD or date -d text, such as +1 day; empty clears the date")
-		if t.DueOn != nil {
-			m.input.area.SetValue(*t.DueOn)
-		}
-		if c := m.composer; c != nil {
-			m.input.area.SetValue(c.value("due", "", "", m.input.area.Value()))
-		}
+	case editDue, editStart:
+		m.openDateEdit(op)
 	case editAddProject:
 		if m.projectsLoaded {
 			m.openAddProjectPicker()
@@ -150,6 +144,46 @@ func (m *Model) pickedEdit(op editOp) tea.Cmd {
 		return m.toggleComplete()
 	}
 	return nil
+}
+
+func (m *Model) openDateEdit(op editOp) {
+	t, svc := m.edit.ticket, m.writer()
+	kind, label, current, set := "due", "Due date", t.DueOn, svc.SetDue
+	hint := "YYYY-MM-DD or date -d text, such as +1 day. Empty clears the date."
+	if op == editStart {
+		kind, label, current, set = "start", "Start date", t.StartOn, svc.SetStart
+		hint += " Setting a start date requires a due date."
+	}
+	original := ""
+	if current != nil {
+		original = *current
+	}
+	b := newInputBox(label, hint)
+	value := original
+	if c := m.composer; c != nil {
+		value = c.value(kind, "", "", original)
+	}
+	b.area.SetValue(value)
+	b.onSubmit = func(value string) tea.Cmd {
+		if m.composer != nil {
+			date, display := "", "(empty)"
+			if value != "" {
+				var err error
+				date, err = dateinput.Resolve(context.Background(), value)
+				if err != nil {
+					b.err = err.Error()
+					return nil
+				}
+				display = date
+			}
+			return m.stageChange(writeback.Change{Kind: kind, Value: date}, display, original)
+		}
+		m.input = nil
+		return m.saveEdit("set "+kind+" date", func(ctx context.Context) error {
+			return set(ctx, t.GID, value)
+		})
+	}
+	m.input = b
 }
 
 // openTextEdit edits the existing title or Markdown description. Unchanged
@@ -596,6 +630,8 @@ func (m *Model) openField(key string) tea.Cmd {
 		return m.pickedEdit(editAssignee)
 	case ticket.KeyDue:
 		return m.pickedEdit(editDue)
+	case ticket.KeyStart:
+		return m.pickedEdit(editStart)
 	case commentKey:
 		return m.pickedEdit(editComment)
 	case addProjectKey:
@@ -673,35 +709,8 @@ func (m *Model) setField(value string) tea.Cmd {
 	})
 }
 
-// typedEdit takes the input box's text for a due date or custom field.
+// typedEdit takes the input box's text for a custom field.
 func (m *Model) typedEdit(text string) tea.Cmd {
-	if m.edit.due {
-		if m.composer != nil {
-			date := strings.TrimSpace(text)
-			if date != "" {
-				var err error
-				date, err = dateinput.Resolve(context.Background(), date)
-				if err != nil {
-					m.input.err = err.Error()
-					return nil
-				}
-			}
-			original := ""
-			if m.edit.ticket.DueOn != nil {
-				original = *m.edit.ticket.DueOn
-			}
-			label := date
-			if label == "" {
-				label = "(empty)"
-			}
-			return m.stageChange(writeback.Change{Kind: "due", Value: date}, label, original)
-		}
-		m.input = nil
-		svc, gid := m.writer(), m.edit.ticket.GID
-		return m.saveEdit("set due date", func(ctx context.Context) error {
-			return svc.SetDue(ctx, gid, text)
-		})
-	}
 	if m.edit.field != nil {
 		if m.composer == nil {
 			m.input = nil

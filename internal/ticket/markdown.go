@@ -20,7 +20,7 @@ import (
 )
 
 // Field is a cleaned label and value shown for a ticket. Key names the
-// ticket property behind an editable field: KeyAssignee, KeyDue, KeyMyTasks,
+// ticket property behind an editable field: KeyAssignee, KeyDue, KeyStart, KeyMyTasks,
 // ProjectKey(gid), or FieldKey(custom field gid); it is "" otherwise.
 type Field struct{ Label, Value, Key string }
 
@@ -28,6 +28,7 @@ type Field struct{ Label, Value, Key string }
 const (
 	KeyAssignee = "assignee"
 	KeyDue      = "due"
+	KeyStart    = "start"
 	KeyMyTasks  = "my_tasks"
 	KeyProject  = "project"
 	KeyField    = "field"
@@ -57,6 +58,9 @@ func (t Ticket) Meta() []Field {
 	}
 	if t.DueOn != nil {
 		add("Due", *t.DueOn, KeyDue)
+	}
+	if t.StartOn != nil {
+		add("Start", *t.StartOn, KeyStart)
 	}
 	if t.AssigneeSection != nil {
 		add("My Tasks section", t.AssigneeSection.Name, KeyMyTasks)

@@ -3,6 +3,7 @@ package asana
 import (
 	"bytes"
 	"context"
+	"errors"
 	"mime"
 	"mime/multipart"
 	"net/http"
@@ -13,7 +14,7 @@ import (
 
 const (
 	listFields       = "name,completed,due_on,modified_at,assignee.name,assignee_section.name,memberships.project.name,memberships.project.color,memberships.section.name,tags.name,permalink_url,parent.name,dependencies.completed,custom_fields.name,custom_fields.display_value,custom_fields.is_value_read_only,custom_fields.is_formula_field,custom_fields.enum_value.color"
-	detailFields     = listFields + ",html_notes,custom_fields.resource_subtype,custom_fields.representation_type,custom_fields.enum_options.name,custom_fields.multi_enum_values.name,custom_fields.people_value.name,custom_fields.date_value.date,dependencies.name,dependents.name,dependents.completed,created_at"
+	detailFields     = listFields + ",due_at,start_on,html_notes,custom_fields.resource_subtype,custom_fields.representation_type,custom_fields.enum_options.name,custom_fields.multi_enum_values.name,custom_fields.people_value.name,custom_fields.date_value.date,dependencies.name,dependents.name,dependents.completed,created_at"
 	attachmentFields = "name,host,download_url,permanent_url,view_url"
 )
 
@@ -239,6 +240,33 @@ func (c *Client) SetDueOn(ctx context.Context, taskGID, date string) error {
 	return c.updateTask(ctx, taskGID, map[string]any{"due_on": dueOn})
 }
 
+// ErrStartRequiresDue is returned when setting a start date without a deadline.
+var ErrStartRequiresDue = errors.New("start date requires a due date")
+
+// SetStartOn sets a task's start date (YYYY-MM-DD); an empty date clears it.
+func (c *Client) SetStartOn(ctx context.Context, taskGID, date string) error {
+	// Asana requires the current deadline in the same request, even on clear.
+	t, err := getOne[Task](ctx, c, "/tasks/"+taskGID, fields("due_on,due_at"))
+	if err != nil {
+		return err
+	}
+	body := map[string]any{"start_on": nil}
+	if date != "" {
+		body["start_on"] = date
+	}
+	switch {
+	case t.DueAt != nil:
+		body["due_at"] = *t.DueAt
+	case t.DueOn != nil:
+		body["due_on"] = *t.DueOn
+	case date != "":
+		return ErrStartRequiresDue
+	default:
+		body["due_on"] = nil
+	}
+	return c.updateTask(ctx, taskGID, body)
+}
+
 // SetCompleted marks a task complete, or reopens it when done is false.
 func (c *Client) SetCompleted(ctx context.Context, taskGID string, done bool) error {
 	return c.updateTask(ctx, taskGID, map[string]any{"completed": done})
@@ -260,6 +288,7 @@ type NewTask struct {
 	Section   string
 	Assignee  string // a user gid or "me"
 	DueOn     string // YYYY-MM-DD
+	StartOn   string // YYYY-MM-DD; requires DueOn
 }
 
 // CreateTask creates a task and returns it with its list fields.
@@ -274,7 +303,10 @@ func (c *Client) CreateSubtask(ctx context.Context, parentGID string, t NewTask)
 
 func (c *Client) createTask(ctx context.Context, path string, t NewTask) (Task, error) {
 	body := map[string]any{"name": t.Name}
-	for key, value := range map[string]string{"html_notes": t.HTMLNotes, "workspace": t.Workspace, "assignee": t.Assignee, "due_on": t.DueOn} {
+	for key, value := range map[string]string{
+		"html_notes": t.HTMLNotes, "workspace": t.Workspace, "assignee": t.Assignee,
+		"due_on": t.DueOn, "start_on": t.StartOn,
+	} {
 		if value != "" {
 			body[key] = value
 		}

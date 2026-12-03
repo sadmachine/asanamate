@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/sadmachine/asanamate/internal/asana"
-	"github.com/sadmachine/asanamate/internal/dateinput"
 	"github.com/sadmachine/asanamate/internal/ticket"
 )
 
@@ -35,9 +34,18 @@ func (s Service) Batch(ctx context.Context, gid string, changes []Change) (done 
 		return 0, err
 	}
 	writes := make([]func(context.Context) error, len(changes))
+	hasDue := t.DueOn != nil || t.DueAt != nil
 	var details strings.Builder
 	for i, change := range changes {
 		write, label, err := s.prepareChange(ctx, t, change)
+		switch change.Kind {
+		case "due":
+			hasDue = strings.TrimSpace(change.Value) != ""
+		case "start":
+			if err == nil && !hasDue && strings.TrimSpace(change.Value) != "" {
+				err = asana.ErrStartRequiresDue
+			}
+		}
 		if err != nil {
 			return 0, fmt.Errorf("change %d (%s): %w", i+1, change.Kind, err)
 		}
@@ -84,16 +92,16 @@ func (s Service) prepareChange(ctx context.Context, t asana.Task, c Change) (fun
 			label = "Unassign"
 		}
 		write = func(ctx context.Context) error { return s.Client.SetAssignee(ctx, t.GID, user) }
-	case "due":
-		date := strings.TrimSpace(c.Value)
-		if date != "" {
-			var err error
-			date, err = dateinput.Resolve(ctx, date)
-			if err != nil {
-				return nil, "", fmt.Errorf("due date: %w", err)
-			}
+	case "due", "start":
+		date, err := resolveTaskDate(ctx, c.Kind, c.Value)
+		if err != nil {
+			return nil, "", err
 		}
-		write = func(ctx context.Context) error { return s.Client.SetDueOn(ctx, t.GID, date) }
+		set := s.Client.SetDueOn
+		if c.Kind == "start" {
+			set = s.Client.SetStartOn
+		}
+		write = func(ctx context.Context) error { return set(ctx, t.GID, date) }
 	case "complete":
 		done, err := strconv.ParseBool(c.Value)
 		if err != nil {

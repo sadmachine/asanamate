@@ -566,19 +566,39 @@ func (s Service) assignee(ctx context.Context, user string) (asana.Ref, error) {
 // SetDue sets the task's due date, typed as dateinput.Resolve accepts; an
 // empty date clears it.
 func (s Service) SetDue(ctx context.Context, gid, date string) error {
-	date = strings.TrimSpace(date)
-	question, args := "Clear the due date of %q?", []any{}
+	return s.setTaskDate(ctx, gid, "due", date, s.Client.SetDueOn)
+}
+
+// SetStart sets the task's start date, typed as dateinput.Resolve accepts; an
+// empty date clears it.
+func (s Service) SetStart(ctx context.Context, gid, date string) error {
+	return s.setTaskDate(ctx, gid, "start", date, s.Client.SetStartOn)
+}
+
+func (s Service) setTaskDate(ctx context.Context, gid, kind, date string, write func(context.Context, string, string) error) error {
+	date, err := resolveTaskDate(ctx, kind, date)
+	if err != nil {
+		return err
+	}
+	question, args := "Clear the "+kind+" date of %q?", []any{}
 	if date != "" {
-		var err error
-		if date, err = dateinput.Resolve(ctx, date); err != nil {
-			return fmt.Errorf("due date: %w", err)
-		}
-		question, args = "Set the due date of %q to %s?", []any{date}
+		question, args = "Set the "+kind+" date of %q to %s?", []any{date}
 	}
 	if err := s.confirmTask(ctx, gid, question, args...); err != nil {
 		return err
 	}
-	return s.Client.SetDueOn(ctx, gid, date)
+	return write(ctx, gid, date)
+}
+
+func resolveTaskDate(ctx context.Context, kind, value string) (string, error) {
+	if strings.TrimSpace(value) == "" {
+		return "", nil
+	}
+	date, err := dateinput.Resolve(ctx, value)
+	if err != nil {
+		return "", fmt.Errorf("%s date: %w", kind, err)
+	}
+	return date, nil
 }
 
 // Complete marks the task complete, or reopens it when done is false.
@@ -640,13 +660,14 @@ type NewTicket struct {
 	Section  string // a section of Project, by name or gid
 	Assignee string // a full name, gid, or "me"
 	Due      string // as dateinput.Resolve accepts
+	Start    string // as dateinput.Resolve accepts; requires Due
 }
 
 // Create makes a ticket and returns it: a subtask of Parent, a ticket in
 // Project (and Section), or else a ticket in My Tasks, assigned to the user
 // unless Assignee names someone else.
 func (s Service) Create(ctx context.Context, nt NewTicket) (asana.Task, error) {
-	task := asana.NewTask{Name: strings.TrimSpace(nt.Name), Project: nt.Project, DueOn: strings.TrimSpace(nt.Due)}
+	task := asana.NewTask{Name: strings.TrimSpace(nt.Name), Project: nt.Project}
 	if err := validateTitle(task.Name); err != nil {
 		return asana.Task{}, err
 	}
@@ -658,12 +679,15 @@ func (s Service) Create(ctx context.Context, nt NewTicket) (asana.Task, error) {
 	case nt.Parent == "" && nt.Project == "" && s.Workspace == "":
 		return asana.Task{}, errors.New("no workspace to create the ticket in")
 	}
-	if task.DueOn != "" {
-		due, err := dateinput.Resolve(ctx, task.DueOn)
-		if err != nil {
-			return asana.Task{}, fmt.Errorf("due date: %w", err)
-		}
-		task.DueOn = due
+	var err error
+	if task.DueOn, err = resolveTaskDate(ctx, "due", nt.Due); err != nil {
+		return asana.Task{}, err
+	}
+	if task.StartOn, err = resolveTaskDate(ctx, "start", nt.Start); err != nil {
+		return asana.Task{}, err
+	}
+	if task.StartOn != "" && task.DueOn == "" {
+		return asana.Task{}, asana.ErrStartRequiresDue
 	}
 	assignee := strings.TrimSpace(nt.Assignee)
 	if assignee == "" && nt.Parent == "" && nt.Project == "" {
@@ -679,6 +703,9 @@ func (s Service) Create(ctx context.Context, nt NewTicket) (asana.Task, error) {
 	}
 	if task.DueOn != "" {
 		details += "Due: " + task.DueOn + "\n"
+	}
+	if task.StartOn != "" {
+		details += "Start: " + task.StartOn + "\n"
 	}
 	if notes := strings.TrimSpace(nt.Notes); notes != "" {
 		users, err := s.mentionable(ctx, notes)

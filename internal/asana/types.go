@@ -82,6 +82,8 @@ type Task struct {
 	Name            string        `json:"name"`
 	Completed       bool          `json:"completed"`
 	DueOn           *string       `json:"due_on,omitempty"`
+	DueAt           *string       `json:"due_at,omitempty"`
+	StartOn         *string       `json:"start_on,omitempty"`
 	Assignee        *Ref          `json:"assignee,omitempty"`
 	AssigneeSection *Ref          `json:"assignee_section,omitempty"`
 	Memberships     []Membership  `json:"memberships,omitempty"`

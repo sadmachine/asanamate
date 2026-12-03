@@ -24,6 +24,10 @@ import (
 func fakeWriter(t *testing.T, bodies *[]map[string]any) func(bool) (writeback.Service, error) {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/tasks/1" {
+			io.WriteString(w, `{"data":{"gid":"1","due_on":"2026-10-01"}}`)
+			return
+		}
 		var body struct {
 			Data map[string]any `json:"data"`
 		}
@@ -48,6 +52,37 @@ func TestCreatePrintsOnlyTheGID(t *testing.T) {
 	}
 	if len(bodies) != 1 || bodies[0]["assignee"] != "me" || bodies[0]["html_notes"] != "<body>hi</body>" {
 		t.Fatalf("bodies = %v", bodies)
+	}
+}
+
+func TestStartCLI(t *testing.T) {
+	var bodies []map[string]any
+	base := fakeWriter(t, &bodies)
+	writer := func(yes bool) (writeback.Service, error) {
+		if !yes {
+			t.Error("--yes not forwarded")
+		}
+		return base(yes)
+	}
+	for _, date := range []string{"2026-09-28", ""} {
+		if err := runWrite("start", []string{"--yes", "1", date}, strings.NewReader(""), writer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(bodies) != 2 || bodies[0]["start_on"] != "2026-09-28" || bodies[0]["due_on"] != "2026-10-01" ||
+		bodies[1]["start_on"] != nil || bodies[1]["due_on"] != "2026-10-01" {
+		t.Fatalf("bodies = %+v", bodies)
+	}
+}
+
+func TestCreateWithStartCLI(t *testing.T) {
+	var bodies []map[string]any
+	var out strings.Builder
+	err := runCreate([]string{"--yes", "--start", "2026-09-28", "--due", "2026-10-01", "New"},
+		strings.NewReader(""), &out, fakeWriter(t, &bodies))
+	if err != nil || out.String() != "9\n" || len(bodies) != 1 ||
+		bodies[0]["start_on"] != "2026-09-28" || bodies[0]["due_on"] != "2026-10-01" {
+		t.Fatalf("err = %v, out = %q, bodies = %+v", err, out.String(), bodies)
 	}
 }
 
@@ -99,6 +134,7 @@ func TestCreateRejectsBadArguments(t *testing.T) {
 		{"a", "b"},
 		{"--project", "web", "New"},
 		{"--parent", "1", "--project", "2", "New"},
+		{"--start", "2026-09-28", "New"},
 	} {
 		var bodies []map[string]any
 		var out strings.Builder

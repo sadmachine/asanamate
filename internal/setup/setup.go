@@ -370,11 +370,11 @@ resize = true
 # "single": one line per ticket. "multi": title on line one, fields on line two.
 layout = "single"
 # Values shown with the title (the title is always shown), in this order.
-# Built-ins: section, due, assignee, initials (the assignee's, as a badge),
-# project, tags, completed. Any other name is matched to a custom field, for
-# example "Status" or "Branch Name".
+# Built-ins: section, schedule (start–due range), start, due, assignee,
+# initials (the assignee's, as a badge), project, tags, completed.
+# Any other name matches a custom field such as "Status" or "Branch Name".
 # Projects whose columns were set in the TUI keep their own.
-fields = ["section", "due"]
+fields = ["section", "schedule"]
 # Separators live in settings.toml (list.separator).
 
 [list.default_view]

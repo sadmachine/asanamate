@@ -56,11 +56,11 @@ func (t Ticket) Meta() []Field {
 	if t.Assignee != nil {
 		add("Assignee", t.Assignee.Name, KeyAssignee)
 	}
-	if t.DueOn != nil {
-		add("Due", *t.DueOn, KeyDue)
-	}
 	if t.StartOn != nil {
 		add("Start", *t.StartOn, KeyStart)
+	}
+	if due := t.DeadlineDate(time.Local); due != nil {
+		add("Due", *due, KeyDue)
 	}
 	if t.AssigneeSection != nil {
 		add("My Tasks section", t.AssigneeSection.Name, KeyMyTasks)

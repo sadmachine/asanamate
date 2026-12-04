@@ -124,7 +124,7 @@ func (m *Model) agentStates(t asana.Task) []string {
 // builtinFields are the list field names fieldValue resolves itself, in the
 // group picker's order; any other name, except initialsField, is a custom
 // field.
-var builtinFields = []string{"section", "due", "assignee", "project", "tags", "completed"}
+var builtinFields = []string{"section", "start", "due", "assignee", "project", "tags", "completed"}
 
 // initialsField shows the assignee's initials as a colored badge. It is left
 // out of builtinFields since grouping by it would repeat assignee.
@@ -149,7 +149,12 @@ func cellValue(t asana.Task, name string, rc rowContext, today time.Time) (strin
 	name = strings.TrimSpace(name)
 	switch {
 	case isDue(name):
-		return dueLabel(t.DueOn, today)
+		return dueLabel(t.DeadlineDate(today.Location()), today)
+	case strings.EqualFold(name, "start"):
+		if start, _, ok := asana.DateDays(t.StartOn, today); ok {
+			return "Start " + shortDate(start, today), dimStyle
+		}
+		return "", dimStyle
 	case strings.EqualFold(name, initialsField) && t.Assignee != nil:
 		// One space each side keeps the badge readable.
 		return " " + initials(t.Assignee.Name) + " ", authorStyle(t.Assignee.Name).Reverse(true).Bold(true)
@@ -182,10 +187,15 @@ func fieldCellStyle(f asana.CustomField) lipgloss.Style {
 // dueLabel shows a due date relative to today: "3d ago" in red, "today" in
 // yellow, "tomorrow" and the weekday within a week, then a faint date.
 func dueLabel(dueOn *string, today time.Time) (string, lipgloss.Style) {
-	due, days, ok := asana.DueDays(dueOn, today)
-	switch {
-	case !ok:
+	due, days, ok := asana.DateDays(dueOn, today)
+	if !ok {
 		return "", lipgloss.Style{}
+	}
+	return dueDateLabel(due, days, today)
+}
+
+func dueDateLabel(due time.Time, days int, today time.Time) (string, lipgloss.Style) {
+	switch {
 	case days < 0:
 		return fmt.Sprintf("%dd ago", -days), errorStyle
 	case days == 0:
@@ -201,6 +211,22 @@ func dueLabel(dueOn *string, today time.Time) (string, lipgloss.Style) {
 	}
 }
 
+// scheduleLabel shows the work window. A task with only a deadline keeps the
+// relative due label and urgency used by the due column.
+func scheduleLabel(t asana.Task, today time.Time) (string, lipgloss.Style) {
+	deadline := t.DeadlineDate(today.Location())
+	start, _, hasStart := asana.DateDays(t.StartOn, today)
+	if !hasStart {
+		return dueLabel(deadline, today)
+	}
+	due, days, hasDue := asana.DateDays(deadline, today)
+	if !hasDue {
+		return "Start " + shortDate(start, today), dimStyle
+	}
+	_, style := dueDateLabel(due, days, today)
+	return shortDate(start, today) + "–" + shortDate(due, today), style
+}
+
 // fieldValue resolves a built-in field name, falling back to the custom field
 // with that name (see asana.Task.Field for same-named fields).
 func fieldValue(t asana.Task, name string, rc rowContext) string {
@@ -212,6 +238,11 @@ func fieldValue(t asana.Task, name string, rc rowContext) string {
 	case "due":
 		if t.DueOn != nil && *t.DueOn != "" {
 			return "due " + *t.DueOn
+		}
+		return ""
+	case "start":
+		if t.StartOn != nil {
+			return "start " + *t.StartOn
 		}
 		return ""
 	case "assignee":

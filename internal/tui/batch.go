@@ -155,8 +155,8 @@ func (m *Model) openBatchReview() {
 	}
 	add("Assign to", assignee, writeback.Change{Kind: "assign"}, func() tea.Cmd { return m.beginDraftEdit(editAssignee) })
 	due := ""
-	if t.DueOn != nil {
-		due = *t.DueOn
+	if deadline := t.DeadlineDate(m.now().Location()); deadline != nil {
+		due = *deadline
 	}
 	add("Due date", due, writeback.Change{Kind: "due"}, func() tea.Cmd { return m.beginDraftEdit(editDue) })
 	start := ""

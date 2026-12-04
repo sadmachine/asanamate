@@ -413,21 +413,22 @@ func (m *Model) listRow(i int, cols []int) (row []string, tail string) {
 
 // rowCols returns the field column widths for rows width wide, hiding columns
 // until titles get minTitleW, or the widest title if shorter: other fields
-// from the right, then due. The agent badge always stays.
+// from the right, then the schedule or due date. The agent badge always stays.
 func (m *Model) rowCols(width int) []int {
 	cols := slices.Clone(m.cols)
 	columns := m.listColumns()
 	// The title line also holds the check mark and the two spaces after it.
 	room := min(m.titleW, minTitleW) + ansi.StringWidth(m.sym.open) + 2
-	var order, due []int
+	var order, deadlines []int
 	for j := len(cols) - 1; j >= 0; j-- {
-		if columns[j].GID == "" && isDue(strings.TrimSpace(columns[j].Field)) {
-			due = append(due, j)
+		field := strings.TrimSpace(columns[j].Field)
+		if columns[j].GID == "" && (isDue(field) || strings.EqualFold(field, scheduleField)) {
+			deadlines = append(deadlines, j)
 		} else {
 			order = append(order, j)
 		}
 	}
-	for _, j := range append(order, due...) {
+	for _, j := range append(order, deadlines...) {
 		if width-tailWidth(cols, m.badgeW)-1 >= room {
 			break
 		}

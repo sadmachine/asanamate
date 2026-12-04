@@ -303,7 +303,7 @@ Activity, your recent saved views, and recent projects. Press `0`, move with
 filtered shows in the bottom bar and changes with `b`, `B`, and `/`. Press `Z` to show or hide this panel independently of the reader.
 It hides automatically below 160 columns. In a reader at least 90 columns wide,
 the cards view puts the agents and subtasks beside the details card. Each
-subtask row shows its due date and assignee, and `j`/`k` select each subtask,
+subtask row shows its schedule and assignee, and `j`/`k` select each subtask,
 Blocked by, and Blocking row: `enter` opens that ticket, `x` completes or
 reopens it. A subtask shows its parent on a line above its title, which
 `enter` opens, and in the list a subtask's title is followed by its parent's
@@ -607,6 +607,13 @@ Space-separated terms, all of which must match:
   hides subtasks
 - `due:overdue`, `due:today`, `due:week` (the next 7 days, today included),
   `due:none`
+- `start:past`, `start:today`, `start:week` (the next 7 days, today included),
+  `start:future` (after today), `start:none`, and exact dates like
+  `start:2026-09-28`
+- `schedule:active` matches tasks whose start and due dates bracket today,
+  including both endpoints. Use `is:open schedule:active` to see unfinished
+  work scheduled for today, even if its deadline is later. Use a date such as
+  `schedule:2026-10-01` to see what is scheduled for that day
 - `agent:any`, `agent:none`, `agent:<state>` match linked [agents](#agents-optional)
 - `branch:any` matches a ticket with a branch saved for it (**Set branch**) or
   set in its `branch_field`; `branch:none` one whose branch falls back to its
@@ -809,7 +816,8 @@ commands = ["asanamate-hrvst"]
     `/project/` in the project's URL.
   - `--filter "<query>"` overrides the filter. `--filter ""` shows everything.
   - `--format tsv` (default) prints `gid, section, due, title, url` separated
-    by tabs. `--format jsonl` prints one JSON object per task.
+    by tabs. `--format jsonl` prints one JSON object per task with `start_on`
+    when the task has a start date.
 - `asanamate show <gid>` prints one ticket as Markdown. `--format json` prints
   JSON instead.
 - `asanamate read <gid>` opens one ticket in the reader, full screen, with no
@@ -885,7 +893,7 @@ saved with the action builder (`A`) apply at once. Run `asanamate doctor` to che
 | `layout.list_width` | `0` | fix the list pane at this many columns (at least 30), borders included, and give the reader the rest; the reader hides when fewer than 30 columns remain for it; `0` sizes the list automatically. See [Layout](#layout) |
 | `layout.focus.resize` | `true` | give the focused pane the room: the list fits its titles while it (or the views or Feed panel) has focus, and shrinks to short titles while the reader has it; does nothing while `layout.list_width` is set. See [Layout](#layout) |
 | `list.layout` | `"single"` | `single` (one line per ticket) or `multi` (title, then fields on a second line) |
-| `list.fields` | `["section", "due"]` | default values shown with the title, in aligned columns (`single` layout); `s`, then `c` overrides columns per project; projects whose columns were set in the TUI keep their own; due dates show relative to today and are colored by urgency; a column with one value in each group (such as the grouped field) leaves the rows and shows that value once in the group header, or after the count when the list is ungrouped |
+| `list.fields` | `["section", "schedule"]` | default values shown with the title, in aligned columns in the `single` layout. Use `s`, then `c` to override columns per project. See [List fields and views](#list-fields-and-views) |
 | `branch_field` | `""` | custom field holding the ticket's git branch (`$ASANAMATE_BRANCH`); empty uses the ticket's ID field, else the title slug |
 | `agents.command` | unset (off) | opt-in agent tracking, such as `"asanamate-ccmux"`; see [Agents](#agents-optional) |
 | `agents.states.<state>` | unset | extra raw statuses mapped onto a state (`working`, `waiting`, `completed`, `idle`), such as `working = ["busy"]`; a status equal to a state name already maps to it, and unmapped ones show as `unknown`. See [Agents](#agents-optional) |
@@ -952,11 +960,17 @@ they take effect at the next start or the next app write.
 ### List fields and views
 
 The title is always shown. `list.fields` picks the other columns and their
-order: the built-ins `section`, `due`, `assignee`, `initials` (the assignee's
+order: the built-ins `section`, `schedule`, `start`, `due`, `assignee`, `initials` (the assignee's
 initials as a colored badge, handy in shared projects), `project`, `tags`, and
 `completed` (open/done). Any other name is matched to a custom field, ignoring
 case and surrounding spaces. A column shows only when some visible ticket has
 a value for it.
+
+The `schedule` column shows the work window as a range such as **Sep 28–Oct 1**.
+Tasks with only a deadline keep the relative due label, such as **today** or
+**3d ago**. Color reflects deadline urgency. Choose `start` or `due` to show
+just that date. A value shared by every ticket in a group can move to the
+group header to save space.
 
 Open visual settings with `s`, then press `c` to choose columns for the current
 project (or My Tasks). Press `space` or `tab` to toggle a column,
@@ -973,10 +987,12 @@ Asana ID, so renames and duplicate names do not change which value is shown.
 An unavailable selected field stays in the picker so it can be removed; its
 column has no value on tasks where the field is absent.
 
-`list.default_view.group_by` takes the same names and puts a `Value (count)`
-header above each group. Groups keep Asana's order (first seen), with tickets missing
-the value last. `due` groups into Overdue, Today, Tomorrow, Next 7 days, Later,
-and No due date. It also takes a rule grouping's name.
+`list.default_view.group_by` puts a `Value (count)` header above each group.
+Choose a list field or a rule grouping, or use `start` or `due` to group by
+one end of the schedule. `start` groups into Earlier, Starts today, Starts
+tomorrow, Starts in next 7 days, Starts later, and No start date. `due`
+groups into Overdue, Today, Tomorrow, Next 7 days, Later, and No due date.
+Other fields use the first-seen order, with missing values last.
 
 #### Rule groupings
 
@@ -1056,9 +1072,8 @@ error rather than title words.
 
 `list.default_view.sort.by` sorts tickets within each group without changing
 group order, or the whole list when ungrouped. Press `B` to pick a field and direction.
-Due dates sort
-chronologically; other fields sort alphabetically, ignoring case. Equal
-values keep Asana order. Missing or invalid due dates sort last in both
+Start and due dates sort chronologically. Other fields sort alphabetically,
+ignoring case. Equal values keep Asana order. Missing or invalid dates sort last in both
 directions. Pinned tickets keep their own order at the top. Sorting persists
 per project and is included in saved views.
 
@@ -2099,8 +2114,10 @@ Retry only the remaining changes. Comments use `asanamate comment` separately.
 To add or edit a start date in the TUI, press `e`, then `D` for **Set start
 date**. Enter a date in `YYYY-MM-DD` format or use relative text such as
 `+1 day`. Press `ctrl+s` to save. Submit an empty value to clear the date.
-The reader displays the current start date. Asana requires a due date or
-time when setting a start date. For CLI creation, pair `--start` with `--due`.
+The reader displays the start date next to the due date. Select **Start**
+and press `enter` to edit it or add it to a task with a deadline. Asana
+requires a due date or time when setting a start date. For CLI creation,
+pair `--start` with `--due`.
 
 To edit a ticket's title or description in the TUI, press `e`, then `t` for
 **Edit title** or `n` for **Edit description**. Both start with the current

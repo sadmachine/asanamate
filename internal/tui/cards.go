@@ -450,6 +450,11 @@ func detailMeta(t ticket.Ticket) []ticket.Field {
 	rows := slices.DeleteFunc(t.Meta(), func(f ticket.Field) bool {
 		return f.Key == "" && (f.Label == "URL" || f.Label == "Parent" || f.Label == "Status" && !t.Completed)
 	})
+	if t.StartOn == nil {
+		if i := slices.IndexFunc(rows, func(f ticket.Field) bool { return f.Key == ticket.KeyDue }); i >= 0 {
+			rows = slices.Insert(rows, i, ticket.Field{Label: "Start", Value: "Set date…", Key: ticket.KeyStart})
+		}
+	}
 	index := -1
 	for i, f := range rows {
 		if strings.HasPrefix(f.Key, ticket.KeyProject+":") {
@@ -563,9 +568,14 @@ func (m *Model) fieldValue(t ticket.Ticket, f ticket.Field, room int) string {
 			value = style.Render("● " + value)
 		}
 	case f.Key == ticket.KeyDue:
-		if due, _, ok := asana.DueDays(t.DueOn, m.now()); ok {
-			rel, style := dueLabel(t.DueOn, m.now())
+		deadline := t.DeadlineDate(m.now().Location())
+		if due, days, ok := asana.DateDays(deadline, m.now()); ok {
+			rel, style := dueDateLabel(due, days, m.now())
 			value = style.Render(shortDate(due, m.now()) + " (" + rel + ")")
+		}
+	case f.Key == ticket.KeyStart:
+		if start, _, ok := asana.DateDays(t.StartOn, m.now()); ok {
+			value = shortDate(start, m.now())
 		}
 	}
 	return value

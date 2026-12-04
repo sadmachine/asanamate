@@ -63,7 +63,7 @@ func TestListUsesDefaultViewFilter(t *testing.T) {
 		if r.Method != http.MethodGet || r.URL.Path != "/api/1.0/projects/1/tasks" {
 			t.Fatalf("unexpected request: %s %s", r.Method, r.URL)
 		}
-		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"data":[{"gid":"2","name":"Open","completed":false},{"gid":"3","name":"Done","completed":true}]}`))}, nil
+		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"data":[{"gid":"2","name":"Open","completed":false,"start_on":"2026-09-28"},{"gid":"3","name":"Done","completed":true}]}`))}, nil
 	})
 	for _, tc := range []struct {
 		args []string
@@ -76,6 +76,12 @@ func TestListUsesDefaultViewFilter(t *testing.T) {
 		if err != nil || !strings.Contains(out, "Done") || strings.Contains(out, "Open") != tc.open {
 			t.Fatalf("args = %v, out = %q, err = %v", tc.args, out, err)
 		}
+	}
+	out, err := captureStdout(t, func() error {
+		return runList([]string{"--project", "1", "--filter", "start:2026-09-28", "--format", "jsonl"})
+	})
+	if err != nil || !strings.Contains(out, `"start_on":"2026-09-28"`) || strings.Contains(out, "Done") {
+		t.Fatalf("start date filter output = %q, err = %v", out, err)
 	}
 }
 

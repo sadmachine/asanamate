@@ -112,6 +112,51 @@ func TestDueTerms(t *testing.T) {
 	}
 }
 
+func TestStartAndScheduleTerms(t *testing.T) {
+	loc := time.FixedZone("Test", -4*60*60)
+	today := time.Date(2026, 9, 28, 12, 0, 0, 0, loc)
+	tasks := []asana.Task{
+		{GID: "a", StartOn: new("2026-09-25"), DueOn: new("2026-09-28")},
+		{GID: "b", StartOn: new("2026-09-28"), DueOn: new("2026-09-28")},
+		{GID: "c", StartOn: new("2026-09-29"), DueOn: new("2026-10-01")},
+		{GID: "d", StartOn: new("2026-10-05"), DueOn: new("2026-10-12")},
+		{GID: "e", StartOn: new("2026-09-25"), DueOn: new("2026-09-27")},
+		{GID: "f", DueOn: new("2026-09-28")},
+		{GID: "g", StartOn: new("invalid"), DueOn: new("2026-09-28")},
+		{GID: "h", StartOn: new("2026-09-25")},
+		{GID: "i", StartOn: new("2026-09-25"), DueAt: new("2026-09-28T02:00:00Z")},
+		{GID: "j", StartOn: new("2026-09-25"), DueOn: new("2026-10-01"), Completed: true},
+	}
+	for q, want := range map[string]string{
+		"start:today":             "b",
+		"start:week":              "bc",
+		"start:future":            "cd",
+		"start:past":              "aehij",
+		"start:none":              "fg",
+		"start:2026-09-29":        "c",
+		"start:overdue":           "",
+		"schedule:active":         "abj",
+		"schedule:2026-10-01":     "cj",
+		"schedule:2026-09-27":     "aeij",
+		"schedule:2026-02-30":     "",
+		"is:open schedule:active": "ab",
+		"start:past due:overdue":  "ei",
+		"start:week due:today":    "b",
+		"-schedule:active":        "cdefghi",
+	} {
+		if err := Validate(q); err != nil {
+			t.Fatal(err)
+		}
+		got := ""
+		for _, task := range Parse(q).Apply(tasks, Env{Today: today}) {
+			got += task.GID
+		}
+		if got != want {
+			t.Errorf("%q matched %q, want %q", q, got, want)
+		}
+	}
+}
+
 func TestAssigneeAndBranchTerms(t *testing.T) {
 	mine := asana.Task{GID: "m", Assignee: &asana.Ref{GID: "u1", Name: "Amy Nonez"}}
 	theirs := asana.Task{GID: "t", Assignee: &asana.Ref{GID: "u2", Name: "Ann Lee"}}

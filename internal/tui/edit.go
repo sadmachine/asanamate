@@ -148,7 +148,7 @@ func (m *Model) pickedEdit(op editOp) tea.Cmd {
 
 func (m *Model) openDateEdit(op editOp) {
 	t, svc := m.edit.ticket, m.writer()
-	kind, label, current, set := "due", "Due date", t.DueOn, svc.SetDue
+	kind, label, current, set := "due", "Due date", t.DeadlineDate(m.now().Location()), svc.SetDue
 	hint := "YYYY-MM-DD or date -d text, such as +1 day. Empty clears the date."
 	if op == editStart {
 		kind, label, current, set = "start", "Start date", t.StartOn, svc.SetStart
@@ -179,6 +179,11 @@ func (m *Model) openDateEdit(op editOp) {
 			return m.stageChange(writeback.Change{Kind: kind, Value: date}, display, original)
 		}
 		m.input = nil
+		if value == original {
+			m.edit = nil
+			m.setStatus(statusInfo, "unchanged")
+			return nil
+		}
 		return m.saveEdit("set "+kind+" date", func(ctx context.Context) error {
 			return set(ctx, t.GID, value)
 		})

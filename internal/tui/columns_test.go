@@ -32,10 +32,10 @@ func TestColumnSettingsSelectOrderCancelAndReset(t *testing.T) {
 	// follow the moved item, and saving must keep the remaining order.
 	m.Update(tea.KeyPressMsg{Code: tea.KeyDown, Mod: tea.ModCtrl})
 	m.Update(key("tab"))
-	search(m.modal, "tags")
+	search(m.modal, "schedule")
 	m.Update(key("tab"))
 	m.Update(key("enter"))
-	want := []state.Column{{Field: "assignee"}, {Field: "tags"}}
+	want := []state.Column{{Field: "assignee"}, {Field: "schedule"}}
 	if m.modal != nil || !slices.Equal(st.Columns[""], want) {
 		t.Fatalf("saved columns = %v, want %v", st.Columns[""], want)
 	}
@@ -89,7 +89,7 @@ func TestColumnsStayWithProjectAndPersistAcrossViews(t *testing.T) {
 	}
 	m.pickedProject(&asana.Ref{GID: "other", Name: "Other"})
 	listLines(m, 80, 5)
-	wantDefault := []state.Column{{Field: "section"}, {Field: "due"}}
+	wantDefault := []state.Column{{Field: "section"}, {Field: "schedule"}}
 	if !slices.Equal(m.listColumns(), wantDefault) {
 		t.Fatalf("unconfigured project did not fall back: %v", m.listColumns())
 	}

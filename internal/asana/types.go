@@ -8,18 +8,18 @@ import (
 	"time"
 )
 
-// DueDays parses a due date (YYYY-MM-DD) and counts the calendar days from
+// DateDays parses a date (YYYY-MM-DD) and counts the calendar days from
 // today to it, negative when it has passed. ok is false for no or a bad date.
-func DueDays(dueOn *string, today time.Time) (due time.Time, days int, ok bool) {
-	if dueOn == nil {
+func DateDays(on *string, today time.Time) (date time.Time, days int, ok bool) {
+	if on == nil {
 		return time.Time{}, 0, false
 	}
-	due, err := time.Parse(time.DateOnly, *dueOn)
+	date, err := time.Parse(time.DateOnly, *on)
 	if err != nil {
 		return time.Time{}, 0, false
 	}
 	day := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, time.UTC)
-	return due, int(due.Sub(day).Hours() / 24), true
+	return date, int(date.Sub(day).Hours() / 24), true
 }
 
 // Ref is a compact Asana object: a gid and a display name.
@@ -96,6 +96,18 @@ type Task struct {
 	Parent          *Ref          `json:"parent,omitempty"`
 	CreatedAt       string        `json:"created_at,omitempty"`
 	ModifiedAt      string        `json:"modified_at,omitempty"`
+}
+
+// DeadlineDate returns the task's due date, or the local date of its due time.
+func (t Task) DeadlineDate(loc *time.Location) *string {
+	if t.DueOn != nil || t.DueAt == nil {
+		return t.DueOn
+	}
+	deadline, err := time.Parse(time.RFC3339, *t.DueAt)
+	if err != nil {
+		return nil
+	}
+	return new(deadline.In(loc).Format(time.DateOnly))
 }
 
 // Status is "done" for completed tasks, else "open".

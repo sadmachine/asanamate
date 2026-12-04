@@ -958,10 +958,11 @@ func (m *Model) applyFilter() {
 	visible := filter.Parse(m.filterInput.Value()).Apply(source, env)
 	visible = slices.DeleteFunc(visible, func(t asana.Task) bool { return slices.Contains(pins, t.GID) })
 	fresh, rest := m.splitNew(visible)
-	m.visible, m.groups = m.groupList(rest)
-	sortTasks(m.visible, m.groups, m.sortBy, m.rowContext())
+	m.visible, m.groups = m.groupList(rest, env)
+	rc := m.rowContext()
+	sortTasks(m.visible, m.groups, m.sortBy, rc, env.Today)
 	freshLabels := slices.Repeat([]string{newLabel}, len(fresh))
-	sortTasks(fresh, freshLabels, m.sortBy, m.rowContext())
+	sortTasks(fresh, freshLabels, m.sortBy, rc, env.Today)
 	m.pinnedCount, m.viewingRow, m.newCount = len(pinned), false, len(fresh)
 	var viewing []asana.Task
 	if t := m.viewing; t != nil && !slices.Contains(pins, t.GID) && !slices.ContainsFunc(visible, func(v asana.Task) bool { return v.GID == t.GID }) {

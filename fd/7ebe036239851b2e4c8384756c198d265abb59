@@ -1,0 +1,97 @@
+README.md
+  s_7e782f75d38dbf::t_08bd27ff8daa50 306,610-614,819-820,896,963,969-974,990-995,1075-1076,2117-2120
+  s_7e782f75d38dbf::t_7e6dc602dd5435 615-616
+internal/tui/model.go
+  s_7e782f75d38dbf::t_fb197b23bdd815 961-963,965
+internal/tui/columns_test.go
+  s_7e782f75d38dbf::t_fb197b23bdd815 35,38
+  s_7e782f75d38dbf::t_23ba73de251de9 92
+internal/tui/listrow.go
+  s_7e782f75d38dbf::t_d3b8222a1ad25f 127,152-154,156-157,190-191,193-198,214-223,225-229,243-246
+  s_7e782f75d38dbf::t_23ba73de251de9 155,224
+  s_7e782f75d38dbf::t_14e15420a4d2bc 247
+internal/tui/sort_test.go
+  s_7e782f75d38dbf::t_9ec378e4120fb7 15,17,19,28-29,36,133
+internal/tui/group.go
+  s_7e782f75d38dbf::t_23ba73de251de9 40-41,53-54,66,125,128,130,146-147,157
+  s_7e782f75d38dbf::t_d3b8222a1ad25f 45-46,52,61,126-127,129,131-140,148,156,158,160-161,163,165,167,169,171,183-187
+  s_7e782f75d38dbf::t_fb197b23bdd815 116,118,120
+  s_7e782f75d38dbf::t_82512e8505c290 141
+internal/tui/batch.go
+  s_7e782f75d38dbf::t_cb5a1a083e7ab5 158-159
+internal/tui/edit.go
+  s_7e782f75d38dbf::t_cb5a1a083e7ab5 151,182-186
+internal/config/config.go
+  s_7e782f75d38dbf::t_6a9735789fb387 233-235,472
+internal/asana/api.go
+  s_7e782f75d38dbf::t_8542e0b6df2ef4 16-17,76
+cmd/asanamate/config_test.go
+  s_7e782f75d38dbf::t_79f24405b1a589 66,80-84
+  s_7e782f75d38dbf::t_c5516fb679c38c 85
+internal/tui/filterhelp.go
+  s_7e782f75d38dbf::t_23ba73de251de9 81,86-87,95
+  s_7e782f75d38dbf::t_6a9735789fb387 105
+  s_7e782f75d38dbf::t_7e6dc602dd5435 106
+internal/ticket/markdown.go
+  s_7e782f75d38dbf::t_6a9735789fb387 62-63
+  s_7e782f75d38dbf::t_f84bd581207e64 64
+internal/whatsnew/unreleased/task-schedules.md
+  s_7e782f75d38dbf::t_08bd27ff8daa50 1-6
+internal/tui/ticketlinks.go
+  s_7e782f75d38dbf::t_6a9735789fb387 36,44
+internal/tui/listview.go
+  s_7e782f75d38dbf::t_d3b8222a1ad25f 416,424-425
+  s_7e782f75d38dbf::t_23ba73de251de9 422,426,431
+internal/tui/ticketlinks_test.go
+  s_7e782f75d38dbf::t_9105974911370e 25,59-60
+internal/tui/columns.go
+  s_7e782f75d38dbf::t_d3b8222a1ad25f 17-19,37-39,99
+internal/filter/filter.go
+  s_7e782f75d38dbf::t_23ba73de251de9 40
+  s_7e782f75d38dbf::t_7e6dc602dd5435 13-14,228,230-234,236-237
+  s_7e782f75d38dbf::t_8542e0b6df2ef4 11-12,132,225-227,229,238,276-300
+  s_7e782f75d38dbf::t_afec9cd9daf706 301-302
+internal/tui/sort.go
+  s_7e782f75d38dbf::t_d3b8222a1ad25f 18,24,47,51-53,56
+internal/asana/types.go
+  s_7e782f75d38dbf::t_8542e0b6df2ef4 11,13-14,17,22,101-110
+  s_7e782f75d38dbf::t_dc18bd3072b627 111-112
+internal/asana/client_test.go
+  s_7e782f75d38dbf::t_9ec378e4120fb7 113-116,125-126
+  s_7e782f75d38dbf::t_b3c33fd39f85e2 127
+internal/tui/cards.go
+  s_7e782f75d38dbf::t_6a9735789fb387 453-457,571-573,576-579
+internal/filter/filter_test.go
+  s_7e782f75d38dbf::t_7e6dc602dd5435 139-141
+  s_7e782f75d38dbf::t_9ec378e4120fb7 115-137,142-144,146-159
+  s_7e782f75d38dbf::t_f4411ddf975457 138,145
+internal/tui/edit_test.go
+  s_7e782f75d38dbf::t_1961807873f4f4 12
+  s_7e782f75d38dbf::t_23ba73de251de9 619,671-688
+  s_7e782f75d38dbf::t_cb5a1a083e7ab5 689-690,692-707
+  s_7e782f75d38dbf::t_981b4c97ed0a70 691
+internal/setup/setup.go
+  s_7e782f75d38dbf::t_6a9735789fb387 373-375,377
+internal/config/config_test.go
+  s_7e782f75d38dbf::t_9ec378e4120fb7 232
+internal/tui/listrow_test.go
+  s_7e782f75d38dbf::t_08bd27ff8daa50 104-105
+  s_7e782f75d38dbf::t_23ba73de251de9 109
+  s_7e782f75d38dbf::t_9105974911370e 89-103,106-108,110-115,200-213,377
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fd7ebe036239851b2e4c8384756c198d265abb59",
+  "prompts": {},
+  "sessions": {
+    "s_7e782f75d38dbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23dd7-8e1e-7492-be4a-19067c101ef9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

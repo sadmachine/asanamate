@@ -22,7 +22,7 @@ func linkedModel(t *testing.T) (*Model, *[]string) {
 	tk.Parent = &asana.Ref{GID: "p", Name: "Login epic"}
 	tk.Subtasks = []asana.Task{
 		{GID: "s1", Name: "Repro", Completed: true},
-		{GID: "s2", Name: "Patch", DueOn: &due, Assignee: &asana.Ref{GID: "u1", Name: "Amy Lee"}},
+		{GID: "s2", Name: "Patch", StartOn: new("2099-01-01"), DueOn: &due, Assignee: &asana.Ref{GID: "u1", Name: "Amy Lee"}},
 	}
 	tk.Dependencies = []asana.Ref{{GID: "d1", Name: "Migrate users"}}
 	tk.Dependents = []asana.Ref{{GID: "d2", Name: "Drop SSO", Completed: true}}
@@ -56,8 +56,8 @@ func TestReaderLinksEveryLayout(t *testing.T) {
 			if m.cardTargets[0] != parentKey {
 				t.Errorf("%s %d: first target = %q, want the parent", view, width, m.cardTargets[0])
 			}
-			if line := lines[m.fieldLines[subtaskKeyPrefix+"s2"]]; !strings.Contains(line, "Jan 2 2099  AL") {
-				t.Errorf("%s %d: subtask row %q lacks its due date and assignee", view, width, line)
+			if line := lines[m.fieldLines[subtaskKeyPrefix+"s2"]]; !strings.Contains(line, "Jan 1 2099–Jan 2 2099  AL") {
+				t.Errorf("%s %d: subtask row %q lacks its schedule and assignee", view, width, line)
 			}
 		}
 	}

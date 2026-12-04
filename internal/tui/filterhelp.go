@@ -78,11 +78,13 @@ func (m *Model) styleFilterHint(parts []string) string {
 func (m *Model) filterHelpView() string {
 	key := func(s string) string { return m.accentStyle.Render(s) }
 	if m.width < 72 {
-		return key("Filters") + "\n\n" +
+		return key("Filters") + "\n" +
 			key("words") + " search titles\n" +
 			key("section:  project:  assignee:  tag:") + "\n" +
 			key("is:open  is:done  is:subtask") + "\n" +
 			key("due:") + " overdue today week none\n" +
+			key("start:") + " past today week future none\n" +
+			key("schedule:active") + " within date window\n" +
 			key("agent:any  agent:none  agent:<state>") + "\n" +
 			dimStyle.Render("waiting working completed idle unknown") + "\n" +
 			key("branch:  git:  blocked:") + " any none\n" +
@@ -90,7 +92,7 @@ func (m *Model) filterHelpView() string {
 			"  mention assigned  " + key("waiting:reply") + "\n" +
 			key("pr:") + " open draft merged closed\n" +
 			key("checks:") + " passing failing pending\n" +
-			key("review:") + " approved changes pending\n\n" +
+			key("review:") + " approved changes pending\n" +
 			"Spaces combine; " + key("-term") + " excludes;\n" +
 			key(`"two words"`) + " groups. " + dimStyle.Render("any key closes")
 	}
@@ -100,6 +102,8 @@ func (m *Model) filterHelpView() string {
 		key("project:<name>[<a>|<b>]") + " matches named sections of that project\n" +
 		key("is:open  is:done  is:subtask") + " filter completion and subtasks\n" +
 		key("due:overdue  due:today  due:week  due:none") + " filter due dates\n" +
+		key("start:") + " past today week future none YYYY-MM-DD\n" +
+		key("schedule:active  schedule:YYYY-MM-DD") + " today or a date in the window\n" +
 		key("agent:any  agent:none  agent:<state>") + " filter linked agents\n" +
 		dimStyle.Render("States: waiting, working, completed, idle, unknown") + "\n" +
 		key("branch:any  branch:none  branch:<name>") + " filter saved branches\n" +

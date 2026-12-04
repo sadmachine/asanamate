@@ -15,13 +15,13 @@ import (
 
 // sortTasks stably orders each contiguous group, preserving group order and
 // putting missing values last in either direction. Nil groups sorts the whole list.
-func sortTasks(tasks []asana.Task, groups []string, sort config.Sort, rc rowContext) {
+func sortTasks(tasks []asana.Task, groups []string, sort config.Sort, rc rowContext, today time.Time) {
 	by := strings.TrimSpace(sort.By)
 	if by == "" {
 		return
 	}
 	compare := func(a, b asana.Task) int {
-		av, bv := sortValue(a, by, rc), sortValue(b, by, rc)
+		av, bv := sortValue(a, by, rc, today), sortValue(b, by, rc, today)
 		if av == "" && bv != "" {
 			return 1
 		}
@@ -44,18 +44,16 @@ func sortTasks(tasks []asana.Task, groups []string, sort config.Sort, rc rowCont
 	}
 }
 
-func sortValue(t asana.Task, by string, rc rowContext) string {
+func sortValue(t asana.Task, by string, rc rowContext, today time.Time) string {
 	if strings.EqualFold(by, "title") {
 		return strings.ToLower(ticket.OneLine(t.Name))
 	}
-	if isDue(by) {
-		if t.DueOn == nil {
+	if isDue(by) || strings.EqualFold(by, "start") {
+		on := listDate(t, by, today)
+		if _, _, ok := asana.DateDays(on, today); !ok {
 			return ""
 		}
-		if _, err := time.Parse(time.DateOnly, *t.DueOn); err != nil {
-			return ""
-		}
-		return *t.DueOn
+		return *on
 	}
 	return strings.ToLower(strings.TrimSpace(fieldValue(t, by, rc)))
 }

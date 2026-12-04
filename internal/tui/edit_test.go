@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -615,7 +616,7 @@ func TestReaderFieldEdits(t *testing.T) {
 			tk := m.details["1"]
 			tk.DueOn = &date
 			m.details["1"] = tk
-			press(m, "2", "j", "j", "enter")
+			press(m, "2", "j", "j", "j", "enter")
 			if got := m.input.area.Value(); got != date {
 				t.Errorf("prefill = %q", got)
 			}
@@ -664,6 +665,43 @@ func TestReaderFieldEdits(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestReaderOffersStartDateOnTaskWithDeadline(t *testing.T) {
+	for _, view := range []string{config.ViewCards, config.ViewStreamlined} {
+		t.Run(view, func(t *testing.T) {
+			m, _ := editModel(t)
+			m.readerView = view
+			tk := m.details["1"]
+			tk.DueOn = new("2026-10-01")
+			m.details["1"] = tk
+			press(m, "2", "j", "j")
+			lines := cardLines(t, m, tk, 80)
+			if m.fieldKey != ticket.KeyStart || !strings.Contains(lines[m.fieldLines[ticket.KeyStart]], "Set date…") {
+				t.Fatalf("start date row is missing or unreachable: %s", strings.Join(lines, "\n"))
+			}
+			press(m, "enter")
+			if m.input == nil || m.input.title != "Start date" || m.input.area.Value() != "" {
+				t.Fatalf("empty start date did not open for editing: %+v", m.input)
+			}
+		})
+	}
+}
+
+func TestUnchangedDueDatePreservesTimedDeadline(t *testing.T) {
+	m, writes := editModel(t)
+	tk := m.details["1"]
+	tk.DueAt = new("2026-09-30T12:00:00Z")
+	m.details["1"] = tk
+	m.now = func() time.Time { return testToday.UTC() }
+	press(m, "e", "d")
+	if m.input == nil || m.input.area.Value() != "2026-09-30" {
+		t.Fatal("due date editor did not prefill the timed deadline's date")
+	}
+	send(m, ctrlS)
+	if len(*writes) != 0 || m.input != nil {
+		t.Fatalf("unchanged deadline wrote or left editor open: %v", *writes)
 	}
 }
 

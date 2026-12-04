@@ -86,6 +86,33 @@ func TestListViewLayouts(t *testing.T) {
 	}
 }
 
+func TestListShowsWorkWindowAndFiltersIt(t *testing.T) {
+	window := asana.Task{GID: "1", Name: "Work window", StartOn: strp("2026-09-26"), DueOn: strp("2026-10-01")}
+	deadline := asana.Task{GID: "2", Name: "Deadline only", DueOn: strp("2026-09-28")}
+	for _, layout := range []string{config.LayoutSingle, config.LayoutMulti} {
+		t.Run(layout, func(t *testing.T) {
+			cfg := config.Default()
+			cfg.List.Layout = layout
+			m, _ := testModel(t, cfg)
+			m.Update(tasksMsg{tasks: []asana.Task{window, deadline}})
+			got := strings.Join(listLines(m, 80, 6), "\n")
+			for _, want := range []string{"Sep 26–Oct 1", "Deadline only", "today"} {
+				if !strings.Contains(got, want) {
+					t.Fatalf("list lacks %q: %q", want, got)
+				}
+			}
+			m.filterInput.SetValue("schedule:active")
+			m.applyFilter()
+			if len(m.visible) != 1 || m.visible[0].GID != "1" {
+				t.Fatalf("schedule filter shows %+v", m.visible)
+			}
+			if v, style := cellValue(window, "start", rowContext{}, m.now()); v != "Start Sep 26" || style.GetForeground() != dimStyle.GetForeground() {
+				t.Fatalf("past start date is %q with style %v", v, style)
+			}
+		})
+	}
+}
+
 func TestListViewScrollsOnlyAtEdges(t *testing.T) {
 	m, _ := testModel(t, config.Config{List: config.List{Layout: config.LayoutSingle}})
 	var tasks []asana.Task
@@ -167,6 +194,20 @@ func TestGroupTasks(t *testing.T) {
 	}
 	if got, groups := groupTasks(tasks, "", rowContext{}, today); groups != nil || len(got) != len(tasks) {
 		t.Fatal("empty group_by must leave tasks ungrouped")
+	}
+}
+
+func TestStartGroupsUseStartDate(t *testing.T) {
+	tasks := []asana.Task{
+		{GID: "a", StartOn: strp("2026-09-29"), DueOn: strp("2026-09-28")},
+		{GID: "b", DueOn: strp("2026-09-28")},
+		{GID: "c", StartOn: strp("2026-09-26"), DueOn: strp("2026-10-05")},
+		{GID: "d", StartOn: strp("2026-09-28")},
+		{GID: "e", StartOn: strp("2026-10-03")},
+	}
+	_, groups := groupTasks(tasks, "START", rowContext{}, testToday)
+	if want := []string{"Earlier", "Starts today", "Starts tomorrow", "Starts in next 7 days", "No start date"}; !slices.Equal(groups, want) {
+		t.Fatalf("groups = %q, want %q", groups, want)
 	}
 }
 
@@ -333,7 +374,7 @@ func TestGroupPicker(t *testing.T) {
 	for _, it := range m.modal.items {
 		labels = append(labels, it.Label)
 	}
-	if want := []string{"None", "section", "due", "assignee", "project", "tags", "completed", "state", "now", "Status", "Priority"}; !slices.Equal(labels, want) {
+	if want := []string{"None", "section", "start", "due", "assignee", "project", "tags", "completed", "state", "now", "Status", "Priority"}; !slices.Equal(labels, want) {
 		t.Fatalf("options = %q, want %q", labels, want)
 	}
 	if it := m.modal.items[m.modal.matches[m.modal.cursor]]; it.Hint != "current" || it.Value != "section" {

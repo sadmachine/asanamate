@@ -37,31 +37,33 @@ const (
 )
 
 // dueBuckets are the due date groups, in display order.
-var dueBuckets = []string{dueOverdue, dueToday, dueTomorrow, dueWeek, dueLater, dueNone}
+var dueBuckets = [...]string{dueOverdue, dueToday, dueTomorrow, dueWeek, dueLater, dueNone}
+var startBuckets = [...]string{"Earlier", "Starts today", "Starts tomorrow", "Starts in next 7 days", "Starts later", "No start date"}
 
 // groupTasks orders tasks into groups by the named list field and returns each
 // task's group label. Tasks keep their order within a group. Groups appear in
-// first-seen order with the group of empty values last, except due dates,
-// which use dueBuckets. An empty name leaves tasks ungrouped.
+// first-seen order with the group of empty values last. Date groups use
+// calendar order. An empty name leaves tasks ungrouped.
 func groupTasks(tasks []asana.Task, by string, rc rowContext, today time.Time) ([]asana.Task, []string) {
 	if by == "" {
 		return tasks, nil
 	}
 	rank := map[string]int{}
-	if isDue(by) {
-		for i, b := range dueBuckets {
+	buckets := dateBuckets(by)
+	if buckets != nil {
+		for i, b := range buckets {
 			rank[b] = i
 		}
 	}
 	none := noneLabel(by)
 	labels := make([]string, len(tasks))
 	for i, t := range tasks {
-		labels[i] = groupLabel(t, by, rc, today)
+		labels[i] = groupLabel(t, by, rc, today, buckets)
 		if _, ok := rank[labels[i]]; !ok && labels[i] != none {
 			rank[labels[i]] = len(rank)
 		}
 	}
-	if !isDue(by) {
+	if buckets == nil {
 		rank[none] = len(rank)
 	}
 	return orderGroups(tasks, labels, rank)
@@ -111,22 +113,39 @@ func ruleGroups(tasks []asana.Task, g config.Grouping, env filter.Env) ([]asana.
 
 // groupList groups tasks by the list's grouping: a rule grouping by that
 // name, else a list field.
-func (m *Model) groupList(tasks []asana.Task) ([]asana.Task, []string) {
+func (m *Model) groupList(tasks []asana.Task, env filter.Env) ([]asana.Task, []string) {
 	if g, ok := m.deps.Config.Grouping(m.groupBy); ok && m.groupBy != "" {
-		return ruleGroups(tasks, g, m.filterEnv())
+		return ruleGroups(tasks, g, env)
 	}
-	return groupTasks(tasks, m.groupBy, m.rowContext(), m.now())
+	return groupTasks(tasks, m.groupBy, m.rowContext(), env.Today)
 }
 
 func isDue(by string) bool { return strings.EqualFold(by, "due") }
+
+func dateBuckets(by string) *[6]string {
+	switch strings.ToLower(by) {
+	case "due":
+		return &dueBuckets
+	case "start":
+		return &startBuckets
+	}
+	return nil
+}
+
+func listDate(t asana.Task, by string, today time.Time) *string {
+	if isDue(by) {
+		return t.DeadlineDate(today.Location())
+	}
+	return t.StartOn
+}
 
 // noneLabel is the group of tasks with no value for the named field.
 func noneLabel(by string) string { return "No " + by }
 
 // groupLabel returns the group t belongs to when grouping by the named field.
-func groupLabel(t asana.Task, by string, rc rowContext, today time.Time) string {
-	if isDue(by) {
-		return dueBucket(t.DueOn, today)
+func groupLabel(t asana.Task, by string, rc rowContext, today time.Time, buckets *[6]string) string {
+	if buckets != nil {
+		return dateBucket(listDate(t, by, today), today, buckets)
 	}
 	if v := ticket.OneLine(fieldValue(t, by, rc)); v != "" {
 		return v
@@ -134,23 +153,22 @@ func groupLabel(t asana.Task, by string, rc rowContext, today time.Time) string 
 	return noneLabel(by)
 }
 
-// dueBucket places a due date (YYYY-MM-DD) relative to today's calendar date.
-func dueBucket(dueOn *string, today time.Time) string {
-	_, days, ok := asana.DueDays(dueOn, today)
-	if !ok {
-		return dueNone
-	}
+// dateBucket places a date relative to today's calendar date.
+func dateBucket(on *string, today time.Time, buckets *[6]string) string {
+	_, days, ok := asana.DateDays(on, today)
 	switch {
+	case !ok:
+		return buckets[5]
 	case days < 0:
-		return dueOverdue
+		return buckets[0]
 	case days == 0:
-		return dueToday
+		return buckets[1]
 	case days == 1:
-		return dueTomorrow
+		return buckets[2]
 	case days < 7:
-		return dueWeek
+		return buckets[3]
 	default:
-		return dueLater
+		return buckets[4]
 	}
 }
 
@@ -162,7 +180,11 @@ func (m *Model) groupings() []string {
 	for _, g := range m.deps.Config.AllGroupings() {
 		names = append(names, g.Name)
 	}
-	names = append(names, m.deps.Config.List.Fields...)
+	for _, field := range m.deps.Config.List.Fields {
+		if !strings.EqualFold(strings.TrimSpace(field), scheduleField) {
+			names = append(names, field)
+		}
+	}
 	names = append(names, m.deps.Config.List.DefaultView.GroupBy)
 	for _, t := range m.tasks {
 		for _, f := range t.CustomFields {

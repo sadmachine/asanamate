@@ -8,7 +8,10 @@
 // exact name; project:<name>[<a>|<b>] matches any of the listed sections.
 // is:open and is:done match completion, and is:subtask a ticket with a
 // parent task. due:overdue, due:today, due:week (the
-// next 7 days, today included), and due:none match the due date.
+// next 7 days, today included), and due:none match the due date. start:past,
+// start:today, start:week, start:future, start:none, and start:YYYY-MM-DD
+// match the start date. schedule:active and schedule:YYYY-MM-DD match a date
+// range that includes today or the given date.
 // blocked:any matches a ticket waiting on an open dependency, and
 // blocked:none one that is not.
 //
@@ -34,7 +37,7 @@ import (
 	"github.com/sadmachine/asanamate/internal/asana"
 )
 
-var keys = []string{"section", "project", "assignee", "tag", "is", "due", "blocked", "agent", "branch", "git", "new", "waiting", "pr", "checks", "review"}
+var keys = []string{"section", "project", "assignee", "tag", "is", "due", "blocked", "agent", "start", "schedule", "branch", "git", "new", "waiting", "pr", "checks", "review"}
 
 // Keys whose values come from Env.Lookup.
 const (
@@ -126,7 +129,7 @@ func tokenize(query string) []string {
 	return toks
 }
 
-// Env is what terms need beyond the task. Today places due dates and Me is
+// Env is what terms need beyond the task. Today places task dates and Me is
 // the user's gid for assignee:@me. Lookup returns a task's values for a
 // lookup key, such as KeyAgent; a missing lookup means no values.
 type Env struct {
@@ -219,19 +222,20 @@ func (tm term) match(t asana.Task, env Env) bool {
 			return t.Parent != nil
 		}
 		return false
-	case "due":
-		_, days, ok := asana.DueDays(t.DueOn, env.Today)
-		switch tm.value {
-		case "none":
-			return !ok
-		case "overdue":
-			return ok && days < 0
-		case "today":
-			return ok && days == 0
-		case "week":
-			return ok && days >= 0 && days < 7
+	case "start", "due":
+		return tm.matchDate(t, env.Today)
+	case "schedule":
+		day := env.Today
+		if tm.value != "active" {
+			var err error
+			day, err = time.Parse(time.DateOnly, tm.value)
+			if err != nil {
+				return false
+			}
 		}
-		return false
+		_, start, hasStart := asana.DateDays(t.StartOn, day)
+		_, due, hasDue := asana.DateDays(t.DeadlineDate(env.Today.Location()), day)
+		return hasStart && hasDue && start <= 0 && due >= 0
 	case "assignee":
 		switch tm.value {
 		case "@me":
@@ -267,6 +271,33 @@ func (tm term) match(t asana.Task, env Env) bool {
 		return false
 	}
 	return false
+}
+
+func (tm term) matchDate(t asana.Task, today time.Time) bool {
+	on := t.StartOn
+	if tm.key == "due" {
+		on = t.DeadlineDate(today.Location())
+	}
+	_, days, ok := asana.DateDays(on, today)
+	if tm.value == "none" {
+		return !ok
+	}
+	if !ok {
+		return false
+	}
+	switch tm.value {
+	case "overdue":
+		return tm.key == "due" && days < 0
+	case "past":
+		return tm.key == "start" && days < 0
+	case "today":
+		return days == 0
+	case "week":
+		return days >= 0 && days < 7
+	case "future":
+		return tm.key == "start" && days > 0
+	}
+	return tm.key == "start" && *on == tm.value
 }
 
 func contains(s, lowerSub string) bool {

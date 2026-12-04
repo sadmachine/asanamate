@@ -33,7 +33,7 @@ func (m *Model) linkRows(prefix string, tasks []asana.Task, width int) string {
 }
 
 // linkRow is a linked ticket's reader line, width wide: its check mark and
-// name, then its due date, while open, and assignee initials at the right.
+// name, then its schedule, while open, and assignee initials at the right.
 // The selected one is marked.
 func (m *Model) linkRow(key string, t asana.Task, width int) string {
 	mark, name := dimStyle.Render(m.sym.open), ticket.OneLine(t.Name)
@@ -41,7 +41,7 @@ func (m *Model) linkRow(key string, t asana.Task, width int) string {
 		mark, name = okStyle.Render(m.sym.done), dimStyle.Strikethrough(true).Render(name)
 	}
 	var tail []string
-	if label, style := dueLabel(t.DueOn, m.now()); label != "" && !t.Completed {
+	if label, style := scheduleLabel(t, m.now()); label != "" && !t.Completed {
 		tail = append(tail, style.Render(label))
 	}
 	if v, style := cellValue(t, initialsField, m.rowContext(), m.now()); v != "" {

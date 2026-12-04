@@ -110,7 +110,10 @@ func TestMyTasksResolvesTaskList(t *testing.T) {
 			if !strings.Contains(r.URL.Query().Get("opt_fields"), "custom_fields.display_value") {
 				t.Error("list must fetch custom fields for list display")
 			}
-			io.WriteString(w, `{"data":[{"gid":"1","name":"Fix","assignee_section":{"gid":"s","name":"Today"},"memberships":[{"project":{"gid":"p","name":"Web"},"section":{"gid":"x","name":"Doing"}}]}]}`)
+			if !strings.Contains(r.URL.Query().Get("opt_fields"), "start_on") {
+				t.Error("list must fetch start dates for schedules")
+			}
+			io.WriteString(w, `{"data":[{"gid":"1","name":"Fix","start_on":"2026-09-28","assignee_section":{"gid":"s","name":"Today"},"memberships":[{"project":{"gid":"p","name":"Web"},"section":{"gid":"x","name":"Doing"}}]}]}`)
 		default:
 			t.Errorf("unexpected path %s", r.URL.Path)
 		}
@@ -118,6 +121,9 @@ func TestMyTasksResolvesTaskList(t *testing.T) {
 	tasks, err := c.MyTasks(ctx, "77", time.Now())
 	if err != nil || len(tasks) != 1 || tasks[0].SectionFor("") != "Today" || tasks[0].SectionFor("p") != "Doing" || tasks[0].SectionIn("zz") != "" {
 		t.Fatalf("tasks = %+v, err = %v", tasks, err)
+	}
+	if tasks[0].StartOn == nil || *tasks[0].StartOn != "2026-09-28" {
+		t.Fatalf("start date was not decoded: %+v", tasks[0])
 	}
 }
 

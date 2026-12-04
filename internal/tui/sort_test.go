@@ -12,11 +12,11 @@ import (
 func TestSortTasks(t *testing.T) {
 	str := func(v string) *string { return &v }
 	tasks := []asana.Task{
-		{GID: "late", Name: "zebra", DueOn: str("2026-10-05"), Assignee: &asana.Ref{Name: "Bob"}},
+		{GID: "late", Name: "zebra", StartOn: str("2026-09-26"), DueOn: str("2026-10-05"), Assignee: &asana.Ref{Name: "Bob"}},
 		{GID: "missing", Name: "", DueOn: nil},
-		{GID: "early", Name: "Alpha", DueOn: str("2026-09-28"), Assignee: &asana.Ref{Name: "alice"}},
+		{GID: "early", Name: "Alpha", StartOn: str("2026-09-28"), DueOn: str("2026-09-28"), Assignee: &asana.Ref{Name: "alice"}},
 		{GID: "tie", Name: "alpha", DueOn: str("2026-09-28"), Assignee: &asana.Ref{Name: "Alice"}},
-		{GID: "invalid", Name: "Bravo", DueOn: str("bad")},
+		{GID: "invalid", Name: "Bravo", StartOn: str("bad"), DueOn: str("bad")},
 	}
 	for _, tc := range []struct {
 		by, direction string
@@ -25,13 +25,15 @@ func TestSortTasks(t *testing.T) {
 		{"", "asc", []string{"late", "missing", "early", "tie", "invalid"}},
 		{"due", "asc", []string{"early", "tie", "late", "missing", "invalid"}},
 		{"due", "desc", []string{"late", "early", "tie", "missing", "invalid"}},
+		{"start", "asc", []string{"late", "early", "missing", "tie", "invalid"}},
+		{"start", "desc", []string{"early", "late", "missing", "tie", "invalid"}},
 		{" assignee ", "asc", []string{"early", "tie", "late", "missing", "invalid"}},
 		{"ASSIGNEE", "desc", []string{"late", "early", "tie", "missing", "invalid"}},
 		{"title", "asc", []string{"early", "tie", "invalid", "late", "missing"}},
 	} {
 		t.Run(tc.by+tc.direction, func(t *testing.T) {
 			got := slices.Clone(tasks)
-			sortTasks(got, nil, config.Sort{By: tc.by, Direction: tc.direction}, rowContext{})
+			sortTasks(got, nil, config.Sort{By: tc.by, Direction: tc.direction}, rowContext{}, testToday)
 			var gids []string
 			for _, task := range got {
 				gids = append(gids, task.GID)
@@ -128,7 +130,7 @@ func TestSortCustomFieldUsesActiveProject(t *testing.T) {
 		{GID: "1", CustomFields: []asana.CustomField{{GID: "other", Name: "Priority", DisplayValue: &a}, {GID: "active", Name: "Priority", DisplayValue: &z}}},
 		{GID: "2", CustomFields: []asana.CustomField{{GID: "active", Name: "Priority", DisplayValue: &a}}},
 	}
-	sortTasks(tasks, nil, config.Sort{By: "Priority"}, rowContext{preferred: map[string]bool{"active": true}})
+	sortTasks(tasks, nil, config.Sort{By: "Priority"}, rowContext{preferred: map[string]bool{"active": true}}, testToday)
 	if tasks[0].GID != "2" {
 		t.Fatal("sort ignored active project's field")
 	}

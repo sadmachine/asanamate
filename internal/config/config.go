@@ -230,8 +230,9 @@ type Focus struct {
 }
 
 // List configures how tickets appear in the list. The title is always shown;
-// Fields are extra values: section, due, assignee, initials, project, tags,
-// completed, or any custom field name. Separator frames each ticket with lines; neighbours share one.
+// Fields are extra values: section, schedule, start, due, assignee, initials,
+// project, tags, completed, or any custom field name. Separator frames each
+// ticket with lines and neighboring tickets share one.
 // Projects whose columns were set in the TUI keep their own.
 type List struct {
 	// RefreshInterval is the automatic list reload interval, at least one second.
@@ -468,7 +469,7 @@ func Default() Config {
 		List: List{
 			RefreshInterval: "30s",
 			DefaultView:     DefaultView{Filter: "is:open", Sort: Sort{Direction: "asc"}},
-			Layout:          LayoutSingle, Fields: []string{"section", "due"},
+			Layout:          LayoutSingle, Fields: []string{"section", "schedule"},
 			Header: Header{Style: StyleRule}, Selection: Selection{Style: StyleMarker},
 		},
 		Reader:       Reader{View: ViewCards, Comments: Comments{Latest: 3, PreviewLines: 2}, Since: Since{Show: true}},

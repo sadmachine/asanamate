@@ -14,6 +14,9 @@ import (
 	"github.com/sadmachine/asanamate/internal/ticket"
 )
 
+// scheduleField is a display column. Use start or due to order tickets.
+const scheduleField = "schedule"
+
 // listColumns keeps the global fields as defaults. A present, empty project
 // override intentionally shows only the title (and the independent agent badge).
 func (m *Model) listColumns() []state.Column {
@@ -31,6 +34,9 @@ func (m *Model) listColumns() []state.Column {
 // a same-named field from another project. Names remain supported for config.
 func columnValue(t asana.Task, column state.Column, rc rowContext, today time.Time) (string, lipgloss.Style) {
 	if column.GID == "" {
+		if strings.EqualFold(column.Field, scheduleField) {
+			return scheduleLabel(t, today)
+		}
 		return cellValue(t, column.Field, rc, today)
 	}
 	for _, f := range t.CustomFields {
@@ -90,7 +96,7 @@ func columnKey(column state.Column) string {
 // multi-homed tasks. IDs distinguish custom fields with identical names.
 func (m *Model) availableColumns() []state.Column {
 	var columns []state.Column
-	for _, name := range append(slices.Clone(builtinFields), initialsField) {
+	for _, name := range append(slices.Clone(builtinFields), scheduleField, initialsField) {
 		columns = append(columns, state.Column{Field: name})
 	}
 	fields := m.projectCatalogs[gidOf(m.viewProject)]

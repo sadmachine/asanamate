@@ -14,7 +14,7 @@ import (
 	"github.com/sadmachine/asanamate/internal/ticket"
 )
 
-// scheduleField is a display column. Use start or due to order tickets.
+// scheduleField is a display column and sort, but not a grouping.
 const scheduleField = "schedule"
 
 // listColumns keeps the global fields as defaults. A present, empty project

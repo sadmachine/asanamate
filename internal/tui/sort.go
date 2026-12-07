@@ -48,14 +48,23 @@ func sortValue(t asana.Task, by string, rc rowContext, today time.Time) string {
 	if strings.EqualFold(by, "title") {
 		return strings.ToLower(ticket.OneLine(t.Name))
 	}
+	if strings.EqualFold(by, scheduleField) {
+		start, due := dateSortValue(t, "start", today), dateSortValue(t, "due", today)
+		return strings.TrimSpace(cmp.Or(start, due) + " " + due)
+	}
 	if isDue(by) || strings.EqualFold(by, "start") {
-		on := listDate(t, by, today)
-		if _, _, ok := asana.DateDays(on, today); !ok {
-			return ""
-		}
-		return *on
+		return dateSortValue(t, by, today)
 	}
 	return strings.ToLower(strings.TrimSpace(fieldValue(t, by, rc)))
+}
+
+// dateSortValue is t's start or due date as YYYY-MM-DD, or "" when missing or invalid.
+func dateSortValue(t asana.Task, by string, today time.Time) string {
+	on := listDate(t, by, today)
+	if _, _, ok := asana.DateDays(on, today); !ok {
+		return ""
+	}
+	return *on
 }
 
 func sortLabel(sort config.Sort) string {
@@ -66,7 +75,7 @@ func sortLabel(sort config.Sort) string {
 }
 
 func (m *Model) sortings() []string {
-	return uniqueFold(append(append([]string{"", "title"}, m.groupings()...), m.deps.Config.List.DefaultView.Sort.By, m.sortBy.By))
+	return uniqueFold(append(append([]string{"", "title", scheduleField}, m.groupings()...), m.deps.Config.List.DefaultView.Sort.By, m.sortBy.By))
 }
 
 // openSortPicker offers the same fields as grouping, plus title, in both directions.

@@ -27,6 +27,8 @@ func TestSortTasks(t *testing.T) {
 		{"due", "desc", []string{"late", "early", "tie", "missing", "invalid"}},
 		{"start", "asc", []string{"late", "early", "missing", "tie", "invalid"}},
 		{"start", "desc", []string{"early", "late", "missing", "tie", "invalid"}},
+		{"schedule", "asc", []string{"late", "early", "tie", "missing", "invalid"}},
+		{"SCHEDULE", "desc", []string{"early", "tie", "late", "missing", "invalid"}},
 		{" assignee ", "asc", []string{"early", "tie", "late", "missing", "invalid"}},
 		{"ASSIGNEE", "desc", []string{"late", "early", "tie", "missing", "invalid"}},
 		{"title", "asc", []string{"early", "tie", "invalid", "late", "missing"}},
@@ -95,7 +97,7 @@ func TestSortPickerAndProjectPersistence(t *testing.T) {
 	for _, item := range m.modal.items {
 		labels = append(labels, item.Label)
 	}
-	for _, want := range []string{"None", "title asc", "assignee asc", "Priority desc"} {
+	for _, want := range []string{"None", "title asc", "schedule asc", "assignee asc", "Priority desc"} {
 		if !slices.Contains(labels, want) {
 			t.Fatalf("missing %s in %v", want, labels)
 		}

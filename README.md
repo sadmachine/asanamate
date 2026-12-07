@@ -906,7 +906,7 @@ saved with the action builder (`A`) apply at once. Run `asanamate doctor` to che
 | `reduced_motion` | OS setting | `true` shows static agent symbols instead of the spinner |
 | `list.default_view.group_by` | `""` (ungrouped) | starting grouping, until the project has its own saved view: any `list.fields` name or [rule grouping](#rule-groupings); `b` picks another |
 | `groupings` | built-in `state` and `now` | [rule groupings](#rule-groupings): `name`, then `[[groupings.sections]]` with a `label`, `match` filter queries, and optional `folded` |
-| `list.default_view.sort.by` | `""` (Asana order) | starting sort, until the project has its own saved view: any list field or `title`; `B` picks a field and direction; applies within groups or across an ungrouped list |
+| `list.default_view.sort.by` | `""` (Asana order) | starting sort, until the project has its own saved view: any list field, `schedule`, or `title`; `B` picks a field and direction; applies within groups or across an ungrouped list |
 | `list.default_view.sort.direction` | `"asc"` | `asc` (earliest dates / A–Z) or `desc` (latest dates / Z–A); missing values always last |
 | `list.header.style` | `"rule"` | group headers: `rule` (`── Label (n) ───`) or `bar` (reversed bar) |
 | `list.new.section` | `false` | in My Tasks, list tickets with a `NEW` badge first, under a **New** header; a ticket you open stays there until you move away. See [Keys](#keys) |
@@ -1072,7 +1072,9 @@ error rather than title words.
 
 `list.default_view.sort.by` sorts tickets within each group without changing
 group order, or the whole list when ungrouped. Press `B` to pick a field and direction.
-Start and due dates sort chronologically. Other fields sort alphabetically,
+Start and due dates sort chronologically. `schedule` sorts by start date,
+using the due date when a ticket has no start, then breaks ties by due date.
+Other fields sort alphabetically,
 ignoring case. Equal values keep Asana order. Missing or invalid dates sort last in both
 directions. Pinned tickets keep their own order at the top. Sorting persists
 per project and is included in saved views.

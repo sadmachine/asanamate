@@ -3,10 +3,12 @@ package activity
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -99,13 +101,53 @@ func TestFetchKeepsPartialResultsAndSorts(t *testing.T) {
 	c := asana.New("token")
 	c.BaseURL = srv.URL
 	var snaps []Report
-	r, err := Fetch(context.Background(), c, "w", since, until, func(r Report) { snaps = append(snaps, r) })
+	r, err := Fetch(context.Background(), c, "w", since, until, nil, func(r Report) { snaps = append(snaps, r) })
 	if err != nil || r.Total != 3 || r.Scanned != 2 || len(r.Entries) != 2 || r.Entries[0].Story.GID != "related" || !strings.Contains(r.Warning, "1 ticket feeds failed") || r.User != "me" || !r.Complete {
 		t.Fatalf("report = %+v, err = %v", r, err)
 	}
 	// One snapshot for the search page, then one per ticket feed.
 	if len(snaps) != 4 || snaps[0].Total != 3 || snaps[0].Scanned != 0 || len(snaps[3].Entries) != 2 || snaps[3].Entries[0].Story.GID != "related" || snaps[3].Complete {
 		t.Fatalf("snapshots = %+v", snaps)
+	}
+}
+
+func TestFetchSkipsTasksUnchangedSinceLastScan(t *testing.T) {
+	stamp := func(d time.Duration) string { return since.Add(d).Format(time.RFC3339) }
+	var mu sync.Mutex
+	var fed []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var data any
+		switch r.URL.Path {
+		case "/users/me":
+			data = asana.User{GID: "me"}
+		case "/workspaces/w/tasks/search":
+			data = []asana.Task{
+				{GID: "same", ModifiedAt: stamp(time.Hour)},
+				{GID: "edited", ModifiedAt: stamp(2 * time.Hour)},
+				{GID: "new", ModifiedAt: stamp(time.Hour)},
+				{GID: "late", ModifiedAt: until.Add(time.Minute).Format(time.RFC3339)},
+			}
+		default:
+			mu.Lock()
+			fed = append(fed, strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/tasks/"), "/stories"))
+			mu.Unlock()
+			data = []asana.Story{}
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": data})
+	}))
+	defer srv.Close()
+	c := asana.New("token")
+	c.BaseURL = srv.URL
+	known := map[string]string{"same": stamp(time.Hour), "edited": stamp(time.Hour)}
+	r, err := Fetch(context.Background(), c, "w", since, until, known, nil)
+	slices.Sort(fed)
+	if err != nil || !slices.Equal(fed, []string{"edited", "late", "new"}) || r.Scanned != 4 {
+		t.Fatalf("fed = %v, report = %+v, err = %v", fed, r, err)
+	}
+	// A change after until is not covered: Classify dropped its stories.
+	want := map[string]string{"same": stamp(time.Hour), "edited": stamp(2 * time.Hour), "new": stamp(time.Hour)}
+	if !maps.Equal(r.Covered, want) {
+		t.Fatalf("covered = %v, want %v", r.Covered, want)
 	}
 }
 
@@ -120,7 +162,7 @@ func TestPaidSearchErrorIsActionable(t *testing.T) {
 	defer srv.Close()
 	c := asana.New("token")
 	c.BaseURL = srv.URL
-	_, err := Fetch(context.Background(), c, "w", since, until, nil)
+	_, err := Fetch(context.Background(), c, "w", since, until, nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "paid workspace search API") {
 		t.Fatalf("err = %v", err)
 	}

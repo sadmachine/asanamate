@@ -1,0 +1,24 @@
+internal/asana/client_test.go
+  s_c79891c00a42ba::t_04602b75f10b26 130-168
+internal/asana/api.go
+  s_c79891c00a42ba::t_7ec0815df13401 23-24,26-38,41-42,44-58
+  s_c79891c00a42ba::t_5e93dfcbc19f1e 59
+internal/asana/client.go
+  s_c79891c00a42ba::t_7ec0815df13401 15,36-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "23ad868a598b169114ae61723deee8b75a24a260",
+  "prompts": {},
+  "sessions": {
+    "s_c79891c00a42ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a691ddc-f2d6-4836-aadd-a0b4c32761c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

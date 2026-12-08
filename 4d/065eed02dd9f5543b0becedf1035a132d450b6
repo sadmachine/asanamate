@@ -1,0 +1,27 @@
+internal/activity/activity_test.go
+  s_c79891c00a42ba::t_f5d2af8fec9a93 11,116,131,133
+  s_c79891c00a42ba::t_5fe7566400a542 6,104,114-115,117-130,132,134-153,165
+internal/activity/activity.go
+  s_c79891c00a42ba::t_a27f63e9d38b3d 45-47,55-61,76,91-98,115-119
+internal/tui/activity.go
+  s_c79891c00a42ba::t_a62052465b14b9 50-53,187-190
+  s_c79891c00a42ba::t_924dca98bdb1aa 191,209,256
+internal/tui/activity_test.go
+  s_c79891c00a42ba::t_7602987d468983 254-273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d065eed02dd9f5543b0becedf1035a132d450b6",
+  "prompts": {},
+  "sessions": {
+    "s_c79891c00a42ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a691ddc-f2d6-4836-aadd-a0b4c32761c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

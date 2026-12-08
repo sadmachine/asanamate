@@ -822,7 +822,8 @@ commands = ["asanamate-hrvst"]
   JSON instead.
 - `asanamate read <gid>` opens one ticket in the reader, full screen, with no
   list, Places panel, or pane border. The reader's keys, ticket edits, and
-  actions work as usual; `r` and the auto-update reload only that ticket, and
+  actions work as usual; `r` reloads only that ticket, the auto-update reloads
+  it only when it changed in Asana, and
   `q` quits. `--exit-on-action` works as it does for the list.
 
   ```tmux

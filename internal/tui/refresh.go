@@ -1,15 +1,24 @@
 package tui
 
 import (
+	"context"
 	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/sadmachine/asanamate/internal/asana"
 	"github.com/sadmachine/asanamate/internal/config"
 )
 
 type refreshTickMsg struct{ seq uint64 }
+
+// detailCheckMsg carries a ticket-only view's task, loaded on its own to
+// decide whether the full ticket needs reloading.
+type detailCheckMsg struct {
+	task asana.Task
+	err  error
+}
 
 // refreshWithImages also invalidates loaded and failed inline images. Reload
 // the displayed images immediately, even if the task refresh fails.
@@ -52,8 +61,39 @@ func (m *Model) autoRefresh(msg refreshTickMsg) tea.Cmd {
 		m.run != nil || m.edit != nil || m.timeEntry != nil || m.menuFor != "" {
 		return next
 	}
+	if m.ticketOnly() {
+		return tea.Batch(next, m.checkDetail(m.deps.Ticket))
+	}
 	cmd := m.refresh()
+	m.timerRefresh = true
 	return tea.Batch(next, cmd)
+}
+
+// detailChanged reports whether t, from a newer load, may differ from its
+// cached details. Asana bumps modified_at for every new story and field
+// change, so an equal value means only reactions can be stale.
+func (m *Model) detailChanged(t asana.Task) bool {
+	d, ok := m.details[t.GID]
+	return !ok || t.ModifiedAt == "" || d.ModifiedAt != t.ModifiedAt || d.NumSubtasks != t.NumSubtasks
+}
+
+// checkDetail loads only the task, one request instead of a full ticket's
+// three or four.
+func (m *Model) checkDetail(gid string) tea.Cmd {
+	c := m.deps.Client
+	return request(func(ctx context.Context) tea.Msg {
+		t, err := c.Task(ctx, gid)
+		return detailCheckMsg{task: t, err: err}
+	})
+}
+
+// gotDetailCheck reloads the ticket when it changed or the check failed, so
+// a full load reports the error.
+func (m *Model) gotDetailCheck(msg detailCheckMsg) tea.Cmd {
+	if msg.err == nil && !m.detailChanged(msg.task) {
+		return m.loadTimeSummary(msg.task)
+	}
+	return m.refresh()
 }
 
 func (m *Model) openRefreshInterval() {

@@ -114,7 +114,11 @@ func (m *Model) activityTick() tea.Cmd {
 	if m.activity.stopped {
 		return nil
 	}
-	return tea.Batch(m.scanActivity(false), m.scheduleActivity())
+	next := m.scheduleActivity()
+	if !m.timers.activity.tick(m.now(), m.unfocused) {
+		return next
+	}
+	return tea.Batch(m.scanActivity(false), next)
 }
 
 func (m *Model) openActivity() tea.Cmd {

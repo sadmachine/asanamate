@@ -718,7 +718,8 @@ own actions or automated reminders) found since you last opened Activity.
 Opening it clears the count and badges those events `NEW` (styled by
 `colors.new`, like changed My Tasks tickets) until you leave.
 Set `activity.refresh_interval = "0"` to turn background scans off; Activity
-then scans when you open it.
+then scans when you open it. While the terminal is unfocused, scans pause
+unless `activity.background_interval` sets a slower interval.
 
 - `[` / `]` switches between **Both**, **Mine** (your actions), and **Related**
   (actions by others on tasks currently assigned to you, assignments to you,
@@ -783,6 +784,8 @@ item count; `]` and `[` step through them to show one source only, and the
 tab row stays while one is picked. A feed that fails shows a red row with its
 error, and the items it keeps from its last answer turn muted. Feeds and the
 git check run at start, every `feed.refresh_interval`, and on reload (`r`).
+While the terminal is unfocused, they pause unless `feed.background_interval`
+sets a slower interval.
 
 ```toml
 [feed]
@@ -910,13 +913,16 @@ saved with the action builder (`A`) apply at once. Run `asanamate doctor` to che
 | `list.default_view.sort.by` | `""` (Asana order) | starting sort, until the project has its own saved view: any list field, `schedule`, or `title`; `B` picks a field and direction; applies within groups or across an ungrouped list |
 | `list.default_view.sort.direction` | `"asc"` | `asc` (earliest dates / A–Z) or `desc` (latest dates / Z–A); missing values always last |
 | `list.header.style` | `"rule"` | group headers: `rule` (`── Label (n) ───`) or `bar` (reversed bar) |
+| `list.background_interval` | `"0"` | automatic list reload interval while the terminal is unfocused, at least `1s`; `"0"` pauses reloads. On focus, the list, Activity, and feeds catch up if their normal interval passed. Needs a terminal that reports focus; in tmux, `set -g focus-events on` |
 | `list.new.section` | `false` | in My Tasks, list tickets with a `NEW` badge first, under a **New** header; a ticket you open stays there until you move away. See [Keys](#keys) |
 | `images.mode` | `"auto"` | kitty graphics: `auto`, `kitty` (force on), or `off` |
 | `images.inline` | `false` | cards view: draw images in descriptions and comments in place of their links (needs `images.mode` on and a terminal with kitty Unicode placeholders, such as kitty or Ghostty) |
 | `activity.refresh_interval` | `"2m"` | background Activity scan interval, at least `1s`; `"0"` turns background scans off, and Activity then scans when opened. See [Activity](#activity) |
+| `activity.background_interval` | `"0"` | background Activity scan interval while the terminal is unfocused, at least `1s`; `"0"` pauses scans |
 | `feed.expand` | `"auto"` | Feed panel under the list: `auto` (expanded when the list leaves `feed.height` empty rows), `collapsed`, or `expanded`; `F` toggles it. See [Feed panel](#feed-panel) |
 | `feed.height` | `12` | Feed panel rows when expanded, borders included; at least `3` |
 | `feed.refresh_interval` | `"1m"` | how often feeds and the git check run, at least `1s`; `"0"` runs them only at start and on reload (`r`) |
+| `feed.background_interval` | `"0"` | feed and git check interval while the terminal is unfocused, at least `1s`; `"0"` pauses them |
 | `feed.commands` | `[]` | commands that answer the [feed protocol](docs/extensions.md#feeds), such as `["asanamate-hrvst"]` for today's Harvest time entries |
 | `mouse.enabled` | `true` | the wheel scrolls the pane under the pointer, clicks focus panes and select rows, a double click runs `enter`, statusline hints run their key, reader links open, and a drag copies text from one pane; `false` leaves the mouse to the terminal. See [Mouse](#mouse) |
 | `picker.type_first` | `false` | open pickers in search mode, so typing filters at once; `esc` leaves search for browse mode |

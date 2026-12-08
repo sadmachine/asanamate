@@ -236,10 +236,13 @@ type Focus struct {
 // Projects whose columns were set in the TUI keep their own.
 type List struct {
 	// RefreshInterval is the automatic list reload interval, at least one second.
-	RefreshInterval string   `toml:"refresh_interval"`
-	Layout          string   `toml:"layout"`
-	Fields          []string `toml:"fields"`
-	Separator       bool     `toml:"separator"`
+	RefreshInterval string `toml:"refresh_interval"`
+	// BackgroundInterval replaces RefreshInterval while the terminal is
+	// unfocused; "0" pauses automatic reloads.
+	BackgroundInterval string   `toml:"background_interval"`
+	Layout             string   `toml:"layout"`
+	Fields             []string `toml:"fields"`
+	Separator          bool     `toml:"separator"`
 	// DefaultView applies until a project has its own saved view.
 	DefaultView DefaultView `toml:"default_view"`
 	Header      Header      `toml:"header"`
@@ -341,25 +344,35 @@ type WhatsNew struct {
 
 // Activity configures the Activity view. RefreshInterval is how often
 // Activity scans run in the background: a duration of at least one second,
-// or "0" for no background scans.
+// or "0" for no background scans. BackgroundInterval replaces it while the
+// terminal is unfocused; "0" pauses scans.
 type Activity struct {
-	RefreshInterval string `toml:"refresh_interval"`
+	RefreshInterval    string `toml:"refresh_interval"`
+	BackgroundInterval string `toml:"background_interval"`
 }
 
 // Interval is the background scan interval; 0 turns background scans off.
 func (a Activity) Interval() (time.Duration, error) { return optionalInterval(a.RefreshInterval) }
 
+// UnfocusedInterval is the scan interval while the terminal is unfocused; 0
+// pauses scans.
+func (a Activity) UnfocusedInterval() (time.Duration, error) {
+	return optionalInterval(a.BackgroundInterval)
+}
+
 // Feed configures the Feed panel under the ticket list. Expand is "auto"
 // (expanded when the list leaves Height empty rows), "collapsed", or
 // "expanded". Height is its rows when expanded, borders included.
 // RefreshInterval is how often Feeds run: a duration of at least one second,
-// or "0" to run them only at start and on reload. Feeds are commands that
-// answer the feed protocol (docs/extensions.md).
+// or "0" to run them only at start and on reload. BackgroundInterval
+// replaces it while the terminal is unfocused; "0" pauses them. Feeds are
+// commands that answer the feed protocol (docs/extensions.md).
 type Feed struct {
-	Expand          string   `toml:"expand"`
-	Height          int      `toml:"height"`
-	RefreshInterval string   `toml:"refresh_interval"`
-	Commands        []string `toml:"commands"`
+	Expand             string   `toml:"expand"`
+	Height             int      `toml:"height"`
+	RefreshInterval    string   `toml:"refresh_interval"`
+	BackgroundInterval string   `toml:"background_interval"`
+	Commands           []string `toml:"commands"`
 }
 
 // PullRequests configures the commands that return each ticket's pull
@@ -380,6 +393,18 @@ const (
 // Interval is the feed refresh interval; 0 runs feeds only at start and on
 // reload.
 func (f Feed) Interval() (time.Duration, error) { return optionalInterval(f.RefreshInterval) }
+
+// UnfocusedInterval is the feed interval while the terminal is unfocused; 0
+// pauses feeds.
+func (f Feed) UnfocusedInterval() (time.Duration, error) {
+	return optionalInterval(f.BackgroundInterval)
+}
+
+// UnfocusedInterval is the list reload interval while the terminal is
+// unfocused; 0 pauses reloads.
+func (l List) UnfocusedInterval() (time.Duration, error) {
+	return optionalInterval(l.BackgroundInterval)
+}
 
 // optionalInterval parses an interval of at least one second, or "0" for off.
 func optionalInterval(value string) (time.Duration, error) {
@@ -467,15 +492,15 @@ func Default() Config {
 		Actions:       nil,
 		Layout:        Layout{Reader: true, Focus: Focus{Dim: true, Resize: true}},
 		List: List{
-			RefreshInterval: "30s",
-			DefaultView:     DefaultView{Filter: "is:open", Sort: Sort{Direction: "asc"}},
-			Layout:          LayoutSingle, Fields: []string{"section", "schedule"},
+			RefreshInterval: "30s", BackgroundInterval: "0",
+			DefaultView: DefaultView{Filter: "is:open", Sort: Sort{Direction: "asc"}},
+			Layout:      LayoutSingle, Fields: []string{"section", "schedule"},
 			Header: Header{Style: StyleRule}, Selection: Selection{Style: StyleMarker},
 		},
 		Reader:       Reader{View: ViewCards, Comments: Comments{Latest: 3, PreviewLines: 2}, Since: Since{Show: true}},
 		Images:       Images{Mode: "auto"},
-		Activity:     Activity{RefreshInterval: "2m"},
-		Feed:         Feed{Expand: ExpandAuto, Height: 12, RefreshInterval: "1m", Commands: []string{}},
+		Activity:     Activity{RefreshInterval: "2m", BackgroundInterval: "0"},
+		Feed:         Feed{Expand: ExpandAuto, Height: 12, RefreshInterval: "1m", BackgroundInterval: "0", Commands: []string{}},
 		PullRequests: PullRequests{Commands: []string{}},
 		Mouse:        Mouse{Enabled: true},
 		WhatsNew:     WhatsNew{OnStartup: true},
@@ -678,8 +703,14 @@ func (c Config) validate() error {
 	if _, err := ParseRefreshInterval(c.List.RefreshInterval); err != nil {
 		return fmt.Errorf("list.refresh_interval: %w", err)
 	}
+	if _, err := c.List.UnfocusedInterval(); err != nil {
+		return fmt.Errorf("list.background_interval: %w", err)
+	}
 	if _, err := c.Activity.Interval(); err != nil {
 		return fmt.Errorf("activity.refresh_interval: %w", err)
+	}
+	if _, err := c.Activity.UnfocusedInterval(); err != nil {
+		return fmt.Errorf("activity.background_interval: %w", err)
 	}
 	if err := oneOf("feed.expand", c.Feed.Expand, ExpandAuto, ExpandCollapsed, ExpandExpanded); err != nil {
 		return err
@@ -689,6 +720,9 @@ func (c Config) validate() error {
 	}
 	if _, err := c.Feed.Interval(); err != nil {
 		return fmt.Errorf("feed.refresh_interval: %w", err)
+	}
+	if _, err := c.Feed.UnfocusedInterval(); err != nil {
+		return fmt.Errorf("feed.background_interval: %w", err)
 	}
 	for _, f := range c.Feed.Commands {
 		if strings.TrimSpace(f) == "" {

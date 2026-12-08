@@ -45,28 +45,36 @@ func (m *Model) scheduleRefresh() tea.Cmd {
 	return tea.Tick(m.refreshInterval, func(time.Time) tea.Msg { return refreshTickMsg{seq: seq} })
 }
 
-// autoRefresh keeps one timer chain and avoids changing the list during input
-// or overlapping a task request. A skipped refresh retries next interval.
+// autoRefresh keeps one timer chain. A skipped refresh retries next interval.
 func (m *Model) autoRefresh(msg refreshTickMsg) tea.Cmd {
 	if msg.seq != m.refreshSeq {
 		return nil
 	}
 	next := m.scheduleRefresh()
+	if !m.timers.list.tick(m.now(), m.unfocused) {
+		return next
+	}
+	return tea.Batch(next, m.timedRefresh())
+}
+
+// timedRefresh is the timer's refresh. It avoids changing the list during
+// input or overlapping a task request.
+func (m *Model) timedRefresh() tea.Cmd {
 	// Activity has its own background timer; tickets pause while it is open.
 	if m.activityOpen {
-		return next
+		return nil
 	}
 	blockedPicker := m.modal != nil && m.modal != m.connectionMenu
 	if m.loading || m.waiting != "" || len(m.detailRequests) > 0 || m.filtering || m.help || blockedPicker || m.input != nil || m.form != nil || m.builder != nil ||
 		m.run != nil || m.edit != nil || m.timeEntry != nil || m.menuFor != "" {
-		return next
+		return nil
 	}
 	if m.ticketOnly() {
-		return tea.Batch(next, m.checkDetail(m.deps.Ticket))
+		return m.checkDetail(m.deps.Ticket)
 	}
 	cmd := m.refresh()
 	m.timerRefresh = true
-	return tea.Batch(next, cmd)
+	return cmd
 }
 
 // detailChanged reports whether t, from a newer load, may differ from its

@@ -5,6 +5,26 @@ section and, only when needed, a `### Changed` section; see AGENTS.md.
 Unreleased highlights wait in `unreleased/`, one file per change, until a
 release moves them here.
 
+## v0.4.11
+
+### New
+
+- **Start dates.** Set or clear a task's start date in Asana. Press `e`, then
+  `D` in the TUI, or run `asanamate start <gid> <date>`.
+- **Task schedules.** See the start-to-due range in the ticket list and
+  filter for unfinished work in today's window with `is:open schedule:active`.
+  Use `start:week` to see upcoming starts or choose `schedule` under `s`, then `c`,
+  to add the column to an existing view. Press `B` and pick `schedule` to
+  order tickets by when work starts.
+
+### Changed
+
+- **Quieter in the background.** While the terminal is unfocused, list
+  reloads, Activity scans, and feeds pause, then catch up when you return.
+  To keep them running at a slower pace, set `background_interval` under
+  `[list]`, `[activity]`, or `[feed]`, such as `"10m"`. In tmux, turn on
+  `set -g focus-events on`.
+
 ## v0.4.10
 
 ### New

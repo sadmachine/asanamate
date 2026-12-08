@@ -127,6 +127,45 @@ func TestMyTasksResolvesTaskList(t *testing.T) {
 	}
 }
 
+func TestUserLookupsAreCachedAfterSuccess(t *testing.T) {
+	calls := map[string]int{}
+	fail := true
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		calls[r.URL.Path+"?"+r.URL.Query().Get("workspace")]++
+		if fail {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		switch r.URL.Path {
+		case "/users/me":
+			io.WriteString(w, `{"data":{"gid":"9","name":"Me"}}`)
+		case "/users/me/user_task_list":
+			io.WriteString(w, `{"data":{"gid":"list-`+r.URL.Query().Get("workspace")+`"}}`)
+		}
+	})
+	if _, err := c.Me(ctx); err == nil {
+		t.Fatal("Me succeeded on a server error")
+	}
+	if _, err := c.MyTaskList(ctx, "1"); err == nil {
+		t.Fatal("MyTaskList succeeded on a server error")
+	}
+	fail = false
+	for range 2 {
+		if me, err := c.Me(ctx); err != nil || me.GID != "9" {
+			t.Fatalf("me = %+v, err = %v", me, err)
+		}
+		for _, ws := range []string{"1", "2"} {
+			if list, err := c.MyTaskList(ctx, ws); err != nil || list.GID != "list-"+ws {
+				t.Fatalf("list = %+v, err = %v", list, err)
+			}
+		}
+	}
+	want := map[string]int{"/users/me?": 2, "/users/me/user_task_list?1": 2, "/users/me/user_task_list?2": 1}
+	if !reflect.DeepEqual(calls, want) {
+		t.Fatalf("calls = %v, want %v", calls, want)
+	}
+}
+
 func TestProjectsIncludesNonMembers(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/projects" || r.URL.Query().Get("workspace") != "w" {

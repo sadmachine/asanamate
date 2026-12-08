@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"regexp"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -32,6 +33,12 @@ type Client struct {
 	http    *http.Client
 	upload  *http.Client // attachment uploads, which may take minutes
 	sleep   func(context.Context, time.Duration) error
+
+	// cache holds lookups that stay fixed for one token: the user and their
+	// My Tasks list per workspace. Failed lookups are not cached.
+	cacheMu   sync.Mutex
+	me        *User
+	taskLists map[string]Ref
 }
 
 // uploadTimeout covers a 100 MiB attachment, Asana's limit, at about

@@ -251,6 +251,26 @@ func TestActivityStreamsPartialSnapshots(t *testing.T) {
 	}
 }
 
+func TestActivityKeepsCoverageOfFinishedScansOnly(t *testing.T) {
+	m := wideModel(t, 160)
+	m.scanActivity(false)
+	seq := m.activity.seq
+	m.activity.updates = make(chan activityMsg, 1)
+	m.Update(activityMsg{seq: seq, report: activity.Report{Covered: map[string]string{"1": "a"}}, partial: true})
+	if m.activity.covered != nil {
+		t.Fatal("a partial snapshot must not record coverage")
+	}
+	m.Update(activityMsg{seq: seq, report: activity.Report{Covered: map[string]string{"1": "a"}}})
+	if m.activity.covered["1"] != "a" {
+		t.Fatalf("covered = %v", m.activity.covered)
+	}
+	m.scanActivity(false)
+	m.Update(activityMsg{seq: m.activity.seq, err: fmt.Errorf("offline")})
+	if m.activity.covered["1"] != "a" {
+		t.Fatal("a failed scan must keep the earlier coverage")
+	}
+}
+
 func TestActivityPeriodFiltersCacheWithoutScanning(t *testing.T) {
 	m := activityModel(t, 160)
 	old := activity.Entry{Task: openTask, Story: asana.Story{GID: "old", Text: "old"}, At: testToday.Add(-3 * 24 * time.Hour)}

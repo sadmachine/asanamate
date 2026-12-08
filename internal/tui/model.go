@@ -119,6 +119,9 @@ type Model struct {
 	waiting         string           // loading modal text while a picker's or form's choices load
 	refreshInterval time.Duration    // auto-update interval, from saved settings or config
 	refreshSeq      uint64           // invalidates timers from earlier session intervals
+	timerRefresh    bool             // the loading reload came from the auto-update timer
+	unfocused       bool             // the terminal reported losing focus
+	timers          backgroundTimers // last runs and unfocused intervals of the timers
 	agentSeq        uint64           // the current agent poll chain; older chains stop
 	taskSeq         uint64           // the latest task load; an older load's result is stale
 	candidatesSeq   uint64           // the latest repo candidates request
@@ -249,6 +252,7 @@ func New(d Deps) *Model {
 	m.feed = newFeedPanel(d.Config.Feed)
 	m.restoreView()
 	m.refreshInterval, _ = config.ParseRefreshInterval(cmp.Or(d.Config.List.RefreshInterval, config.Default().List.RefreshInterval))
+	m.timers = newBackgroundTimers(d.Config)
 	if m.ticketOnly() {
 		m.loading, m.readerHidden, m.navHidden, m.focusReader = false, false, true, true
 		m.openGID = d.Ticket
@@ -305,7 +309,11 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 	case activityTickMsg:
 		return m, m.activityTick()
 	case feedTickMsg:
-		return m, tea.Batch(m.refreshFeed(), m.scheduleFeed())
+		return m, m.feedTick()
+	case tea.FocusMsg:
+		return m, m.focusChanged(true)
+	case tea.BlurMsg:
+		return m, m.focusChanged(false)
 	case feedMsg:
 		m.gotFeed(msg)
 	case gitMsg:
@@ -339,6 +347,8 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		}
 	case detailMsg:
 		return m, m.gotDetail(msg)
+	case detailCheckMsg:
+		return m, m.gotDetailCheck(msg)
 	case projectsMsg:
 		return m, m.gotProjects(msg)
 	case linkNamesMsg:
@@ -477,8 +487,8 @@ func (m *Model) gotTasks(msg tasksMsg) tea.Cmd {
 	if !sameProject(msg.project, m.viewProject) || msg.seq < m.taskSeq {
 		return nil
 	}
-	refreshing := m.loading
-	m.loading = false
+	refreshing, timer := m.loading, m.timerRefresh
+	m.loading, m.timerRefresh = false, false
 	connectionErr := msg.err
 	if connectionErr == nil {
 		connectionErr = msg.pinConnectionErr
@@ -516,6 +526,10 @@ func (m *Model) gotTasks(msg tasksMsg) tea.Cmd {
 		cmd = tea.Batch(cmd, m.checkGit(), m.checkPullRequests())
 	}
 	if t, ok := m.selected(); refreshing && ok && t.GID == m.shownGID {
+		// The timer skips unchanged details but still refreshes logged time.
+		if timer && !m.detailChanged(t) {
+			return tea.Batch(cmd, m.loadTimeSummary(t))
+		}
 		return tea.Batch(cmd, m.loadDetail(t.GID))
 	}
 	return cmd
@@ -908,6 +922,7 @@ func (m *Model) blockingLoad() bool {
 }
 
 func (m *Model) reload() tea.Cmd {
+	m.timerRefresh = false
 	// Retain the displayed ticket until its replacement arrives. Other cached
 	// tickets must be fetched again when selected after a reload, and so must
 	// their inline images.
@@ -1322,6 +1337,7 @@ func (m *Model) View() tea.View {
 	}
 	v := tea.NewView(frame)
 	v.AltScreen = true
+	v.ReportFocus = true
 	if m.deps.Config.Mouse.Enabled {
 		v.MouseMode = tea.MouseModeCellMotion
 	}

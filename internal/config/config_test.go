@@ -235,7 +235,7 @@ func TestListConfig(t *testing.T) {
 	if !reflect.DeepEqual(cfg.Colors, Colors{}) || cfg.List.Header != (Header{Style: StyleRule}) || cfg.List.Selection != (Selection{Style: StyleMarker}) {
 		t.Fatalf("style defaults: %+v", cfg.List)
 	}
-	if !reflect.DeepEqual(cfg.Feed, Feed{Expand: ExpandAuto, Height: 12, RefreshInterval: "1m", Commands: []string{}}) {
+	if !reflect.DeepEqual(cfg.Feed, Feed{Expand: ExpandAuto, Height: 12, RefreshInterval: "1m", BackgroundInterval: "0", Commands: []string{}}) {
 		t.Fatalf("feed defaults: %+v", cfg.Feed)
 	}
 	if cfg.Reader.Comments != (Comments{Latest: 3, PreviewLines: 2}) {
@@ -304,6 +304,32 @@ func TestActivityRefreshIntervalConfig(t *testing.T) {
 		t.Run("invalid "+value, func(t *testing.T) {
 			_, err := Load(writeFile(t, "workspace = \"1\"\n[activity]\nrefresh_interval = \""+value+"\"\n"))
 			if err == nil || !strings.Contains(err.Error(), "activity.refresh_interval") {
+				t.Fatalf("want dotted config key in error, got %v", err)
+			}
+		})
+	}
+}
+
+func TestBackgroundIntervalConfig(t *testing.T) {
+	cfg, err := Load(writeFile(t, "workspace = \"1\"\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, get := range map[string]func(Config) (time.Duration, error){
+		"list":     func(c Config) (time.Duration, error) { return c.List.UnfocusedInterval() },
+		"activity": func(c Config) (time.Duration, error) { return c.Activity.UnfocusedInterval() },
+		"feed":     func(c Config) (time.Duration, error) { return c.Feed.UnfocusedInterval() },
+	} {
+		t.Run(key, func(t *testing.T) {
+			if d, err := get(cfg); err != nil || d != 0 {
+				t.Fatalf("default = %v, err = %v; want paused", d, err)
+			}
+			cfg, err := Load(writeFile(t, "workspace = \"1\"\n["+key+"]\nbackground_interval = \"10m\"\n"))
+			if d, _ := get(cfg); err != nil || d != 10*time.Minute {
+				t.Fatalf("interval = %v, err = %v", d, err)
+			}
+			_, err = Load(writeFile(t, "workspace = \"1\"\n["+key+"]\nbackground_interval = \"500ms\"\n"))
+			if err == nil || !strings.Contains(err.Error(), key+".background_interval") {
 				t.Fatalf("want dotted config key in error, got %v", err)
 			}
 		})

@@ -13,22 +13,50 @@ import (
 )
 
 const (
-	listFields       = "name,completed,start_on,due_on,due_at,modified_at,assignee.name,assignee_section.name,memberships.project.name,memberships.project.color,memberships.section.name,tags.name,permalink_url,parent.name,dependencies.completed,custom_fields.name,custom_fields.display_value,custom_fields.is_value_read_only,custom_fields.is_formula_field,custom_fields.enum_value.color"
+	listFields       = "name,completed,start_on,due_on,due_at,modified_at,num_subtasks,assignee.name,assignee_section.name,memberships.project.name,memberships.project.color,memberships.section.name,tags.name,permalink_url,parent.name,dependencies.completed,custom_fields.name,custom_fields.display_value,custom_fields.is_value_read_only,custom_fields.is_formula_field,custom_fields.enum_value.color"
 	detailFields     = listFields + ",html_notes,custom_fields.resource_subtype,custom_fields.representation_type,custom_fields.enum_options.name,custom_fields.multi_enum_values.name,custom_fields.people_value.name,custom_fields.date_value.date,dependencies.name,dependents.name,dependents.completed,created_at"
 	attachmentFields = "name,host,download_url,permanent_url,view_url"
 )
 
 func fields(f string) url.Values { return url.Values{"opt_fields": {f}} }
 
-// Me returns the authenticated user and their workspaces.
+// Me returns the authenticated user and their workspaces, fetched once per
+// client.
 func (c *Client) Me(ctx context.Context) (User, error) {
-	return getOne[User](ctx, c, "/users/me", fields("name,workspaces.name"))
+	c.cacheMu.Lock()
+	cached := c.me
+	c.cacheMu.Unlock()
+	if cached != nil {
+		return *cached, nil
+	}
+	me, err := getOne[User](ctx, c, "/users/me", fields("name,workspaces.name"))
+	if err == nil {
+		c.cacheMu.Lock()
+		c.me = &me
+		c.cacheMu.Unlock()
+	}
+	return me, err
 }
 
-// MyTaskList returns the user's My Tasks list. Project endpoints such as
-// Sections accept its gid.
+// MyTaskList returns the user's My Tasks list, fetched once per workspace
+// and client. Project endpoints such as Sections accept its gid.
 func (c *Client) MyTaskList(ctx context.Context, workspace string) (Ref, error) {
-	return getOne[Ref](ctx, c, "/users/me/user_task_list", url.Values{"workspace": {workspace}})
+	c.cacheMu.Lock()
+	cached, ok := c.taskLists[workspace]
+	c.cacheMu.Unlock()
+	if ok {
+		return cached, nil
+	}
+	list, err := getOne[Ref](ctx, c, "/users/me/user_task_list", url.Values{"workspace": {workspace}})
+	if err == nil {
+		c.cacheMu.Lock()
+		if c.taskLists == nil {
+			c.taskLists = map[string]Ref{}
+		}
+		c.taskLists[workspace] = list
+		c.cacheMu.Unlock()
+	}
+	return list, err
 }
 
 // MyTasks returns the user's My Tasks list: incomplete tasks plus tasks completed after since.

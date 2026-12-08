@@ -42,6 +42,9 @@ type Report struct {
 	Total    int
 	Warning  string
 	Complete bool
+	// Covered maps each task whose stories through Until the scan loaded,
+	// or skipped as known, to its modified_at.
+	Covered map[string]string
 }
 
 // Fetch scans recently changed tasks across the workspace, including tasks
@@ -49,8 +52,13 @@ type Report struct {
 // still arriving, and progress, when non-nil, receives a sorted snapshot
 // after each search page and ticket feed. Calls are serialized; progress must
 // not block. Bounded concurrency limits API pressure.
-func Fetch(ctx context.Context, c *asana.Client, workspace string, since, until time.Time, progress func(Report)) (Report, error) {
-	r := Report{Since: since, Until: until}
+//
+// known is an earlier report's Covered. A task whose modified_at is
+// unchanged has no stories since that scan, so its feed is skipped; its
+// entries are already cached. Pass nil when the report must hold every
+// entry, as when it replaces cached ones.
+func Fetch(ctx context.Context, c *asana.Client, workspace string, since, until time.Time, known map[string]string, progress func(Report)) (Report, error) {
+	r := Report{Since: since, Until: until, Covered: map[string]string{}}
 	me, err := c.Me(ctx)
 	if err != nil {
 		return r, err
@@ -65,6 +73,7 @@ func Fetch(ctx context.Context, c *asana.Client, workspace string, since, until 
 			sortEntries(r.Entries)
 			snap := r
 			snap.Entries = slices.Clone(r.Entries)
+			snap.Covered = nil // still being written
 			progress(snap)
 		}
 	}
@@ -78,6 +87,14 @@ func Fetch(ctx context.Context, c *asana.Client, workspace string, since, until 
 		for _, t := range tasks {
 			if ctx.Err() != nil {
 				return
+			}
+			if t.ModifiedAt != "" && known[t.GID] == t.ModifiedAt {
+				mu.Lock()
+				r.Scanned++
+				r.Covered[t.GID] = t.ModifiedAt
+				emit()
+				mu.Unlock()
+				continue
 			}
 			g.Go(func() error {
 				stories, err := c.Stories(ctx, t.GID, since)
@@ -95,6 +112,11 @@ func Fetch(ctx context.Context, c *asana.Client, workspace string, since, until 
 				} else {
 					r.Scanned++
 					r.Entries = append(r.Entries, entries...)
+					// A later change may already be past until, where
+					// Classify drops its stories; the next scan loads them.
+					if modified, err := time.Parse(time.RFC3339Nano, t.ModifiedAt); err == nil && !modified.After(until) {
+						r.Covered[t.GID] = t.ModifiedAt
+					}
 				}
 				emit()
 				return nil

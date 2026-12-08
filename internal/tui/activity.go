@@ -47,9 +47,10 @@ type activityView struct {
 	automated bool
 	details   bool
 	reader    viewport.Model
-	lastSeen  time.Time     // SeenAt before the view opened; later finds are marked new
-	interval  time.Duration // background scan interval; 0 is off
-	stopped   bool          // Asana refused workspace search; background scans stop
+	lastSeen  time.Time         // SeenAt before the view opened; later finds are marked new
+	interval  time.Duration     // background scan interval; 0 is off
+	stopped   bool              // Asana refused workspace search; background scans stop
+	covered   map[string]string // the last finished scan's Covered, so the next skips unchanged tasks
 	loading   bool
 	seq       uint64
 	cancel    context.CancelFunc
@@ -113,7 +114,11 @@ func (m *Model) activityTick() tea.Cmd {
 	if m.activity.stopped {
 		return nil
 	}
-	return tea.Batch(m.scanActivity(false), m.scheduleActivity())
+	next := m.scheduleActivity()
+	if !m.timers.activity.tick(m.now(), m.unfocused) {
+		return next
+	}
+	return tea.Batch(m.scanActivity(false), next)
 }
 
 func (m *Model) openActivity() tea.Cmd {
@@ -183,7 +188,11 @@ func (m *Model) scanActivity(reload bool) tea.Cmd {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), activityTimeout)
 	a.cancel = cancel
-	c, workspace := m.deps.Client, m.deps.Config.Workspace
+	c, workspace, known := m.deps.Client, m.deps.Config.Workspace, a.covered
+	if reload {
+		// Replace drops cached entries in the window; the report must refill them.
+		known = nil
+	}
 	if c == nil {
 		cancel()
 		return func() tea.Msg { return activityMsg{seq: seq, err: fmt.Errorf("Asana client is unavailable")} }
@@ -201,7 +210,7 @@ func (m *Model) scanActivity(reload bool) tea.Cmd {
 	}
 	go func() {
 		defer cancel()
-		report, err := activity.Fetch(ctx, c, workspace, since, until, func(r activity.Report) {
+		report, err := activity.Fetch(ctx, c, workspace, since, until, known, func(r activity.Report) {
 			publish(activityMsg{seq: seq, report: r, partial: true, replace: reload, foundAt: foundAt})
 		})
 		publish(activityMsg{seq: seq, report: report, err: err, replace: reload, foundAt: foundAt})
@@ -248,6 +257,7 @@ func (m *Model) gotActivity(msg activityMsg) tea.Cmd {
 		a.cache.Merge(msg.report, msg.foundAt)
 	}
 	if !msg.partial {
+		a.covered = msg.report.Covered
 		m.saveActivity()
 		// Filters and groupings, such as Now's, can use new: and waiting:
 		// terms, which read the cached stories.

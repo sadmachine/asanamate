@@ -367,6 +367,9 @@ resize = true
 
 [list]
 # Auto-update interval lives in settings.toml (list.refresh_interval); R and Settings & tools save it.
+# Auto-update interval while the terminal is unfocused (needs focus reporting;
+# in tmux, set focus-events on); "0" pauses it until focus returns.
+background_interval = "0"
 # "single": one line per ticket. "multi": title on line one, fields on line two.
 layout = "single"
 # Values shown with the title (the title is always shown), in this order.
@@ -433,6 +436,9 @@ type_first = false
 # opens ready and the Places panel counts new related events. "0" turns
 # background scans off; Activity then scans when you open it.
 refresh_interval = "2m"
+# Scan interval while the terminal is unfocused; "0" pauses scans until
+# focus returns.
+background_interval = "0"
 
 [feed]
 # The Feed panel under the ticket list: Asana activity, agents, unpushed
@@ -444,6 +450,9 @@ height = 12
 # Run feeds and the git check at this interval (at least 1s); "0" runs them
 # only at start and on reload (r).
 refresh_interval = "1m"
+# Feed interval while the terminal is unfocused; "0" pauses feeds until
+# focus returns.
+background_interval = "0"
 # Feed commands (see docs/extensions.md#feeds); for today's Harvest time
 # entries, add "asanamate-hrvst".
 commands = []

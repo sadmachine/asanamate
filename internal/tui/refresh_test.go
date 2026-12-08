@@ -468,3 +468,60 @@ func TestOlderTaskLoadCannotOverwriteNewer(t *testing.T) {
 		t.Fatalf("selected %q, loading %v; the older load overwrote the newer", got.Name, m.loading)
 	}
 }
+
+func TestAutoRefreshReloadsShownTicketOnlyWhenChanged(t *testing.T) {
+	stamped := openTask
+	stamped.ModifiedAt = "2026-12-01T10:00:00Z"
+	edited := stamped
+	edited.ModifiedAt = "2026-12-01T10:05:00Z"
+	subtasked := stamped
+	subtasked.NumSubtasks = 1
+	for _, tc := range []struct {
+		name    string
+		trigger tea.Msg
+		listed  asana.Task
+		reload  bool
+	}{
+		{"automatic unchanged", nil, stamped, false},
+		{"automatic edited", nil, edited, true},
+		{"automatic new subtask", nil, subtasked, true},
+		{"manual unchanged", key("r"), stamped, true},
+		{"save unchanged", editDoneMsg{gid: openTask.GID, what: "reaction"}, stamped, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m, _ := testModel(t, config.Default())
+			m.Update(tea.WindowSizeMsg{Width: 160, Height: 24})
+			m.Update(tasksMsg{seq: m.taskSeq, tasks: []asana.Task{stamped}})
+			m.Update(detailMsg{gid: openTask.GID, ticket: ticket.Ticket{Task: stamped}})
+			trigger := tc.trigger
+			if trigger == nil {
+				trigger = refreshTickMsg{seq: m.refreshSeq}
+			}
+			m.Update(trigger)
+			m.Update(tasksMsg{seq: m.taskSeq, tasks: []asana.Task{tc.listed}})
+			if got := m.detailRequests[openTask.GID] != 0; got != tc.reload {
+				t.Fatalf("detail reload = %v, want %v", got, tc.reload)
+			}
+		})
+	}
+}
+
+func TestTicketOnlyAutoRefreshChecksTaskFirst(t *testing.T) {
+	m := ticketOnlyModel(t)
+	stamped := openTask
+	stamped.ModifiedAt = "2026-12-01T10:00:00Z"
+	m.Update(detailMsg{gid: "1", ticket: ticket.Ticket{Task: stamped}})
+	if _, cmd := m.Update(refreshTickMsg{seq: m.refreshSeq}); cmd == nil || m.detailRequests["1"] != 0 {
+		t.Fatalf("timer must check the task before reloading; requests = %v", m.detailRequests)
+	}
+	m.Update(detailCheckMsg{task: stamped})
+	if m.detailRequests["1"] != 0 {
+		t.Fatal("unchanged task reloaded the ticket")
+	}
+	edited := stamped
+	edited.ModifiedAt = "2026-12-01T10:05:00Z"
+	m.Update(detailCheckMsg{task: edited})
+	if m.detailRequests["1"] == 0 {
+		t.Fatal("changed task did not reload the ticket")
+	}
+}

@@ -96,6 +96,7 @@ type Task struct {
 	Parent          *Ref          `json:"parent,omitempty"`
 	CreatedAt       string        `json:"created_at,omitempty"`
 	ModifiedAt      string        `json:"modified_at,omitempty"`
+	NumSubtasks     int           `json:"num_subtasks,omitempty"`
 }
 
 // DeadlineDate returns the task's due date, or the local date of its due time.

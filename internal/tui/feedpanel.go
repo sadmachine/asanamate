@@ -117,6 +117,15 @@ func (m *Model) scheduleFeed() tea.Cmd {
 	return tea.Tick(m.feed.interval, func(time.Time) tea.Msg { return feedTickMsg{} })
 }
 
+// feedTick runs the feeds on their timer and schedules the next tick.
+func (m *Model) feedTick() tea.Cmd {
+	next := m.scheduleFeed()
+	if !m.timers.feed.tick(m.now(), m.unfocused) {
+		return next
+	}
+	return tea.Batch(m.refreshFeed(), next)
+}
+
 // refreshFeed reruns the feeds, the git check, and the pull request lookup.
 func (m *Model) refreshFeed() tea.Cmd {
 	return tea.Batch(m.runFeeds(), m.checkGit(), m.checkPullRequests())

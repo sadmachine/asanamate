@@ -1,0 +1,26 @@
+internal/ticket/ticket.go
+  s_c79891c00a42ba::t_b48cf3d18bbfd2 41-42,46-52
+internal/asana/api.go
+  s_c79891c00a42ba::t_b48cf3d18bbfd2 16
+internal/ticket/ticket_test.go
+  s_c79891c00a42ba::t_44743a9ddcf864 215,239-255
+  s_c79891c00a42ba::t_4686861c03a2bb 256-258
+internal/asana/types.go
+  s_c79891c00a42ba::t_b48cf3d18bbfd2 99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1344e22bc22bd795866524089e188fafefce55df",
+  "prompts": {},
+  "sessions": {
+    "s_c79891c00a42ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a691ddc-f2d6-4836-aadd-a0b4c32761c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

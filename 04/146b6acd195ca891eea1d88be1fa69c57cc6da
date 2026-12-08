@@ -1,0 +1,41 @@
+internal/tui/model.go
+  s_c79891c00a42ba::t_b9b27eabe4539f 123-124,255,312-316,1340
+internal/tui/background_test.go
+  s_c79891c00a42ba::t_291372db9de393 1-85
+internal/tui/feedpanel.go
+  s_c79891c00a42ba::t_b9b27eabe4539f 120-128
+internal/tui/background.go
+  s_c79891c00a42ba::t_b9b27eabe4539f 1-80
+internal/whatsnew/unreleased/background-timers.md
+  s_c79891c00a42ba::t_352639cc0a4539 1-7
+internal/tui/activity.go
+  s_c79891c00a42ba::t_b9b27eabe4539f 117-121
+internal/config/config.go
+  s_c79891c00a42ba::t_44a18b2677404a 239-245,347-348,350-351,357-362,367-369,371-375,397-408,495-497,502-503,706-708,712-714,724-726
+internal/setup/setup.go
+  s_c79891c00a42ba::t_44a18b2677404a 370-372,439-441,453-455
+internal/tui/refresh.go
+  s_c79891c00a42ba::t_b9b27eabe4539f 48,54-62,65,70,77
+  s_c79891c00a42ba::t_3bff8fa47afe71 73
+internal/config/config_test.go
+  s_c79891c00a42ba::t_c44e2dc69e740a 238,313-332,334,336
+  s_c79891c00a42ba::t_36fc4935a69cde 333,335,337-338
+README.md
+  s_c79891c00a42ba::t_b6221392958138 721-722,787-788,916,921,925
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "04146b6acd195ca891eea1d88be1fa69c57cc6da",
+  "prompts": {},
+  "sessions": {
+    "s_c79891c00a42ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a691ddc-f2d6-4836-aadd-a0b4c32761c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

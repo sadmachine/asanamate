@@ -38,11 +38,18 @@ type Ticket struct {
 	Subtasks    []asana.Task       `json:"subtasks"`
 }
 
-// Fetch loads a ticket, calling the four endpoints in parallel.
+// Fetch loads a ticket, calling the task, stories, and attachments endpoints
+// in parallel, then the subtasks endpoint only when the task has subtasks.
 func Fetch(ctx context.Context, c *asana.Client, gid string) (Ticket, error) {
 	var t Ticket
 	g, ctx := errgroup.WithContext(ctx)
-	g.Go(func() (err error) { t.Task, err = c.Task(ctx, gid); return err })
+	g.Go(func() (err error) {
+		if t.Task, err = c.Task(ctx, gid); err != nil || t.NumSubtasks == 0 {
+			return err
+		}
+		t.Subtasks, err = c.Subtasks(ctx, gid)
+		return err
+	})
 	g.Go(func() error {
 		stories, err := c.Stories(ctx, gid, time.Time{})
 		for _, s := range stories {
@@ -55,7 +62,6 @@ func Fetch(ctx context.Context, c *asana.Client, gid string) (Ticket, error) {
 		return err
 	})
 	g.Go(func() (err error) { t.Attachments, err = c.Attachments(ctx, gid); return err })
-	g.Go(func() (err error) { t.Subtasks, err = c.Subtasks(ctx, gid); return err })
 	return t, g.Wait()
 }
 

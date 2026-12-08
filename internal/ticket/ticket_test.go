@@ -212,7 +212,7 @@ func TestFetchCombinesEndpoints(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/tasks/1":
-			io.WriteString(w, `{"data":{"gid":"1","name":"T"}}`)
+			io.WriteString(w, `{"data":{"gid":"1","name":"T","num_subtasks":1}}`)
 		case "/tasks/1/stories":
 			io.WriteString(w, `{"data":[{"gid":"e","type":"system","text":"assigned to you"},{"gid":"s","type":"comment","html_text":"<body>c</body>"}]}`)
 		case "/attachments":
@@ -233,6 +233,26 @@ func TestFetchCombinesEndpoints(t *testing.T) {
 	if tk.Name != "T" || len(tk.Comments) != 1 || tk.Comments[0].GID != "s" || len(tk.Events) != 1 || tk.Events[0].GID != "e" ||
 		len(tk.Attachments) != 1 || len(tk.Subtasks) != 1 {
 		t.Fatalf("ticket = %+v", tk)
+	}
+}
+
+func TestFetchSkipsSubtasksWhenTaskHasNone(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/tasks/1":
+			io.WriteString(w, `{"data":{"gid":"1","name":"T","num_subtasks":0}}`)
+		case "/tasks/1/stories", "/attachments":
+			io.WriteString(w, `{"data":[]}`)
+		default:
+			t.Errorf("unexpected request %s", r.URL.Path)
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := asana.New("tok")
+	c.BaseURL = srv.URL
+	if tk, err := Fetch(context.Background(), c, "1"); err != nil || tk.Name != "T" || tk.Subtasks != nil {
+		t.Fatalf("ticket = %+v, err = %v", tk, err)
 	}
 }
 

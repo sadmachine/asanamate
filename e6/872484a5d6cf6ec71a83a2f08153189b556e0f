@@ -1,0 +1,31 @@
+packages/asanamux/internal/cleanup/cleanup.go
+  s_bd9bf2e8856575::t_56045c54d89bf6 1-192
+packages/asanamux/internal/cleanup/cleanup_test.go
+  s_bd9bf2e8856575::t_a38841286fcc5b 1-186
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_bd9bf2e8856575::t_5ef1b280176c90 138-142
+packages/asanamux/internal/ui/dialog_cleanup.go
+  s_bd9bf2e8856575::t_a4fb2132005122 1-181
+packages/asanamux/internal/ui/dialog_cleanup_test.go
+  s_bd9bf2e8856575::t_dbfaf2611e7e9f 1-72
+packages/asanamux/internal/ui/model.go
+  s_bd9bf2e8856575::t_eb80d2d9ed8cdd 63-64,80,189-198,200-201,266,268-269
+packages/asanamux/internal/ui/model_test.go
+  s_bd9bf2e8856575::t_55ba81a8ce7e72 209,228,262-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e6872484a5d6cf6ec71a83a2f08153189b556e0f",
+  "prompts": {},
+  "sessions": {
+    "s_bd9bf2e8856575": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57e75c27-094c-4e6d-a7d1-46609a52e0ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

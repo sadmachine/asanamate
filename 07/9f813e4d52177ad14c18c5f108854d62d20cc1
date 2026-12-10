@@ -1,0 +1,27 @@
+.github/workflows/asanamux-ci.yml
+  s_bd9bf2e8856575::t_fdd4d8e49b0d52 1-37
+packages/asanamux/cmd/asanamux/main.go
+  s_bd9bf2e8856575::t_224197978bfcd4 1-33
+packages/asanamux/go.mod
+  s_bd9bf2e8856575::t_0477f7879b38cf 1-5
+packages/asanamux/internal/cmdrun/cmdrun.go
+  s_bd9bf2e8856575::t_e63bc475d2e9ef 1-132
+packages/asanamux/internal/cmdrun/cmdrun_test.go
+  s_bd9bf2e8856575::t_a4e27925c294db 1-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "079f813e4d52177ad14c18c5f108854d62d20cc1",
+  "prompts": {},
+  "sessions": {
+    "s_bd9bf2e8856575": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57e75c27-094c-4e6d-a7d1-46609a52e0ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

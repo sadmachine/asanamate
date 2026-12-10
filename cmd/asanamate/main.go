@@ -71,6 +71,9 @@ const usage = `usage:
                                                    replace a description ("-" reads stdin; "" clears it)
   asanamate batch   [--yes] <gid> <changes-json | ->
                                                    validate and submit several task edits
+  asanamate draft <gid> <text | ->                save a comment draft without posting it ("-" reads
+                                                   stdin); refuses when the task already has a draft
+  asanamate draft --exists <gid>                  exit 0 when a comment draft is saved, 1 when not
   asanamate edit-comment [--yes] <comment-gid> <text | ->
                                                    replace a comment's text ("-" reads stdin)
   asanamate delete-comment [--yes] <comment-gid>  permanently delete a comment
@@ -148,6 +151,8 @@ func run(args []string) int {
 		err = runConversations(args[1:], os.Stdout)
 	case "conversation":
 		err = runConversation(args[1:])
+	case "draft":
+		return runDraftCommand(args[1:])
 	default:
 		if name != "" && !strings.HasPrefix(name, "-") {
 			fmt.Fprint(os.Stderr, usage)

@@ -2108,6 +2108,18 @@ asanamate create  [--yes] [--project <gid> [--section "To Do"] | --parent <gid>]
 
 The TUI's edits run the same code, so each one is also a command here.
 
+To leave a comment for yourself to review and post later, save it as a draft
+instead. Drafts write nothing to Asana, so they need no `--yes`:
+
+```sh
+asanamate draft <gid> - < comment.md     # the comment box opens with this text
+asanamate draft --exists <gid>            # exit 0 when a draft is saved, 1 when not
+```
+
+A task holds one draft. `asanamate draft` refuses to replace a saved draft, so
+it never overwrites text you are still editing; post or discard that one
+first.
+
 `asanamate batch` takes a JSON array, or `-` to read it from stdin. Each change
 has `kind` and `value`. Kinds are `title`, `description` (Markdown), `assign`,
 `due`, `start`, `complete` (`"true"` or

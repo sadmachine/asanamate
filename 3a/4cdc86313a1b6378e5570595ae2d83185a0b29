@@ -1,0 +1,27 @@
+packages/asanamux/internal/state/state.go
+  s_bd9bf2e8856575::t_ccf4090523121e 65-66
+packages/asanamux/internal/steps/steps.go
+  s_bd9bf2e8856575::t_a3746aeb471faf 232,303-346
+packages/asanamux/internal/steps/steps_test.go
+  s_bd9bf2e8856575::t_fc319cd06fb80f 297-364
+packages/asanamux/internal/ui/dialog_mr.go
+  s_bd9bf2e8856575::t_4d4dc3afae4319 1-70
+packages/asanamux/internal/ui/dialog_mr_test.go
+  s_bd9bf2e8856575::t_4907d6b55873bb 1-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a4cdc86313a1b6378e5570595ae2d83185a0b29",
+  "prompts": {},
+  "sessions": {
+    "s_bd9bf2e8856575": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57e75c27-094c-4e6d-a7d1-46609a52e0ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

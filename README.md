@@ -254,6 +254,12 @@ or open **Settings & tools > Extensions** (`,`, then `o`). Both use the same cat
 `asanamate addons` remains a compatibility alias. New instructions use
 `extensions`; no existing command or configuration needs to be renamed.
 
+To work tickets with coding agents in a guided tmux workflow (chats per
+ticket, commit-by-commit review in Hunk, merge requests, and worktree
+cleanup), see the companion tool [asanamux](packages/asanamux/README.md). It
+is separate from asanamate and reaches it only through commands such as
+`asanamate show` and `asanamate draft`.
+
 Each entry names its implemented contracts, transport, protocol version,
 required/optional operations, configuration keys, and reference links.
 Harvest implements Time tracking and Feeds independently. Its Harvest API

@@ -229,8 +229,11 @@ is the ticket plus its comments; the note is optional.
   `]` and `[` move between commits and `space` marks one reviewed.
 - Opening a commit starts one Hunk pane per ticket (`hunk show <sha>` in that
   repo). Moving to another commit reloads it with
-  `hunk session reload --repo <path> -- show <sha>` instead of restarting.
-- **Review note (`N`).** Reads `hunk session context --repo <path> --json` and
+  `hunk session reload <session> -- show <sha>` instead of restarting. The
+  session is the one `hunk session list --json` reports in that tmux pane,
+  since `--repo` cannot choose between two windows on one repo. After a
+  sidebar restart, a Hunk window still open on the repo is reused.
+- **Review note (`N`).** Reads `hunk session context <session> --json` and
   the session source to get repo, commit, file, and line. Asks for one line,
   then pastes `Review: <repo> <sha> <file>:<line> — <note>` into the ticket's
   latest fix chat with `tmux load-buffer` and `paste-buffer -p`, without

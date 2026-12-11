@@ -118,13 +118,15 @@ asana-sessions stay and keep working on their own.
  ASANAMUX                       │ 3141 Fix nav overflow
  ── needs you ───────────────── │ update/3141-nav · xplat + society override
  ▾ 3150 SSO timeout question    │ review · 3 unpushed · 2 repos
-     ◆ explore   idle           │ ───────────────────────────────
- ── working ─────────────────── │
- ▾ 3141 Fix nav overflow        │   work pane: the selected chat,
-     ✓ explore   done           │   Hunk for the review row,
-     ◐ fix       working        │   or a step's output
-     ○ review    3 commits      │
-     ○ dev push                 │
+     [ ] fix                    │ ───────────────────────────────
+       chats                    │
+       ◆ explore · claude idle  │   work pane: the selected chat,
+ ── working ─────────────────── │   Hunk for the review row,
+ ▾ 3141 Fix nav overflow        │   or a step's output
+     [x] fix                    │
+       ◐ claude  working        │
+     [ ] review                 │
+     [ ] dev push               │
  ▸ 3122 Footer links  ✎ draft   │
 ```
 
@@ -137,8 +139,12 @@ asana-sessions stay and keep working on their own.
 - Groups, in order: **needs you** (an agent waiting or idle, a step waiting on
   the user, a draft waiting, a stage/fact mismatch), **working**, **done**
   (all steps done, kept until cleanup).
-- The ticket row shows its stage and fact badges. Expanding it lists chats
-  and steps.
+- The ticket row shows its stage and fact badges. Expanding it lists the
+  visible steps as a checklist (`[ ]` open, `[~]` running, `[x]` done, `[-]`
+  skipped, `[!]` failed). Each chat sits under the step whose name matches
+  its kind; chats no visible step claims follow under a `chats` label.
+- `enter` on a chat, or on a step with chats (its newest chat), shows the
+  chat and moves focus to its pane.
 - Keys (defaults, configurable): `enter` show row, `c` new chat, `n` run next
   available step, `x` mark step done or skipped, `r` review, `space` mark the
   reviewed commit, `N` send a review note, `d` dismiss draft badge, `K`

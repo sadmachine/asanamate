@@ -188,7 +188,8 @@ asanamux then:
    `workspace.create` command (prints the worktree path).
 2. Builds the prompt file: extra context, then fresh ticket text from the
    `ticket.show` command, then the handoff note if chosen, then the profile's
-   prompt and the prompt fragments of the chosen start options.
+   prompt, the prompt fragments of the chosen start options, and the
+   `prompt` of the chat step named after the chat's kind.
 3. Opens a pane in the chat's directory running the provider's command with
    the prompt, with env `ASANAMUX_TICKET_ID`, `ASANAMUX_BRANCH`,
    `ASANAMUX_WORKTREE`, `ASANAMUX_HANDOFF_FILE`, plus the profile's `env`
@@ -239,7 +240,7 @@ is the ticket plus its comments; the note is optional.
 
 | Type | What it does | Done when |
 |---|---|---|
-| `chat` | Placeholder for "an agent is working"; done when the user marks it | user marks it |
+| `chat` | Placeholder for "an agent is working"; its optional `prompt` is added to every chat of the same name (`fix`, `explore`) | user marks it |
 | `review` | The review queue above | every commit reviewed |
 | `agent` | Pastes `prompt` into the latest fix chat and presses Enter | `check` exits 0 |
 | `command` | Runs `run` in a new pane in the worktree | `run` exits 0 |

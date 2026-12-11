@@ -143,8 +143,9 @@ asana-sessions stay and keep working on their own.
   visible steps as a checklist (`[ ]` open, `[~]` running, `[x]` done, `[-]`
   skipped, `[!]` failed). Each chat sits under the step whose name matches
   its kind; chats no visible step claims follow under a `chats` label.
-- `enter` on a chat, or on a step with chats (its newest chat), shows the
-  chat and moves focus to its pane.
+- `enter` shows the row in the work pane and moves focus there: a chat (or
+  a step's newest chat), a commit in Hunk, a step's pane, or the ticket
+  summary. `]`, `[`, and `r` open commits but keep focus in the sidebar.
 - Glyphs come in three sets, as in asanamate: `symbols = "nerd"` (opt-in,
   needs a Nerd Font), `unicode`, and `ascii`, each falling back to the next
   for anything it does not set. Unset, the set is `unicode` on a UTF-8

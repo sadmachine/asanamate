@@ -271,7 +271,10 @@ send to, asanamux starts a new fix chat with the step's prompt instead.
   touched repo) and whose branch is merged into `cleanup.merged_into`
   (`origin/release` for Fuse) in every touched repo, after a fetch. A merge
   request reported merged by the `pull_requests` provider also counts, which
-  covers squash merges.
+  covers squash merges. The branch must also have moved since it was
+  created (its tip differs from the oldest entry in its reflog), or have a
+  merged request, in at least one repo: a new branch with no commits already
+  sits inside `cleanup.merged_into`, but holds no work yet.
 - Candidates open in a popup, all selected. `space` toggles one, `a` toggles
   all, `enter` removes, `esc` postpones until the next interval.
 - Removing runs `workspace.remove` (default `git worktree remove <path>`,

@@ -1,0 +1,25 @@
+packages/asanamux/go.mod
+  s_bd9bf2e8856575::t_776ce5838d1641 11
+packages/asanamux/internal/ui/dialog.go
+  s_bd9bf2e8856575::t_30470c6e762fd8 9,30-41
+packages/asanamux/internal/ui/dialog_test.go
+  s_bd9bf2e8856575::t_b5d6e113de2539 1-26
+packages/asanamux/internal/ui/model.go
+  s_bd9bf2e8856575::t_48a3cc03b74454 409,411,413,415-420,456
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1bd6a3c67342fd0826e3ddffc4a37086fb0c0b2",
+  "prompts": {},
+  "sessions": {
+    "s_bd9bf2e8856575": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57e75c27-094c-4e6d-a7d1-46609a52e0ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

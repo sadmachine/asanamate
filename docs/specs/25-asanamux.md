@@ -145,6 +145,10 @@ asana-sessions stay and keep working on their own.
   its kind; chats no visible step claims follow under a `chats` label.
 - `enter` on a chat, or on a step with chats (its newest chat), shows the
   chat and moves focus to its pane.
+- Glyphs come in three sets, as in asanamate: `symbols = "nerd"` (opt-in,
+  needs a Nerd Font), `unicode`, and `ascii`, each falling back to the next
+  for anything it does not set. Unset, the set is `unicode` on a UTF-8
+  locale, else `ascii`. The layout above uses brackets for readability.
 - Keys (defaults, configurable): `enter` show row, `c` new chat, `n` run next
   available step, `x` mark step done or skipped, `r` review, `space` mark the
   reviewed commit, `N` send a review note, `d` dismiss draft badge, `K`

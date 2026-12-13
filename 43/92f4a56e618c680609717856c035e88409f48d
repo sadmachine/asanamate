@@ -8,6 +8,7 @@ packages/asanamux/internal/ui/model.go
 packages/asanamux/internal/ui/model_test.go
   s_52a28a6d7c9f2c::t_0a14d04311ae01 428,435-456
   s_52a28a6d7c9f2c::t_f592c52efd4bb3 13,403,418-427,429-434
+  s_52a28a6d7c9f2c::t_9af80ef18e8a96 417
 ---
 {
   "schema_version": "authorship/3.0.0",

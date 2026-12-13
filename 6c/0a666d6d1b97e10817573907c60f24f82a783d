@@ -1,0 +1,19 @@
+docs/specs/25-asanamux.md
+  s_52a28a6d7c9f2c::t_96a2e828a7a3ac 166-169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c0a666d6d1b97e10817573907c60f24f82a783d",
+  "prompts": {},
+  "sessions": {
+    "s_52a28a6d7c9f2c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1d164d3a-26c9-48d9-a0ae-3eac51398078",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

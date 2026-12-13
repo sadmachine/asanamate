@@ -1,6 +1,7 @@
 packages/asanamux/internal/ui/refresh_test.go
   s_52a28a6d7c9f2c::t_2dc786fadf66f3 6,96,121-140
   s_52a28a6d7c9f2c::t_2a8f270077193a 141
+  s_52a28a6d7c9f2c::t_ec6710cbe827cd 120
 packages/asanamux/internal/ui/model.go
   s_52a28a6d7c9f2c::t_36fe7c2f7aca01 6,61-68,134,136
   s_52a28a6d7c9f2c::t_f6db68416b9001 482-483

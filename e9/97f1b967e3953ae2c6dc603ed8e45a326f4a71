@@ -1,0 +1,26 @@
+packages/asanamux/internal/workflow/workflow_test.go
+  s_52a28a6d7c9f2c::t_e7de25df1ec393 163-169
+  s_52a28a6d7c9f2c::t_a0b9a05914311a 170-172
+packages/asanamux/internal/workflow/workflow.go
+  s_52a28a6d7c9f2c::t_e7de25df1ec393 123-128
+packages/asanamux/internal/config/config_test.go
+  s_52a28a6d7c9f2c::t_0c990f872f5204 69-80
+packages/asanamux/internal/config/config.go
+  s_52a28a6d7c9f2c::t_0c990f872f5204 8,11,139-152,237-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e997f1b967e3953ae2c6dc603ed8e45a326f4a71",
+  "prompts": {},
+  "sessions": {
+    "s_52a28a6d7c9f2c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1d164d3a-26c9-48d9-a0ae-3eac51398078",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

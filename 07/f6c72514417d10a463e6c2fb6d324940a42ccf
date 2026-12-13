@@ -1,0 +1,33 @@
+packages/asanamux/internal/ui/model.go
+  s_52a28a6d7c9f2c::t_87adbd1fe62d0a 15,543-544,622,624,629,633
+  s_52a28a6d7c9f2c::t_4acec88f9a3e51 478
+  s_52a28a6d7c9f2c::t_45c08453a70e00 471-475
+packages/asanamux/internal/ui/model_test.go
+  s_52a28a6d7c9f2c::t_e710df72dcd9f0 458-473
+  s_52a28a6d7c9f2c::t_6ce8a470256617 357,359-360,365
+packages/asanamux/README.md
+  s_52a28a6d7c9f2c::t_75d28802b20863 76
+docs/specs/25-asanamux.md
+  s_52a28a6d7c9f2c::t_75d28802b20863 297
+  s_52a28a6d7c9f2c::t_3a1553d25d5309 298
+  s_52a28a6d7c9f2c::t_96a2e828a7a3ac 166-169
+  s_52a28a6d7c9f2c::t_aa71483b6c86a4 119-120,124-126
+packages/asanamux/internal/ui/dialog_cleanup.go
+  s_52a28a6d7c9f2c::t_a7f8583d2c41db 188-190,202-207,227-235,237-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07f6c72514417d10a463e6c2fb6d324940a42ccf",
+  "prompts": {},
+  "sessions": {
+    "s_52a28a6d7c9f2c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1d164d3a-26c9-48d9-a0ae-3eac51398078",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

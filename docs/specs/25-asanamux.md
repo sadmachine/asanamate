@@ -156,7 +156,8 @@ asana-sessions stay and keep working on their own.
   cleanup now, `A` archive a ticket by hand (see Cleanup), `q` detach.
 - A row with no process of its own (a pending step, a ticket header) shows a
   summary pane run by `asanamux summary <id>`: ticket title and URL, branch,
-  worktree, touched repos with facts, and step list.
+  worktree, touched repos with facts, and step list with the merge requests
+  each step opened.
 - An agent in state `waiting` puts its ticket under "needs you", even while
   a step runs. Otherwise a `working` agent or a running step counts as
   working, and an `idle` or `completed` agent leaves the ticket under "needs

@@ -1,6 +1,7 @@
 packages/asanamux/internal/ui/help.go
   s_52a28a6d7c9f2c::t_1152f893175ebe 34-35,37-38,44-54,61-64,66
   s_52a28a6d7c9f2c::t_7e418598b72373 1-4,6-8,10-33,36,39-43,55,60,67,69,71-99
+  s_52a28a6d7c9f2c::t_546a792a57f8cd 5,9,56-59,65,68,70
 packages/asanamux/internal/ui/model.go
   s_52a28a6d7c9f2c::t_5238598aff2d78 303-304
   s_52a28a6d7c9f2c::t_e7e330bf63b372 486,488,490

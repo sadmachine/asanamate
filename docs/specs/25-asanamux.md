@@ -157,8 +157,10 @@ asana-sessions stay and keep working on their own.
 - A row with no process of its own (a pending step, a ticket header) shows a
   summary pane run by `asanamux summary <id>`: ticket title and URL, branch,
   worktree, touched repos with facts, and step list.
-- Agent states `waiting`, `idle`, and `completed` count as "needs you";
-  `working` counts as working.
+- An agent in state `waiting` puts its ticket under "needs you", even while
+  a step runs. Otherwise a `working` agent or a running step counts as
+  working, and an `idle` or `completed` agent leaves the ticket under "needs
+  you" while steps remain.
 
 ## Ticket intake
 

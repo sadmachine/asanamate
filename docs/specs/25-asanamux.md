@@ -289,7 +289,8 @@ send to, asanamux starts a new fix chat with the step's prompt instead.
 - asanamux never deletes branches, local or remote. Branch cleanup belongs to
   the rec process.
 - Removed tickets are archived out of the sidebar.
-- **Manual archive (`A`).** Archives the ticket at once. When the ticket has a
+- **Manual archive (`A`).** Asks first, naming how many running chats and
+  steps it closes, then archives the ticket. When the ticket has a
   worktree that passes the same check (clean, and its branch merged into
   `cleanup.merged_into` in every touched repo), asanamux also removes the
   worktree with `workspace.remove`. Otherwise the worktree stays and the

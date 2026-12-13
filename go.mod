@@ -2,7 +2,7 @@ module github.com/sadmachine/asanamate
 
 go 1.26.7
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	charm.land/bubbles/v2 v2.2.1
@@ -16,7 +16,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/yuin/goldmark v1.8.7
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/sys v0.50.0
 )

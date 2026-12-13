@@ -1,0 +1,484 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/cmdrun"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/config"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/gitfacts"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/state"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/tmux"
+)
+
+// fakeTmux answers tmux commands from a table of live panes.
+type fakeTmux struct {
+	mu       sync.Mutex
+	panes    map[string]bool // pane id -> alive
+	failSwap bool
+	hunks    map[string]string // Hunk window pane -> repo
+	next     int
+	calls    []string
+}
+
+func (f *fakeTmux) reply(c cmdrun.Cmd) (cmdrun.Result, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	line := strings.Join(c.Argv, " ")
+	f.calls = append(f.calls, line)
+	switch {
+	case c.Argv[0] == "hunk" && c.Argv[2] == "list":
+		var list []string
+		for _, pane := range slices.Sorted(maps.Keys(f.hunks)) {
+			if f.panes[pane] {
+				list = append(list, fmt.Sprintf(`{"sessionId":"h%s","repoRoot":%q,"terminal":{"locations":[{"source":"tmux","paneId":%q}]}}`, pane, f.hunks[pane], pane))
+			}
+		}
+		return cmdrun.Result{Stdout: `{"sessions":[` + strings.Join(list, ",") + `]}`}, nil
+	case c.Argv[0] != "tmux":
+		return cmdrun.Result{}, nil
+	case c.Argv[1] == "respawn-pane" && slices.Contains(c.Argv, "hunk"):
+		if f.hunks == nil {
+			f.hunks = map[string]string{}
+		}
+		f.hunks[c.Argv[4]] = c.Argv[6] // respawn-pane -k -t <pane> -c <dir>
+		return cmdrun.Result{}, nil
+	case c.Argv[1] == "list-panes" && c.Argv[2] == "-a":
+		var b strings.Builder
+		for id, alive := range f.panes {
+			dead := "1"
+			if alive {
+				dead = "0"
+			}
+			b.WriteString(id + "\t" + dead + "\t0\tasanamux\n")
+		}
+		return cmdrun.Result{Stdout: b.String()}, nil
+	case c.Argv[1] == "swap-pane" && (f.failSwap || !f.panes[c.Argv[4]] || !f.panes[c.Argv[6]]):
+		return cmdrun.Result{ExitCode: 1, Stderr: "can't find pane"}, nil
+	case c.Argv[1] == "kill-pane":
+		delete(f.panes, c.Argv[3])
+		return cmdrun.Result{}, nil
+	case c.Argv[1] == "new-window" || c.Argv[1] == "new-session" || c.Argv[1] == "split-window":
+		f.next++
+		id := "%" + string(rune('a'+f.next))
+		f.panes[id] = true
+		return cmdrun.Result{Stdout: id + "\n"}, nil
+	}
+	return cmdrun.Result{}, nil
+}
+
+func (f *fakeTmux) called(prefix string) []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []string
+	for _, c := range f.calls {
+		if strings.HasPrefix(c, prefix) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func newTestModel(t *testing.T, ft *fakeTmux, tickets ...state.Ticket) (*Model, *cmdrun.Fake) {
+	t.Helper()
+	st := state.Store{Dir: t.TempDir()}
+	if _, err := st.Update(func(s *state.State) error { s.Tickets = tickets; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	run := &cmdrun.Fake{Reply: ft.reply}
+	cfg := config.Default()
+	cfg.Symbols = config.SymbolsASCII
+	d := Deps{Cfg: cfg, Store: st, Tmux: tmux.Client{Run: run}, Run: run, Git: gitfacts.Git{Run: run}, Self: "/bin/asanamux", SidebarPane: "%1"}
+	m := New(d)
+	m.shown = "%2"
+	m.apply(d.snapshot(context.Background(), false, nil))
+	return m, run
+}
+
+func press(m *Model, key string) {
+	var msg tea.KeyPressMsg
+	switch key {
+	case "enter":
+		msg = tea.KeyPressMsg{Code: tea.KeyEnter}
+	case "down":
+		msg = tea.KeyPressMsg{Code: tea.KeyDown}
+	case "esc":
+		msg = tea.KeyPressMsg{Code: tea.KeyEscape}
+	case "tab":
+		msg = tea.KeyPressMsg{Code: tea.KeyTab}
+	case "space":
+		msg = tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}
+	case "right":
+		msg = tea.KeyPressMsg{Code: tea.KeyRight}
+	default:
+		msg = tea.KeyPressMsg{Code: rune(key[0]), Text: key}
+	}
+	m.Update(msg)
+}
+
+func selectRow(t *testing.T, m *Model, kind RowKind, id string) {
+	t.Helper()
+	for i, r := range m.rows {
+		if r.Kind == kind && (r.ChatID == id || r.TicketID == id && kind == TicketRow || r.StepKey == id || r.SHA == id) {
+			m.cursor = i
+			return
+		}
+	}
+	t.Fatalf("no row %v %s in %s", kind, id, describe(m.rows))
+}
+
+func TestEnterSwapsChatPane(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true, "%9": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "t", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}}})
+	selectRow(t, m, ChatRow, "c1")
+	press(m, "enter")
+	if got := ft.called("tmux swap-pane"); len(got) != 1 || got[0] != "tmux swap-pane -d -s %9 -t %2" {
+		t.Fatalf("%v", got)
+	}
+	if m.shown != "%9" {
+		t.Fatal(m.shown)
+	}
+	press(m, "enter")
+	if len(ft.called("tmux swap-pane")) != 1 {
+		t.Fatal("swapped the pane already shown")
+	}
+}
+
+func TestEnterDeadPaneShowsSummary(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "t", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}}})
+	selectRow(t, m, ChatRow, "c1")
+	press(m, "enter")
+	created := ft.called("tmux respawn-pane")
+	if len(created) != 1 || !strings.HasSuffix(created[0], "/bin/asanamux summary 42") {
+		t.Fatalf("%v", created)
+	}
+	if !strings.Contains(m.View().Content, "ended") {
+		t.Fatalf("view:\n%s", m.View().Content)
+	}
+	press(m, "enter")
+	if len(ft.called("tmux respawn-pane")) != 1 {
+		t.Fatal("summary pane not reused")
+	}
+}
+
+func TestStoppedChatResumable(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9", SessionID: "s1", Provider: "claude"}}})
+	m.deps.Cfg.Agent.Providers = map[string]config.Provider{"claude": {Command: []string{"claude"}, Resume: []string{"claude", "--resume", "{session_id}"}}}
+	m.width = 50 // ascii markers are three cells wide
+	if !strings.Contains(m.View().Content, "stopped · resumable") {
+		t.Fatalf("view:\n%s", m.View().Content)
+	}
+}
+
+func TestSwapErrorDoesNotLoop(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true, "%9": true}, failSwap: true}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}}})
+	selectRow(t, m, ChatRow, "c1")
+	press(m, "enter")
+	if !strings.Contains(m.status, "can't find pane") {
+		t.Fatalf("status %q", m.status)
+	}
+	m.apply(m.deps.snapshot(context.Background(), false, nil))
+	if len(ft.called("tmux swap-pane")) != 1 {
+		t.Fatal("refresh retried the swap")
+	}
+}
+
+func TestMissingWorkPaneRecreated(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%9": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}}})
+	selectRow(t, m, ChatRow, "c1")
+	press(m, "enter")
+	if len(ft.called("tmux split-window -h")) != 1 {
+		t.Fatalf("calls %v", ft.calls)
+	}
+	if m.shown != "%9" {
+		t.Fatal(m.shown)
+	}
+}
+
+func TestDraftExistsClears(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, run := newTestModel(t, ft, state.Ticket{ID: "42", Profile: "default", Draft: true}, state.Ticket{ID: "43", Profile: "default", Draft: true})
+	m.deps.Cfg.Comment.DraftExists = []string{"draft-exists", "{id}"}
+	run.Reply = func(c cmdrun.Cmd) (cmdrun.Result, error) {
+		if c.Argv[0] == "draft-exists" {
+			if c.Argv[1] == "42" {
+				return cmdrun.Result{ExitCode: 1}, nil
+			}
+			return cmdrun.Result{}, nil
+		}
+		return ft.reply(c)
+	}
+	m.apply(m.deps.snapshot(context.Background(), true, nil))
+	s, _ := m.deps.Store.Load()
+	if s.Ticket("42").Draft || !s.Ticket("43").Draft {
+		t.Fatalf("%+v", s.Tickets)
+	}
+}
+
+func TestArchive(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Profile: "default"})
+	selectRow(t, m, TicketRow, "42")
+	press(m, "A")
+	pressRun(m, "y")
+	s, _ := m.deps.Store.Load()
+	if !s.Ticket("42").Archived {
+		t.Fatal("not archived")
+	}
+	if got := describe(m.rows); got != "" {
+		t.Fatalf("archived ticket still listed: %s", got)
+	}
+}
+
+func TestKeysFromConfig(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Profile: "default"})
+	m.deps.Cfg.Keys["archive"] = []string{"z"}
+	selectRow(t, m, TicketRow, "42")
+	press(m, "A")
+	if s, _ := m.deps.Store.Load(); s.Ticket("42").Archived {
+		t.Fatal("old key still archives")
+	}
+	press(m, "z")
+	pressRun(m, "y")
+	if s, _ := m.deps.Store.Load(); !s.Ticket("42").Archived {
+		t.Fatal("configured key ignored")
+	}
+}
+
+func TestMoveSkipsHeaders(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft,
+		state.Ticket{ID: "1", Profile: "default", Steps: map[string]state.StepState{"fix": {Status: "done"}, "review": {Status: "done"}}},
+		state.Ticket{ID: "2", Profile: "default"})
+	if m.rows[m.cursor].Kind == GroupHeader {
+		t.Fatal("cursor starts on a header")
+	}
+	var seen []string
+	for range len(m.rows) {
+		seen = append(seen, describe(m.rows[m.cursor:m.cursor+1]))
+		press(m, "down")
+	}
+	if strings.Contains(strings.Join(seen, " "), "#") {
+		t.Fatalf("visited a header: %v", seen)
+	}
+	if describe(m.rows[m.cursor:m.cursor+1]) != "T1" {
+		t.Fatalf("did not reach the last row: %v", seen)
+	}
+}
+
+type tmuxPaneInfo = tmux.PaneInfo
+
+func typeText(m *Model, s string) {
+	for _, r := range s {
+		m.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
+	}
+}
+
+// pressRun presses a key and runs the command it returns, once.
+func pressRun(m *Model, key string) {
+	_, cmd := m.Update(tea.KeyPressMsg{Code: rune(key[0]), Text: key})
+	if cmd != nil {
+		m.Update(cmd())
+	}
+}
+
+func TestEnterOnChatFocusesIt(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true, "%9": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "t", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}}})
+	selectRow(t, m, ChatRow, "c1")
+	press(m, "enter")
+	press(m, "enter")
+	if got := ft.called("tmux select-pane"); len(got) != 2 || got[0] != "tmux select-pane -t %9" {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestEnterOnTicketFocusesSummary(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "t", Profile: "default"})
+	selectRow(t, m, TicketRow, "42")
+	press(m, "enter")
+	if got := ft.called("tmux select-pane"); len(got) != 1 || got[0] != "tmux select-pane -t "+m.summary["42"] {
+		t.Fatalf("%v", got)
+	}
+}
+
+// A summary pane reads git every few seconds, so one swapped out of view is
+// closed instead of parked; showing the ticket again starts a new one.
+func TestSummaryClosedWhenSwappedOut(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true, "%9": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "t", Profile: "default", Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}}})
+	selectRow(t, m, TicketRow, "42")
+	press(m, "enter")
+	summary := m.summary["42"]
+	selectRow(t, m, ChatRow, "c1")
+	press(m, "enter")
+	if got := ft.called("tmux kill-pane"); len(got) != 1 || got[0] != "tmux kill-pane -t "+summary {
+		t.Fatalf("%v", got)
+	}
+	if _, ok := m.summary["42"]; ok {
+		t.Fatal("closed summary still recorded")
+	}
+}
+
+// A summary on screen when its ticket is archived stays tracked, so it is
+// still closed once swapped out.
+func TestDroppedSummaryClosedWhenSwappedOut(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "t", Profile: "default"}, state.Ticket{ID: "43", Title: "u", Profile: "default"})
+	selectRow(t, m, TicketRow, "42")
+	press(m, "enter")
+	summary := m.summary["42"]
+	m.dropPanes("42")
+	selectRow(t, m, TicketRow, "43")
+	press(m, "enter")
+	if got := ft.called("tmux kill-pane"); len(got) != 1 || got[0] != "tmux kill-pane -t "+summary {
+		t.Fatalf("%v", got)
+	}
+}
+
+// Archiving closes the ticket's chats and may remove its worktree, so it
+// asks first and says what it will close.
+func TestArchiveAsksFirst(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true, "%9": true, "%7": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: "Fix nav", Profile: "default", Worktree: "/w",
+		Chats: []state.Chat{{ID: "c1", Kind: "fix", Pane: "%9"}, {ID: "c2", Kind: "fix", Pane: "%8"}},
+		Steps: map[string]state.StepState{"lint": {Status: state.StatusRunning, Pane: "%7"}}})
+	m.width, m.height = 60, 20
+	selectRow(t, m, TicketRow, "42")
+	press(m, "A")
+	view := ansi.Strip(m.View().Content)
+	for _, want := range []string{"Archive 42", "Fix nav", "Closes 1 running chat and 1 running step.", "worktree"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("missing %q in\n%s", want, view)
+		}
+	}
+	press(m, "esc")
+	if s, _ := m.deps.Store.Load(); s.Ticket("42").Archived || m.dialog != nil {
+		t.Fatal("esc archived or left the dialog open")
+	}
+}
+
+// The list scrolls only when the cursor leaves the visible rows, so moving
+// back up does not drag the whole list along.
+func TestScrollMovesOnlyAtEdges(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	var tickets []state.Ticket
+	for i := range 6 {
+		tickets = append(tickets, state.Ticket{ID: fmt.Sprint(i + 1), Title: "t", Profile: "default"})
+	}
+	m, _ := newTestModel(t, ft, tickets...)
+	m.width, m.height = 40, 10
+	firstRow := func() string {
+		return strings.Split(ansi.Strip(m.View().Content), "\n")[2]
+	}
+	top := firstRow()
+	for range 8 {
+		press(m, "down")
+		m.View()
+	}
+	scrolled := firstRow()
+	if scrolled == top {
+		t.Fatal("did not scroll to the cursor")
+	}
+	press(m, "up")
+	if got := firstRow(); got != scrolled {
+		t.Fatalf("moving up inside the view scrolled: %q to %q", scrolled, got)
+	}
+}
+
+// Scrolling back to a group's first ticket shows its header, and a view
+// past the end of a shrunk list moves up so no blank rows show below it.
+func TestScrollKeepsHeaderAndFillsView(t *testing.T) {
+	m := &Model{rows: []Row{{Kind: GroupHeader}, {Kind: TicketRow}, {Kind: TicketRow}, {Kind: GroupHeader}, {Kind: TicketRow}, {Kind: TicketRow}}}
+	m.cursor, m.offset = 1, 3
+	if got := m.scroll(3); got != 0 {
+		t.Fatalf("offset %d, want the header at 0", got)
+	}
+	m.cursor, m.offset = 5, 9
+	if got := m.scroll(3); got != 3 {
+		t.Fatalf("offset %d, want 3 so the last row is at the bottom", got)
+	}
+}
+
+// A long title gives way to the ticket's badge, so why it needs you stays in
+// sight and the row fits the sidebar.
+func TestTicketBadgeFitsBesideLongTitle(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "42", Title: strings.Repeat("long title ", 8), Profile: "default", Draft: true},
+		state.Ticket{ID: "43", Title: "t", Profile: "default"})
+	m.width = 36
+	selectRow(t, m, TicketRow, "43")
+	for _, line := range strings.Split(ansi.Strip(m.View().Content), "\n") {
+		if strings.Contains(line, "42") {
+			if !strings.Contains(line, "draft 42") || lipgloss.Width(line) > m.width {
+				t.Fatalf("row %q (%d cells)", line, lipgloss.Width(line))
+			}
+			return
+		}
+	}
+	t.Fatal("no row for 42")
+}
+
+func TestTicketRowPutsShortIDLast(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "1221288423553151", Title: "Fix nav", Profile: "default"},
+		state.Ticket{ID: "43", Title: "Add footer", Profile: "default"})
+	m.width = 42
+	want := map[string]string{"Fix nav": "122…151", "Add footer": "43"}
+	for _, line := range strings.Split(ansi.Strip(m.View().Content), "\n") {
+		for title, id := range want {
+			if strings.Contains(line, title) {
+				if !strings.HasSuffix(line, " "+id) || lipgloss.Width(line) != m.width || strings.Index(line, title) > 4 {
+					t.Fatalf("row %q (%d cells)", line, lipgloss.Width(line))
+				}
+				delete(want, title)
+			}
+		}
+	}
+	if len(want) > 0 {
+		t.Fatalf("no rows for %v", want)
+	}
+}
+
+// Wide characters take two cells, so rows are measured in cells, selected
+// or not, down to a narrow pane.
+func TestRowsFitWithWideCharacters(t *testing.T) {
+	ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+	m, _ := newTestModel(t, ft, state.Ticket{ID: "1221288423553151", Title: strings.Repeat("修正ナビ", 6), Profile: "default", Draft: true},
+		state.Ticket{ID: "43", Title: strings.Repeat("見出し", 6), Profile: "default"})
+	for _, width := range []int{36, 14} {
+		m.width = width
+		for _, line := range strings.Split(ansi.Strip(m.View().Content), "\n") {
+			if lipgloss.Width(line) > width {
+				t.Fatalf("width %d: row %q is %d cells", width, line, lipgloss.Width(line))
+			}
+		}
+	}
+}
+
+func TestSidebarFillsHeight(t *testing.T) {
+	for _, tickets := range [][]state.Ticket{nil, {{ID: "42", Title: "t", Profile: "default"}}} {
+		ft := &fakeTmux{panes: map[string]bool{"%1": true, "%2": true}}
+		m, _ := newTestModel(t, ft, tickets...)
+		m.height = 20
+		lines := strings.Split(ansi.Strip(m.View().Content), "\n")
+		if len(lines) != m.height || !strings.Contains(lines[len(lines)-1], "keys") {
+			t.Fatalf("%d tickets: %d lines for height %d, last %q", len(tickets), len(lines), m.height, lines[len(lines)-1])
+		}
+	}
+}

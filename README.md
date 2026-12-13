@@ -254,6 +254,12 @@ or open **Settings & tools > Extensions** (`,`, then `o`). Both use the same cat
 `asanamate addons` remains a compatibility alias. New instructions use
 `extensions`; no existing command or configuration needs to be renamed.
 
+To work tickets with coding agents in a guided tmux workflow (chats per
+ticket, commit-by-commit review in Hunk, merge requests, and worktree
+cleanup), see the companion tool [asanamux](packages/asanamux/README.md). It
+is separate from asanamate and reaches it only through commands such as
+`asanamate show` and `asanamate draft`.
+
 Each entry names its implemented contracts, transport, protocol version,
 required/optional operations, configuration keys, and reference links.
 Harvest implements Time tracking and Feeds independently. Its Harvest API
@@ -2107,6 +2113,18 @@ asanamate create  [--yes] [--project <gid> [--section "To Do"] | --parent <gid>]
 ```
 
 The TUI's edits run the same code, so each one is also a command here.
+
+To leave a comment for yourself to review and post later, save it as a draft
+instead. Drafts write nothing to Asana, so they need no `--yes`:
+
+```sh
+asanamate draft <gid> - < comment.md     # the comment box opens with this text
+asanamate draft --exists <gid>            # exit 0 when a draft is saved, 1 when not
+```
+
+A task holds one draft. `asanamate draft` refuses to replace a saved draft, so
+it never overwrites text you are still editing; post or discard that one
+first.
 
 `asanamate batch` takes a JSON array, or `-` to read it from stdin. Each change
 has `kind` and `value`. Kinds are `title`, `description` (Markdown), `assign`,

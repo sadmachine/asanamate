@@ -116,18 +116,18 @@ asana-sessions stay and keep working on their own.
 
 ```
  ASANAMUX                       │ 3141 Fix nav overflow
- ── needs you ───────────────── │ update/3141-nav · xplat + society override
- ▾ 3150 SSO timeout question    │ review · 3 unpushed · 2 repos
+ ── needs you 2 ─────────────── │ update/3141-nav · xplat + society override
+ ▾ SSO timeout question    3150 │ review · 3 unpushed · 2 repos
      [ ] fix                    │ ───────────────────────────────
        chats                    │
        ◆ explore · claude idle  │   work pane: the selected chat,
- ── working ─────────────────── │   Hunk for the review row,
- ▾ 3141 Fix nav overflow        │   or a step's output
+ ▸ Footer links ✎ draft    3122 │   Hunk for the review row,
+ ── working 1 ───────────────── │   or a step's output
+ ▾ Fix nav overflow        3141 │
      [x] fix                    │
        ◐ claude  working        │
      [ ] review                 │
      [ ] dev push               │
- ▸ 3122 Footer links  ✎ draft   │
 ```
 
 - `asanamux` creates or attaches the tmux session `asanamux`: sidebar pane
@@ -139,7 +139,9 @@ asana-sessions stay and keep working on their own.
 - Groups, in order: **needs you** (an agent waiting or idle, a step waiting on
   the user, a draft waiting, a stage/fact mismatch), **working**, **done**
   (all steps done, kept until cleanup).
-- The ticket row shows its stage and fact badges. Expanding it lists the
+- The ticket row shows its title, then its stage and fact badges, with the
+  ticket ID at the right edge (a long ID keeps its first and last three
+  characters, such as `122…151`). Expanding it lists the
   visible steps as a checklist (`[ ]` open, `[~]` running, `[x]` done, `[-]`
   skipped, `[!]` failed). Each chat sits under the step whose name matches
   its kind; chats no visible step claims follow under a `chats` label.

@@ -155,7 +155,9 @@ asana-sessions stay and keep working on their own.
 - Keys (defaults, configurable): `enter` show row, `c` new chat, `n` run next
   available step, `x` mark step done or skipped, `r` review, `space` mark the
   reviewed commit, `N` send a review note, `d` dismiss draft badge, `K`
-  cleanup now, `A` archive a ticket by hand (see Cleanup), `q` detach.
+  cleanup now, `A` archive a ticket by hand (see Cleanup), `?` list every
+  key, `q` detach. The footer shows the configured keys of the most useful
+  actions for the selected row.
 - A row with no process of its own (a pending step, a ticket header) shows a
   summary pane run by `asanamux summary <id>`: ticket title and URL, branch,
   worktree, touched repos with facts, and step list with the merge requests

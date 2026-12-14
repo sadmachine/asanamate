@@ -1,0 +1,54 @@
+name: companion-changes
+on:
+  workflow_call:
+    outputs:
+      skip_mux:
+        value: ${{ jobs.changes.outputs.skip_mux }}
+      skip_package:
+        value: ${{ jobs.changes.outputs.skip_package }}
+      skip_integration:
+        value: ${{ jobs.changes.outputs.skip_integration }}
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip_mux: ${{ steps.paths.outputs.skip_mux }}
+      skip_package: ${{ steps.paths.outputs.skip_package }}
+      skip_integration: ${{ steps.paths.outputs.skip_integration }}
+    steps:
+      # Main always runs every check. Only a verified PR diff can skip jobs.
+      - id: checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: paths
+        if: steps.checkout.outcome == 'success'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Compare the tested merge with its base. No API file limit, and
+          # --no-renames checks both sides of moves across package boundaries.
+          [[ -n "$BASE" && -n "$HEAD_SHA" ]] || exit 0
+          [[ $(git log -1 --format=%P) == "$BASE $HEAD_SHA" ]] || exit 0
+
+          # Exclude only known unrelated inputs. Shared scripts, workflows,
+          # new root files and diff errors all keep checks enabled.
+          core=(':(exclude)cmd' ':(exclude)internal' ':(exclude)go.mod' ':(exclude)go.sum')
+          docs=(':(exclude)docs' ':(exclude)README.md' ':(exclude)themes')
+          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" "${core[@]}" ':(exclude)packages/asana-sessions'; then
+            echo skip_mux=true >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" "${core[@]}" ':(exclude)packages/asanamux'; then
+            echo skip_package=true >> "$GITHUB_OUTPUT"
+          fi
+          # Integration builds the root Go module as well as the npm package.
+          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" ':(exclude)packages/asanamux'; then
+            echo skip_integration=true >> "$GITHUB_OUTPUT"
+          fi

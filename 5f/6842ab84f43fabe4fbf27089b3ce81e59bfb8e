@@ -1,0 +1,21 @@
+.github/workflows/ci.yml
+  s_0ee423e1abf31a::t_04419a7d672811 25-34
+.github/workflows/asanamux-ci.yml
+  s_0ee423e1abf31a::t_04419a7d672811 33-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f6842ab84f43fabe4fbf27089b3ce81e59bfb8e",
+  "prompts": {},
+  "sessions": {
+    "s_0ee423e1abf31a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "91d95fa9-bc6c-4eff-871b-a089e10fc334",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

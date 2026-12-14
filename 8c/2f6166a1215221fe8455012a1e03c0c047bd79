@@ -1,0 +1,53 @@
+packages/asanamux/README.md
+  s_82f992e27ef2b4::t_9fce7f5512abf3 90-92,95,108,111-113
+packages/asanamux/internal/ui/help.go
+  s_82f992e27ef2b4::t_bef42f40029923 20-22,27
+packages/asanamux/internal/config/config.go
+  s_82f992e27ef2b4::t_c581be40ad2931 140,143-147,253-256,258-265
+packages/asanamux/internal/ui/steps_test.go
+  s_82f992e27ef2b4::t_b15973023c015a 121-126,132,134,138,141-142
+  s_82f992e27ef2b4::t_180e11aec11021 127-131,133,135-137,139-140
+packages/asanamux/internal/ui/review.go
+  s_82f992e27ef2b4::t_f5a2d6cf7862be 297
+packages/asanamux/internal/config/config_test.go
+  s_82f992e27ef2b4::t_c581be40ad2931 196-207
+packages/asanamux/internal/ui/view.go
+  s_82f992e27ef2b4::t_bef42f40029923 106-107,116-122
+  s_82f992e27ef2b4::t_a9a74c9f425efd 123
+packages/asanamux/internal/ui/model_test.go
+  s_82f992e27ef2b4::t_b15973023c015a 616-674
+packages/asanamux/internal/ui/steps.go
+  s_82f992e27ef2b4::t_f909e0713b31dc 45-51
+  s_82f992e27ef2b4::t_ff8c7f58b39354 43-44,105-106,108
+packages/asanamux/internal/ui/dialog_chat.go
+  s_82f992e27ef2b4::t_f5a2d6cf7862be 135
+internal/whatsnew/unreleased/asanamux-filter.md
+  s_82f992e27ef2b4::t_99a0a5786802cf 1-10
+packages/asanamux/internal/ui/model.go
+  s_82f992e27ef2b4::t_f5a2d6cf7862be 302
+  s_82f992e27ef2b4::t_f909e0713b31dc 60,176,193-208,367-374,393
+packages/asanamux/internal/ui/dialog.go
+  s_82f992e27ef2b4::t_f5a2d6cf7862be 162,193,195-196
+  s_82f992e27ef2b4::t_ff8c7f58b39354 163-192,194,197-201
+packages/asanamux/internal/ui/chrome.go
+  s_82f992e27ef2b4::t_e3ebc5ad91346a 140
+  s_82f992e27ef2b4::t_bef42f40029923 135-136,139,141,214
+packages/asanamux/internal/ui/dialog_mr_test.go
+  s_82f992e27ef2b4::t_6479beaefee8a8 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8c2f6166a1215221fe8455012a1e03c0c047bd79",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+packages/asanamux/cmd/asanamux/main.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 27,48,57-59
+packages/asanamux/internal/config/config.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 136
+packages/asanamux/internal/tmux/tmux.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 32,151,158-162
+  s_b1617fc603927a::t_23f802e55f31ff 163-164
+packages/asanamux/internal/tmux/tmux_test.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 71,73-74,77-81
+packages/asanamux/cmd/asanamux/ui.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 6,18-20,32-39
+internal/whatsnew/unreleased/asanamux-reload.md
+  s_b1617fc603927a::t_06ab61e1b74221 1-5
+packages/asanamux/internal/ui/help.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 31
+packages/asanamux/internal/config/config_test.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 76
+packages/asanamux/internal/ui/model.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 81-82,321-322,329-364
+  s_b1617fc603927a::t_27349a759f769f 365
+packages/asanamux/README.md
+  s_b1617fc603927a::t_4ca9c8679d80dd 58-62,84,90
+packages/asanamux/internal/ui/model_test.go
+  s_b1617fc603927a::t_4ca9c8679d80dd 32,51-52,372-373,384-424
+  s_b1617fc603927a::t_ec5b06d837448e 425
+docs/specs/25-asanamux.md
+  s_b1617fc603927a::t_4ca9c8679d80dd 158-159,168-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d4a7e362893aa5116aaa23e9f672940e676f0a28",
+  "prompts": {},
+  "sessions": {
+    "s_b1617fc603927a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "db071ccd-179b-497a-9b54-8d4fff1610a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

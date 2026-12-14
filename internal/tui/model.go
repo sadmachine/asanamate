@@ -89,6 +89,8 @@ type Deps struct {
 	// Ticket opens only this ticket's reader, full screen, with no list or
 	// Places panel.
 	Ticket string
+	// OpenComment focuses the composer when Ticket first loads.
+	OpenComment bool
 }
 
 // Model is the Bubble Tea model for asanamate.
@@ -569,7 +571,12 @@ func (m *Model) gotDetail(msg detailMsg) tea.Cmd {
 	if m.openGID == msg.gid {
 		m.openGID = ""
 		m.clearProgress()
-		return tea.Batch(images, m.showTicket(msg.ticket.Task))
+		show := m.showTicket(msg.ticket.Task)
+		if m.deps.OpenComment && msg.gid == m.deps.Ticket {
+			m.deps.OpenComment = false
+			return tea.Batch(images, show, m.openCommentComposer(msg.ticket.Task))
+		}
+		return tea.Batch(images, show)
 	}
 	if isSelected {
 		m.renderDetail(m.shownGID == msg.gid)

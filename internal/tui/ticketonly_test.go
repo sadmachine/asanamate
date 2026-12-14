@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/sadmachine/asanamate/internal/config"
+	"github.com/sadmachine/asanamate/internal/drafts"
 	"github.com/sadmachine/asanamate/internal/ticket"
 )
 
@@ -19,6 +20,31 @@ func ticketOnlyModel(t *testing.T) *Model {
 	m.Update(tea.WindowSizeMsg{Width: 200, Height: 30})
 	m.Update(detailMsg{gid: "1", ticket: ticket.Ticket{Task: openTask}})
 	return m
+}
+
+func TestTicketOnlyOpensDraftOnce(t *testing.T) {
+	_, st := testModel(t, config.Config{})
+	cfg := config.Default()
+	cfg.Workspace = "w"
+	m := New(Deps{Config: cfg, State: st, StateDir: t.TempDir(), Ticket: "1", OpenComment: true})
+	store, _, err := drafts.OpenComment(m.deps.StateDir, "w", "1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save(drafts.Comment{Text: "saved text"}); err != nil {
+		t.Fatal(err)
+	}
+	m.Update(tea.WindowSizeMsg{Width: 200, Height: 30})
+	detail := detailMsg{gid: "1", ticket: ticket.Ticket{Task: openTask}}
+	m.Update(detail)
+	if !m.composerFocused() || m.input.area.Value() != "saved text" {
+		t.Fatal("saved draft did not open focused")
+	}
+	m.input.area.SetValue("local edit")
+	m.Update(detail)
+	if m.input.area.Value() != "local edit" {
+		t.Fatal("reload replaced local edit")
+	}
 }
 
 func TestTicketOnlyShowsOnlyTheReader(t *testing.T) {

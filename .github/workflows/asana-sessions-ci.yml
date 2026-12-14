@@ -47,9 +47,14 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: packages/asana-sessions/npm-shrinkwrap.json
+      # The extra file keeps this job's build cache apart from the ci
+      # workflow's, which shares go.sum.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            packages/asana-sessions/npm-shrinkwrap.json
       - run: npm ci --no-audit --no-fund
         working-directory: packages/asana-sessions
       # Shipped dependencies only; the release installs with --omit=dev.

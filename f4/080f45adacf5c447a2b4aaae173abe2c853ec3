@@ -1,0 +1,21 @@
+packages/asanamux/internal/workflow/workflow.go
+  s_82f992e27ef2b4::t_9e1db042680a89 96,174-181
+packages/asanamux/internal/workflow/workflow_test.go
+  s_82f992e27ef2b4::t_8eec380d961d38 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f4080f45adacf5c447a2b4aaae173abe2c853ec3",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

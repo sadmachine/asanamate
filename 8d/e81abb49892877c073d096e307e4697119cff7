@@ -1,0 +1,21 @@
+.github/workflows/asana-sessions-ci.yml
+  s_0ee423e1abf31a::t_04419a7d672811 50-51,55-57
+.github/workflows/ci.yml
+  s_0ee423e1abf31a::t_04419a7d672811 48-49,53-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8de81abb49892877c073d096e307e4697119cff7",
+  "prompts": {},
+  "sessions": {
+    "s_0ee423e1abf31a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "91d95fa9-bc6c-4eff-871b-a089e10fc334",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+packages/asanamux/internal/ui/review.go
+  s_82f992e27ef2b4::t_a163a022cc6764 271-272
+packages/asanamux/internal/ui/dialog_chat.go
+  s_82f992e27ef2b4::t_a163a022cc6764 120-122
+packages/asanamux/internal/ui/model.go
+  s_82f992e27ef2b4::t_a163a022cc6764 257-260
+packages/asanamux/internal/ui/dialog_chat_test.go
+  s_82f992e27ef2b4::t_94abcb9d5d94f6 104-112
+packages/asanamux/internal/ui/dialog.go
+  s_82f992e27ef2b4::t_a163a022cc6764 74-79,81-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "df0c6a09b78ca4e9e0d4435ec728049f7f9c0542",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

@@ -830,7 +830,8 @@ commands = ["asanamate-hrvst"]
 - `asanamate show <gid>` prints one ticket as Markdown. `--format json` prints
   JSON instead.
 - `asanamate read <gid>` opens one ticket in the reader, full screen, with no
-  list, Places panel, or pane border. The reader's keys, ticket edits, and
+  list, Places panel, or pane border. Add `--comment` before the gid to focus
+  the comment editor with any saved draft. The reader's keys, ticket edits, and
   actions work as usual; `r` reloads only that ticket, the auto-update reloads
   it only when it changed in Asana, and
   `q` quits. `--exit-on-action` works as it does for the list.

@@ -1,0 +1,56 @@
+internal/whatsnew/unreleased/asanamux-sidebar.md
+  s_82f992e27ef2b4::t_d4c7ee68bc2dd8 1-6
+packages/asanamux/internal/ui/dialog_test.go
+  s_82f992e27ef2b4::t_8f1528be5e76bb 20
+packages/asanamux/internal/ui/steps_test.go
+  s_82f992e27ef2b4::t_acefae28ba51e5 112,117
+packages/asanamux/internal/steps/steps.go
+  s_82f992e27ef2b4::t_041b2d8e32176d 132
+packages/asanamux/internal/ui/help.go
+  s_82f992e27ef2b4::t_8e0d604309013b 43-58
+packages/asanamux/internal/ui/rows.go
+  s_82f992e27ef2b4::t_baa5400922c071 23,25-26,32,35,61-62,64-82,84-88,92-110
+packages/asanamux/internal/ui/model.go
+  s_82f992e27ef2b4::t_8e0d604309013b 81-85,96-100,107,122,225-232,236,286-310,490-494
+packages/asanamux/README.md
+  s_82f992e27ef2b4::t_d4c7ee68bc2dd8 63-71,77
+packages/asanamux/internal/ui/view.go
+  s_82f992e27ef2b4::t_57c63fbfe893b9 132-133,319-321,360
+  s_82f992e27ef2b4::t_af34bcb7523b71 1-131,134-318,322-359,361-483
+packages/asanamux/internal/state/state.go
+  s_82f992e27ef2b4::t_041b2d8e32176d 65-66
+packages/asanamux/internal/ui/styles.go
+  s_82f992e27ef2b4::t_3dabf6b4f67318 3-7,14,20-29,31-42
+packages/asanamux/internal/ui/review_test.go
+  s_82f992e27ef2b4::t_8f1528be5e76bb 17,21
+packages/asanamux/internal/ui/symbols.go
+  s_82f992e27ef2b4::t_04b16262f44eae 13-14,16-29,35-41,44-46,57,59-65,88-99
+packages/asanamux/internal/ui/rows_test.go
+  s_82f992e27ef2b4::t_8f1528be5e76bb 58,68,76,85
+  s_82f992e27ef2b4::t_3579fc3122eec0 102
+packages/asanamux/internal/ui/dialog_cleanup_test.go
+  s_82f992e27ef2b4::t_3bf0ec54cee826 7
+  s_82f992e27ef2b4::t_acefae28ba51e5 34
+  s_82f992e27ef2b4::t_88df2c494aef28 33
+  s_82f992e27ef2b4::t_ae2fdf08d96323 8
+packages/asanamux/internal/ui/model_test.go
+  s_82f992e27ef2b4::t_075bf9655c1790 18,594-609
+  s_82f992e27ef2b4::t_3579fc3122eec0 476,494,497,499,503-504,508-510,516-520,525,528,533-534
+  s_82f992e27ef2b4::t_60b66a798f6bde 610
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bdd5b9f1fc146cf8ef643e559c0d639a0bcb55f3",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

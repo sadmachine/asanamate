@@ -11,25 +11,27 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # Linux covers every supported Node line; macOS covers the current LTS.
-  package:
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        node: [22, 24, 26]
-        include:
-          - os: macos-latest
-            node: 26
-    runs-on: ${{ matrix.os }}
+  changes:
+    uses: ./.github/workflows/companion-changes.yml
+
+  # GitHub evaluates job conditions before matrix expansion. Give each
+  # required check its exact name even when no runner starts.
+  package-ubuntu-22:
+    name: package (ubuntu-latest, 22)
+    needs: changes
+    if: &run_checks ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.skip_package != 'true') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
+    env:
+      NODE_VERSION: '22'
+    defaults: &defaults
       run:
         working-directory: packages/asana-sessions
-    steps:
+    steps: &checks
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: ${{ matrix.node }}
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: packages/asana-sessions/npm-shrinkwrap.json
       - run: npm ci --no-audit --no-fund
@@ -37,7 +39,42 @@ jobs:
       - run: npm run check
       - run: scripts/check-pack.sh
 
+  package-ubuntu-24:
+    name: package (ubuntu-latest, 24)
+    needs: changes
+    if: *run_checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_VERSION: '24'
+    defaults: *defaults
+    steps: *checks
+
+  package-ubuntu-26:
+    name: package (ubuntu-latest, 26)
+    needs: changes
+    if: *run_checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_VERSION: '26'
+    defaults: *defaults
+    steps: *checks
+
+  package-macos-26:
+    name: package (macos-latest, 26)
+    needs: changes
+    if: *run_checks
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      NODE_VERSION: '26'
+    defaults: *defaults
+    steps: *checks
+
   integration:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.skip_integration != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,0 +1,24 @@
+.github/workflows/asanamux-ci.yml
+  s_dde24e3f5eb6c4::t_d64e5ed4a7ad8f 13-22,24,27,48-56
+.github/workflows/companion-changes.yml
+  s_dde24e3f5eb6c4::t_e17033f75e36db 23-24,31,38-39
+  s_dde24e3f5eb6c4::t_d64e5ed4a7ad8f 1-22,25-30,32-37,40-54
+.github/workflows/asana-sessions-ci.yml
+  s_dde24e3f5eb6c4::t_d64e5ed4a7ad8f 14-23,25-27,30,34,42-74,76-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cc398671dbcc464d2f31a31f6832f03148e5e44b",
+  "prompts": {},
+  "sessions": {
+    "s_dde24e3f5eb6c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2761f-c029-7302-b833-f209e6573b36",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

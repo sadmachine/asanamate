@@ -155,14 +155,21 @@ asana-sessions stay and keep working on their own.
 - Keys (defaults, configurable): `enter` show row, `c` new chat, `n` run next
   available step, `x` mark step done or skipped, `r` review, `space` mark the
   reviewed commit, `N` send a review note, `d` dismiss draft badge, `K`
-  cleanup now, `A` archive a ticket by hand (see Cleanup), `?` list every
-  key, `q` detach. The footer shows the configured keys of the most useful
+  cleanup now, `A` archive a ticket by hand (see Cleanup), `R` reload, `?`
+  list every key, `q` detach. The footer shows the configured keys of the most useful
   actions for the selected row.
 - A row with no process of its own (a pending step, a ticket header) shows a
   summary pane run by `asanamux summary <id>`: ticket title and URL, branch,
   worktree, touched repos with facts, and step list with the merge requests
-  each step opened. A summary pane swapped out of view is closed, so hidden
-  summaries do not keep reading git.
+  each step opened. Summary panes carry the tmux pane option
+  `@asanamux-summary`, and one swapped out of view is closed, so hidden
+  summaries do not keep reading git, even those a restarted sidebar did not
+  open.
+- `R` reloads after an upgrade or a config edit. The sidebar runs
+  `asanamux check` with the binary now on disk and, when it passes, closes
+  parked summaries, restarts the summary on screen, and replaces itself with
+  a fresh `asanamux ui`. Chats, steps, and Hunk windows keep running. When
+  the check fails, the sidebar stays and shows the error.
 - An agent in state `waiting` puts its ticket under "needs you", even while
   a step runs. Otherwise a `working` agent or a running step counts as
   working, and an `idle` or `completed` agent leaves the ticket under "needs

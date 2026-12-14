@@ -1,0 +1,40 @@
+packages/asanamux/README.md
+  s_90a8b882b2ac44::t_d7dd909cb9d595 10,18,68,82
+internal/whatsnew/unreleased/asanamux-ticket-reader.md
+  s_90a8b882b2ac44::t_60919aa7007e63 1-5
+packages/asanamux/internal/ui/help.go
+  s_90a8b882b2ac44::t_d7dd909cb9d595 19,39
+packages/asanamux/internal/config/config.go
+  s_90a8b882b2ac44::t_d7dd909cb9d595 134,243-246
+packages/asanamux/internal/tmux/tmux.go
+  s_90a8b882b2ac44::t_d7dd909cb9d595 111,118-121
+packages/asanamux/internal/ui/model.go
+  s_90a8b882b2ac44::t_d7dd909cb9d595 9,281-284,317-331
+  s_360ff6684485b1::t_d082d561a21ffc 332-333
+packages/asanamux/internal/ui/dialog.go
+  s_90a8b882b2ac44::t_d7dd909cb9d595 44-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6705595643a30943c71e1102feda114def73fcef",
+  "prompts": {},
+  "sessions": {
+    "s_360ff6684485b1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ce0-c274-7f90-a821-fbdf50c740bb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_90a8b882b2ac44": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27597-8b0d-72f1-abb1-346bff3180db",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

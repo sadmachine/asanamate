@@ -1,0 +1,65 @@
+packages/asanamux/internal/ui/chrome.go
+  s_cf635ff39eaa8e::t_447d47cb60ae03 120-123,129,236-244
+  s_cf635ff39eaa8e::t_7cdfb113148e3f 245
+packages/asanamux/README.md
+  s_cf635ff39eaa8e::t_447d47cb60ae03 77-78,106,120,123,127-145,235
+packages/asanamux/internal/workflow/workflow.go
+  s_cf635ff39eaa8e::t_447d47cb60ae03 38,175-180
+packages/asanamux/internal/ui/model.go
+  s_cf635ff39eaa8e::t_447d47cb60ae03 74-75,267-268,416-418
+  s_cf635ff39eaa8e::t_47c1ab2e18b168 419
+packages/asanamux/internal/ui/view.go
+  s_cf635ff39eaa8e::t_447d47cb60ae03 144-145,215-220
+packages/asanamux/internal/ui/rows.go
+  s_cf635ff39eaa8e::t_447d47cb60ae03 36-40,47,54,72
+README.md
+  s_cf635ff39eaa8e::t_45ed59f6636ae0 831-833
+cmd/asanamate/main.go
+  s_cf635ff39eaa8e::t_8a7c0cbbfd27e2 57,648-663,666,681-695
+cmd/asanamate/main_test.go
+  s_cf635ff39eaa8e::t_496e7a52c11f47 312-326
+internal/whatsnew/unreleased/asanamux-feedback.md
+  s_cf635ff39eaa8e::t_b056ffe063adc0 1-5
+packages/asanamux/examples/config.toml
+  s_cf635ff39eaa8e::t_0bd8e520c76727 14-15
+packages/asanamux/internal/cleanup/cleanup.go
+  s_cf635ff39eaa8e::t_6ec25e5ad2fa75 48-50,149-151,200
+packages/asanamux/internal/cleanup/cleanup_test.go
+  s_cf635ff39eaa8e::t_a4ddc7f9a9ad05 225-246
+packages/asanamux/internal/config/config.go
+  s_cf635ff39eaa8e::t_82e5933febd415 26-28,142,149,176,290-292
+packages/asanamux/internal/config/config_test.go
+  s_cf635ff39eaa8e::t_5fc8d565ef396f 221-234
+packages/asanamux/internal/state/state.go
+  s_cf635ff39eaa8e::t_bf3201eb58ff43 38,44-52
+packages/asanamux/internal/steps/steps.go
+  s_cf635ff39eaa8e::t_c57f09224896c2 262
+packages/asanamux/internal/steps/steps_test.go
+  s_cf635ff39eaa8e::t_b9e86b6c2d8d7b 282,286-290
+packages/asanamux/internal/ui/feedback.go
+  s_cf635ff39eaa8e::t_e5d59fa7a45c49 1-132
+packages/asanamux/internal/ui/help.go
+  s_cf635ff39eaa8e::t_cf8b4f8a3254ec 25
+packages/asanamux/internal/ui/refresh.go
+  s_cf635ff39eaa8e::t_64e28aa765c1de 35,72-73,80-82,86
+packages/asanamux/internal/ui/refresh_test.go
+  s_cf635ff39eaa8e::t_1c4b68a91009ce 12,176-239
+packages/asanamux/internal/ui/summary.go
+  s_cf635ff39eaa8e::t_0174469b1614b3 229,231-235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f39a72be0faceac41d13f2774b31ad16fdee509a",
+  "prompts": {},
+  "sessions": {
+    "s_cf635ff39eaa8e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b61-e7e7-7730-8924-3493b2fb13af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

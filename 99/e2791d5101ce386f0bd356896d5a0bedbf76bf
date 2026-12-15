@@ -1,0 +1,76 @@
+packages/asanamux/internal/config/config.go
+  s_cec4c60188e3b4::t_912055c761e407 112
+  s_cec4c60188e3b4::t_c592e091fe177b 328-329,332
+packages/asanamux/internal/cleanup/cleanup_test.go
+  s_cec4c60188e3b4::t_c592e091fe177b 220
+  s_cec4c60188e3b4::t_9f28c60cdf6983 202-204,206-219,221-224
+  s_cec4c60188e3b4::t_912055c761e407 205
+internal/whatsnew/unreleased/asanamux-release.md
+  s_cec4c60188e3b4::t_2219fa92691049 1-6,9-11
+  s_cec4c60188e3b4::t_46bd6aca837f1b 7-8
+packages/asanamux/internal/ui/refresh_test.go
+  s_cec4c60188e3b4::t_5f7afa1b97121f 10,145-173
+  s_cec4c60188e3b4::t_5c5080c20757a9 174
+packages/asanamux/internal/workflow/workflow.go
+  s_cec4c60188e3b4::t_a20a3d79ae779a 88,133-139
+  s_cec4c60188e3b4::t_6b3ac8525d3ade 140-141
+packages/asanamux/examples/config.toml
+  s_cec4c60188e3b4::t_912055c761e407 104-121
+packages/asanamux/internal/prs/prs.go
+  s_cec4c60188e3b4::t_e7204c0893ae35 94-111
+packages/asanamux/internal/ui/refresh.go
+  s_cec4c60188e3b4::t_a20a3d79ae779a 92
+  s_cec4c60188e3b4::t_1ceec188922d53 90-91
+packages/asanamux/internal/steps/steps_test.go
+  s_cec4c60188e3b4::t_4e8d535866c8e4 445-480
+  s_cec4c60188e3b4::t_9f28c60cdf6983 15-16,19,331,374-379,388-400,402-444
+  s_cec4c60188e3b4::t_912055c761e407 380-387,401
+packages/asanamux/internal/config/config_test.go
+  s_cec4c60188e3b4::t_912055c761e407 107
+  s_cec4c60188e3b4::t_c592e091fe177b 143
+packages/asanamux/internal/state/state.go
+  s_cec4c60188e3b4::t_a20a3d79ae779a 69-70,133-139
+  s_cec4c60188e3b4::t_912055c761e407 71
+  s_cec4c60188e3b4::t_efb5794f139436 140
+packages/asanamux/README.md
+  s_cec4c60188e3b4::t_2219fa92691049 129,138,140-159,166-170
+  s_cec4c60188e3b4::t_46bd6aca837f1b 128,136-137,139
+docs/specs/25-asanamux.md
+  s_cec4c60188e3b4::t_2219fa92691049 268,294-296,417-419
+  s_cec4c60188e3b4::t_46bd6aca837f1b 267,293
+  s_cec4c60188e3b4::t_e8d54701bb759d 420
+packages/asanamux/internal/steps/steps.go
+  s_cec4c60188e3b4::t_1ceec188922d53 137-138,233-236,279,368-369,372-375,378-404,408,410-414,416-425,427-430
+  s_cec4c60188e3b4::t_912055c761e407 12,376-377,407
+  s_cec4c60188e3b4::t_e7204c0893ae35 215,243,272,276
+  s_cec4c60188e3b4::t_d26e2ca3543c10 21,35,237-239,355,367,370-371,405-406,409,415,426
+  s_cec4c60188e3b4::t_b0da675c3d0001 348-353
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_cec4c60188e3b4::t_1ceec188922d53 8,153-160,162-163
+  s_cec4c60188e3b4::t_912055c761e407 11,161
+  s_cec4c60188e3b4::t_f3e2950b1fdc4f 164
+packages/asanamux/internal/cleanup/cleanup.go
+  s_cec4c60188e3b4::t_e7204c0893ae35 56-58,60-63,97
+  s_cec4c60188e3b4::t_b0da675c3d0001 55,66-69
+  s_cec4c60188e3b4::t_c592e091fe177b 59,64-65
+packages/asanamux/internal/ui/steps.go
+  s_cec4c60188e3b4::t_b0da675c3d0001 140,142-144
+  s_cec4c60188e3b4::t_e7204c0893ae35 126-127,129,141,159
+  s_cec4c60188e3b4::t_a20a3d79ae779a 155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99e2791d5101ce386f0bd356896d5a0bedbf76bf",
+  "prompts": {},
+  "sessions": {
+    "s_cec4c60188e3b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27737-4f3e-7d90-8f51-cc6ad7c13dff",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

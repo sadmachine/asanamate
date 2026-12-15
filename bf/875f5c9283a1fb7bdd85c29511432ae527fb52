@@ -1,0 +1,31 @@
+internal/whatsnew/unreleased/asanamux-context.md
+  s_e212c4e26587da::t_9822234d2ea735 1-5
+packages/asanamux/README.md
+  s_e212c4e26587da::t_cfed24cd4957ce 121-123
+packages/asanamux/internal/ui/dialog.go
+  s_e212c4e26587da::t_b0080b70fb49ac 125
+packages/asanamux/internal/ui/dialog_chat.go
+  s_e212c4e26587da::t_4b4cdadfea2910 113-117,228,260-263,265
+packages/asanamux/internal/ui/dialog_chat_test.go
+  s_e212c4e26587da::t_c5c604f4178f6e 124-177
+packages/asanamux/internal/ui/model.go
+  s_e212c4e26587da::t_fbb339ad441e8e 388
+packages/asanamux/internal/ui/text_field.go
+  s_e212c4e26587da::t_dbb9b820bf2204 1-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bf875f5c9283a1fb7bdd85c29511432ae527fb52",
+  "prompts": {},
+  "sessions": {
+    "s_e212c4e26587da": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b8c-951f-70c1-92f3-add1587a2ddb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

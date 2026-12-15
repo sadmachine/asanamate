@@ -7,12 +7,14 @@ packages/asanamux/internal/ui/chrome.go
   s_cf635ff39eaa8e::t_c89b2217bc70f5 123
 packages/asanamux/internal/ui/rows.go
   s_cf635ff39eaa8e::t_c89b2217bc70f5 35,40
+  s_e23f9327efc1a0::t_806ef904d6caca 53
 packages/asanamux/internal/ui/view.go
   s_e23f9327efc1a0::t_b28a6c1d4346cf 71,73,94-95,99
   s_e23f9327efc1a0::t_b4d28fed8abe93 57-60,69,97-98,100-101,103,107,118,126
   s_e23f9327efc1a0::t_b683901ca01055 55-56,61-66,68,70,96,102,104-106,119-121
 packages/asanamux/internal/ui/model_test.go
   s_e23f9327efc1a0::t_b28a6c1d4346cf 24,164-171,173-185,187-223,603-604,607-608
+  s_e23f9327efc1a0::t_806ef904d6caca 172,186
 packages/asanamux/internal/ui/model.go
   s_e23f9327efc1a0::t_b683901ca01055 58,67-74
 internal/whatsnew/unreleased/asanamux-waiting-section.md

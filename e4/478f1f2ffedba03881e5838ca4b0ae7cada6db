@@ -1,0 +1,55 @@
+packages/asanamux/internal/ui/help.go
+  s_82f992e27ef2b4::t_c7f2b79e6e3763 4,88
+  s_82f992e27ef2b4::t_4069dd4cc7cbfc 122,124,130,132-133
+  s_82f992e27ef2b4::t_dd9481e134eeea 8,11-16,20-35,38-40,50-56,58-69,72-81,83-85,87,89-95,105-121,123,125-129,131,134-142,144-145
+packages/asanamux/internal/ui/review_test.go
+  s_82f992e27ef2b4::t_883197b8ae9731 4,185-199,201-202
+  s_82f992e27ef2b4::t_65fe76c406a8cc 121
+  s_82f992e27ef2b4::t_7dc65aa15d5779 200
+  s_82f992e27ef2b4::t_15770a8a7f68c7 203
+packages/asanamux/internal/ui/steps.go
+  s_82f992e27ef2b4::t_6cbc74220ac5e7 198,211-215
+packages/asanamux/internal/ui/model.go
+  s_82f992e27ef2b4::t_fbc3f7df4d7924 71
+  s_82f992e27ef2b4::t_6cbc74220ac5e7 372-373
+packages/asanamux/internal/ui/dialog_chat.go
+  s_82f992e27ef2b4::t_d980d99ae0bfd1 5,11,16,22-48,56,137-188,192-193,195,197-202,205-209,212-215,218-222,224-228,230-235,237-239,257,259-262,268-269,271
+  s_82f992e27ef2b4::t_4069dd4cc7cbfc 8,263-267
+packages/asanamux/internal/ui/review.go
+  s_82f992e27ef2b4::t_7829f5d4578b04 8
+  s_82f992e27ef2b4::t_65fe76c406a8cc 5,38,235-247,253-261,265-272,274-275,278-281,300-304,306
+  s_82f992e27ef2b4::t_7dc65aa15d5779 248-252,262-264,305
+packages/asanamux/internal/ui/dialog_mr.go
+  s_82f992e27ef2b4::t_7829f5d4578b04 51-53
+  s_82f992e27ef2b4::t_6cbc74220ac5e7 54,57,72
+packages/asanamux/internal/ui/dialog_cleanup.go
+  s_82f992e27ef2b4::t_6cbc74220ac5e7 168-169,183,189,200,225-226,229,248
+packages/asanamux/internal/ui/view.go
+  s_82f992e27ef2b4::t_7dc65aa15d5779 448-450
+  s_82f992e27ef2b4::t_65fe76c406a8cc 46-48
+packages/asanamux/internal/ui/dialog.go
+  s_82f992e27ef2b4::t_9535bc277b8200 12-14,18-19,23-26,29-32,37-52,56-60,72-90,98-101,104-109,126-127,129-132,138-152
+  s_82f992e27ef2b4::t_d987544e9067d9 153
+internal/whatsnew/unreleased/asanamux-dialogs.md
+  s_82f992e27ef2b4::t_0d0181b2d1f480 1-6
+packages/asanamux/README.md
+  s_82f992e27ef2b4::t_91857eef7cb669 86,92,97
+packages/asanamux/internal/ui/dialog_chat_test.go
+  s_82f992e27ef2b4::t_b2add4e89e628a 109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e4478f1f2ffedba03881e5838ca4b0ae7cada6db",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

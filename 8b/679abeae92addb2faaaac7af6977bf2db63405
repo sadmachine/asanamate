@@ -1,0 +1,21 @@
+packages/asanamux/cmd/asanamux/ui.go
+  s_82f992e27ef2b4::t_5c43ed3bb84bce 4,19-22,33-36
+packages/asanamux/cmd/asanamux/main.go
+  s_82f992e27ef2b4::t_5c43ed3bb84bce 55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b679abeae92addb2faaaac7af6977bf2db63405",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+packages/asanamux/README.md
+  s_82f992e27ef2b4::t_c2108851da52c9 65-70,90
+packages/asanamux/internal/ui/refresh.go
+  s_82f992e27ef2b4::t_a2f466bd1a7ae1 37-47,73
+packages/asanamux/cmd/asanamux/summary.go
+  s_82f992e27ef2b4::t_cf4d6398b645bb 6,12-13,16-29
+  s_82f992e27ef2b4::t_5861d02b70d230 5
+packages/asanamux/internal/ui/view.go
+  s_82f992e27ef2b4::t_52409d106f2481 328-329,332-338,356-357,363-374
+packages/asanamux/internal/ui/summary.go
+  s_82f992e27ef2b4::t_1e1a0e532af881 59,78-80,329-331
+  s_82f992e27ef2b4::t_cf4d6398b645bb 114,117,441-445
+  s_82f992e27ef2b4::t_d6a8f95fdbf9ed 1-58,60-77,81-113,115-116,118-328,332-440,446-447
+packages/asanamux/internal/ui/model_test.go
+  s_82f992e27ef2b4::t_4f172e1537145d 344-346,351-355
+packages/asanamux/internal/ui/summary_test.go
+  s_82f992e27ef2b4::t_482bc1225e077d 1-46,48-54
+  s_82f992e27ef2b4::t_31bd307f73ac18 47
+internal/whatsnew/unreleased/asanamux-summary-card.md
+  s_82f992e27ef2b4::t_c2108851da52c9 1-6
+packages/asanamux/internal/ui/model.go
+  s_82f992e27ef2b4::t_4f172e1537145d 487,520,522
+packages/asanamux/internal/ui/dialog.go
+  s_82f992e27ef2b4::t_7c92c88a859cba 45-55,59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "22e6d8f9e4857c276b53fb8ac6105133b0110a9a",
+  "prompts": {},
+  "sessions": {
+    "s_82f992e27ef2b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "689a70b3-7210-44c7-b910-e75d19372577",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

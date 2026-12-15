@@ -1,0 +1,84 @@
+packages/asanamux/internal/ui/refresh.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 82
+  s_cf635ff39eaa8e::t_328148aad2e787 80
+  s_cf635ff39eaa8e::t_3db9707ffc6a6a 35,72-73,81,86
+packages/asanamux/internal/steps/steps_test.go
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 282,286-289
+  s_cf635ff39eaa8e::t_cf4215878c9cc1 290
+packages/asanamux/internal/ui/refresh_test.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 12,179,182-183,185,189-190,192-194,198-200,203-205,207-210,212-214,216-217,219-221
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 222-239
+  s_cf635ff39eaa8e::t_a1a01e142f0821 176-178,180-181,184,186-188,191,195-197,201-202,206,211,215,218
+packages/asanamux/internal/steps/steps.go
+  s_cf635ff39eaa8e::t_328148aad2e787 257
+packages/asanamux/internal/ui/summary.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 227,229-233
+cmd/asanamate/main_test.go
+  s_cf635ff39eaa8e::t_a1a01e142f0821 312-314,326
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 315-325
+packages/asanamux/internal/config/config.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 26,28,176,290-292
+  s_cf635ff39eaa8e::t_328148aad2e787 27,142,149
+packages/asanamux/internal/ui/feedback.go
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 54-55,78,81-89,96,99,121
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 1-53,56-77,79-80,90-94,98,100-120,122-132
+  s_cf635ff39eaa8e::t_772deefedde91d 95,97
+packages/asanamux/internal/cleanup/cleanup.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 48-50,149-151,200
+packages/asanamux/internal/ui/model.go
+  s_cf635ff39eaa8e::t_328148aad2e787 262,404
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 263,405-407
+  s_cf635ff39eaa8e::t_afaa9f4c4f74a3 73-74
+packages/asanamux/internal/workflow/workflow.go
+  s_cf635ff39eaa8e::t_328148aad2e787 151
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 37,152-156
+packages/asanamux/internal/cleanup/cleanup_test.go
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 225-246
+cmd/asanamate/main.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 649-651,656-661,682-695
+  s_cf635ff39eaa8e::t_328148aad2e787 57,648,652-655,662-663,666,681
+packages/asanamux/internal/state/state.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 38,47-50
+  s_cf635ff39eaa8e::t_328148aad2e787 44-46
+  s_cf635ff39eaa8e::t_9c290a7b70800d 51-52
+packages/asanamux/internal/config/config_test.go
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 209-222
+packages/asanamux/internal/ui/view.go
+  s_cf635ff39eaa8e::t_328148aad2e787 137
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 201-206
+packages/asanamux/internal/ui/chrome.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 122-124
+  s_cf635ff39eaa8e::t_328148aad2e787 121,127
+  s_cf635ff39eaa8e::t_b7781fa7cde1c9 227-236
+packages/asanamux/README.md
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 115
+  s_cf635ff39eaa8e::t_3a11582c29f7b2 77,101,118,122-140,207
+packages/asanamux/internal/ui/help.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 25
+packages/asanamux/internal/ui/rows.go
+  s_cf635ff39eaa8e::t_c89b2217bc70f5 35-38,40
+  s_cf635ff39eaa8e::t_328148aad2e787 49,64
+  s_cf635ff39eaa8e::t_d5e0184c54c46d 39,46
+README.md
+  s_cf635ff39eaa8e::t_f69fa79bfb8f57 831-833
+internal/whatsnew/unreleased/asanamux-feedback.md
+  s_cf635ff39eaa8e::t_4be1438631fd00 1-5
+packages/asanamux/examples/config.toml
+  s_cf635ff39eaa8e::t_21303f4bd0bbc7 14-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5c9108bf6b67f07f33e10e5976117e17b6261942",
+  "prompts": {},
+  "sessions": {
+    "s_cf635ff39eaa8e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b61-e7e7-7730-8924-3493b2fb13af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+packages/asanamux/internal/ui/view.go
+  s_0aeca9d048d151::t_38745bd8eb12da 237,268-274,278,282,285,288-289,292,374
+  s_0aeca9d048d151::t_25431625dbee77 17,263,266-267
+  s_0aeca9d048d151::t_b7a9370bedc48a 203-205,264-265,277,335,363-365,373
+internal/pullrequests/pullrequests.go
+  s_0aeca9d048d151::t_b7a9370bedc48a 70-82
+packages/asanamux/README.md
+  s_0aeca9d048d151::t_a0a76a9a9ecd32 143-147
+packages/asanamux/internal/ui/help.go
+  s_0aeca9d048d151::t_25431625dbee77 114
+packages/asanamux/internal/ui/symbols.go
+  s_0aeca9d048d151::t_38745bd8eb12da 16-29,35,39,44,59
+docs/extensions.md
+  s_0aeca9d048d151::t_b7a9370bedc48a 1086
+packages/asanamux/internal/prs/prs.go
+  s_0aeca9d048d151::t_b7a9370bedc48a 39-46,106-118,121,124-130,133
+  s_0aeca9d048d151::t_25431625dbee77 97-105,119-120,122-123,131-132,134-135,141-142
+internal/prhost/prhost.go
+  s_0aeca9d048d151::t_b7a9370bedc48a 276,284
+packages/asanamux/internal/workflow/workflow.go
+  s_0aeca9d048d151::t_b7a9370bedc48a 50-59,112-122
+  s_0aeca9d048d151::t_e906f2e079b392 123
+cmd/asanamate-gitlab/main.go
+  s_0aeca9d048d151::t_e50854367bdb39 121-122,126
+  s_0aeca9d048d151::t_b7a9370bedc48a 76,94,119-120,123-125,127-129,138
+cmd/asanamate-github/main.go
+  s_0aeca9d048d151::t_b7a9370bedc48a 77,83
+  s_0aeca9d048d151::t_e50854367bdb39 50,65
+  s_0aeca9d048d151::t_091453b7dd43cf 84
+internal/whatsnew/unreleased/asanamux-waiting.md
+  s_0aeca9d048d151::t_926653de1ff457 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a6e06b04eefff525f8a7f9b6a8540c580e7a11b6",
+  "prompts": {},
+  "sessions": {
+    "s_0aeca9d048d151": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b34-38c4-79f2-8777-1586604fb173",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

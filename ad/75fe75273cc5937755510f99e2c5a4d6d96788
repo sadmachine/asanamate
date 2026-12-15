@@ -1,0 +1,22 @@
+packages/asanamux/examples/config.toml
+  s_d7f9b24cb3f9cc::t_08319c8cc2f6ee 2,50-86
+  s_d7f9b24cb3f9cc::t_136b4fd6827bae 87
+packages/asanamux/internal/config/config_test.go
+  s_d7f9b24cb3f9cc::t_0a32f5a9921cea 143-156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ad75fe75273cc5937755510f99e2c5a4d6d96788",
+  "prompts": {},
+  "sessions": {
+    "s_d7f9b24cb3f9cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b66-437c-71e2-9ee7-67c3ca4435a8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

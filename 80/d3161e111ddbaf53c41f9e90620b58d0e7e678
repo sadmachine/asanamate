@@ -1,0 +1,40 @@
+packages/asanamux/internal/ui/model.go
+  s_16c8d283fc854a::t_4e2f7c2ecfb988 184-185,202,407-408
+  s_16c8d283fc854a::t_f74a7b76fc284b 200-201,203,243,245-256,402,406
+packages/asanamux/internal/ui/rows_test.go
+  s_16c8d283fc854a::t_f74a7b76fc284b 57-58,67,75,84,97
+packages/asanamux/README.md
+  s_16c8d283fc854a::t_4e2f7c2ecfb988 88-94
+internal/whatsnew/unreleased/asanamux-sidebar.md
+  s_16c8d283fc854a::t_4e2f7c2ecfb988 5-6
+packages/asanamux/internal/ui/rows.go
+  s_16c8d283fc854a::t_f74a7b76fc284b 43-45,65
+packages/asanamux/internal/ui/view.go
+  s_16c8d283fc854a::t_16d2cfef7c3016 55,82-89,239,340,342
+  s_16c8d283fc854a::t_f74a7b76fc284b 237-238,240-241
+  s_16c8d283fc854a::t_4e2f7c2ecfb988 336,339,341,346,373,375-377,379
+packages/asanamux/internal/ui/review.go
+  s_16c8d283fc854a::t_f74a7b76fc284b 119-121
+packages/asanamux/internal/ui/model_test.go
+  s_16c8d283fc854a::t_7bddd29b2771aa 13,810-838
+  s_16c8d283fc854a::t_58276984d3f441 135,153,160,188,192-193,689-693,776-809
+  s_16c8d283fc854a::t_4e2f7c2ecfb988 413
+packages/asanamux/internal/ui/review_test.go
+  s_16c8d283fc854a::t_f74a7b76fc284b 18,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "80d3161e111ddbaf53c41f9e90620b58d0e7e678",
+  "prompts": {},
+  "sessions": {
+    "s_16c8d283fc854a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27bac-22c7-7bb2-89b4-f4e3722dd1ea",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

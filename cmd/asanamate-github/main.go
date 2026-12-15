@@ -47,6 +47,7 @@ type pr struct {
 	Author      struct {
 		Login string `json:"login"`
 	} `json:"author"`
+	Mergeable         string  `json:"mergeable"`
 	ReviewDecision    string  `json:"reviewDecision"`
 	StatusCheckRollup []check `json:"statusCheckRollup"`
 }
@@ -61,7 +62,7 @@ type check struct {
 // list lists the repo's 100 most recent pull requests with one gh call.
 func list(ctx context.Context, hostname, path string) ([]prhost.Candidate, error) {
 	out, err := prhost.Run(ctx, "gh", "pr", "list", "--repo", hostname+"/"+path, "--state", "all", "--limit", "100",
-		"--json", "number,title,url,state,isDraft,headRefName,body,updatedAt,author,reviewDecision,statusCheckRollup")
+		"--json", "number,title,url,state,isDraft,headRefName,body,updatedAt,author,reviewDecision,statusCheckRollup,mergeable")
 	if err != nil {
 		return nil, err
 	}
@@ -73,11 +74,13 @@ func list(ctx context.Context, hostname, path string) ([]prhost.Candidate, error
 	for i, p := range prs {
 		candidates[i] = prhost.Candidate{Body: p.Body, PullRequest: pullrequests.PullRequest{
 			URL: p.URL, Number: p.Number, Title: p.Title, State: state(p), Checks: checks(p.StatusCheckRollup),
-			Review: reviews[p.ReviewDecision], Author: p.Author.Login, UpdatedAt: p.UpdatedAt, Branch: p.HeadRefName,
+			MergeStatus: mergeStatuses[p.Mergeable], Review: reviews[p.ReviewDecision], Author: p.Author.Login, UpdatedAt: p.UpdatedAt, Branch: p.HeadRefName,
 		}}
 	}
 	return candidates, nil
 }
+
+var mergeStatuses = map[string]string{"UNKNOWN": "checking", "CONFLICTING": "conflict"}
 
 func state(p pr) string {
 	switch {

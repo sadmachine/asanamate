@@ -1,0 +1,44 @@
+packages/asanamux/internal/ui/model.go
+  s_4baab72e83c96b::t_9d0fd37202b644 181,214,362-367,385-388,492-496,498
+  s_4baab72e83c96b::t_2ac853703fca1b 67-73
+packages/asanamux/internal/workflow/workflow_test.go
+  s_4baab72e83c96b::t_e7751fb723065e 11,164,166-186
+  s_4baab72e83c96b::t_c756d4e7a1db8a 165
+  s_4baab72e83c96b::t_a635b39b5673e2 187-189
+packages/asanamux/internal/ui/view.go
+  s_4baab72e83c96b::t_b3043679402d13 137,139-144
+  s_4baab72e83c96b::t_9d0fd37202b644 138,145-150
+  s_4baab72e83c96b::t_8920ab596b105c 247,276-279,287
+packages/asanamux/internal/workflow/workflow.go
+  s_4baab72e83c96b::t_8920ab596b105c 37,58-62,182,184-186,190-191
+  s_4baab72e83c96b::t_71ed4ca5c7c189 192
+packages/asanamux/internal/ui/rows.go
+  s_4baab72e83c96b::t_b3043679402d13 35-40,46,129,132-134
+  s_4baab72e83c96b::t_9d0fd37202b644 48-51,53,65-67,127-128
+  s_4baab72e83c96b::t_3d6b41b412d342 130
+packages/asanamux/README.md
+  s_4baab72e83c96b::t_b3043679402d13 77-83,94
+internal/whatsnew/unreleased/asanamux-waiting-section.md
+  s_4baab72e83c96b::t_b3043679402d13 1-5
+packages/asanamux/internal/ui/chrome.go
+  s_4baab72e83c96b::t_9d0fd37202b644 117,120-123,125,199-204
+packages/asanamux/internal/ui/model_test.go
+  s_4baab72e83c96b::t_c756d4e7a1db8a 125-126
+  s_4baab72e83c96b::t_e7751fb723065e 124,127-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b4be43dc30eb368096ed5028532d202476b780cc",
+  "prompts": {},
+  "sessions": {
+    "s_4baab72e83c96b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b40-7bd3-7cf2-9c60-c93d5fcb3a3e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

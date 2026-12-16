@@ -1,0 +1,36 @@
+packages/asanamux/internal/ui/model_test.go
+  s_521a803201a3b6::t_e32230846cad05 59-73,252-275,318-321
+  s_521a803201a3b6::t_5a7b02af9e6068 241-242,248-251,297,307-309
+  s_521a803201a3b6::t_14c6bc9874e3b9 32
+  s_521a803201a3b6::t_442735b7b2d1bf 276-277,279-295,310
+  s_521a803201a3b6::t_de301d3e0d94f1 278,296
+packages/asanamux/internal/ui/model.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 62,103-106,127,129-132,135,272,279,289,438-441,525,527-528,530,541-543,551-570,573-579
+  s_521a803201a3b6::t_5a7b02af9e6068 273,275-278,434-437,522-524,526,529,531-540
+internal/whatsnew/unreleased/asanamux-ticket-reader.md
+  s_521a803201a3b6::t_5a7b02af9e6068 4-6
+packages/asanamux/internal/tmux/tmux_test.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 171,173,176
+packages/asanamux/README.md
+  s_521a803201a3b6::t_5a7b02af9e6068 105
+packages/asanamux/internal/tmux/tmux.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 302-311,315-322
+packages/asanamux/internal/ui/help.go
+  s_521a803201a3b6::t_5a7b02af9e6068 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5318b6957857829367f2b08742e577fcd20a8e66",
+  "prompts": {},
+  "sessions": {
+    "s_521a803201a3b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f58-b1f5-7032-905a-4d4757ebe75e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

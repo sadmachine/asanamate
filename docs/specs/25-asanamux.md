@@ -265,7 +265,7 @@ is the ticket plus its comments; the note is optional.
 | `command` | Runs `run` in a new pane in the worktree | `run` exits 0 |
 | `draft` | Asks the latest chat to write a comment to `$ASANAMUX_DRAFT_FILE`, then pipes it to `comment.draft` | the draft command exits 0 |
 | `mr` | Target picker, then `mr.create` once per touched repo | the provider reports every saved URL closed or merged |
-| `check` | Run `check` without a pane or agent | exit 0 completes, 1 retries each minute, other exits fail |
+| `check` | Run `check` without a pane or agent | exit 0 completes, 1 retries each minute, errors retry each minute for automatic checks and fail manual checks |
 
 Every step command gets env: `ASANAMUX_TICKET_ID`, `ASANAMUX_BRANCH`,
 `ASANAMUX_WORKTREE`, `ASANAMUX_REPOS` (newline-separated touched repo paths),

@@ -8,6 +8,7 @@ packages/asanamux/internal/ui/model_test.go
   s_4baab72e83c96b::t_e7751fb723065e 145,168-169,172-173,188,195,203-205
   s_e23f9327efc1a0::t_b28a6c1d4346cf 213,227,255-256,260-261
   s_2e17d83fce0dd9::t_56440f8d574a9d 149-164,166-215
+  s_2e17d83fce0dd9::t_3feeaaf04b9410 165
 packages/asanamux/internal/config/config_test.go
   s_cf635ff39eaa8e::t_b78cb80c2148e7 212-213
   s_2e17d83fce0dd9::t_56440f8d574a9d 201,205-210

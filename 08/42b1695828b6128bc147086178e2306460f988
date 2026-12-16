@@ -1,0 +1,137 @@
+packages/asanamux/internal/steps/steps.go
+  s_b5d397aebc8ca2::t_ca8d7b33b4358f 342,346
+packages/asanamux/README.md
+  s_1bfff5bbf829d7::t_ef15d2f63df633 144
+  s_521a803201a3b6::t_5a7b02af9e6068 93
+packages/asanamux/internal/ui/model_test.go
+  s_4baab72e83c96b::t_e7751fb723065e 160,165,171,175,189,192-194
+  s_e23f9327efc1a0::t_b28a6c1d4346cf 160,188-189,193-194
+  s_521a803201a3b6::t_e32230846cad05 57-71,151-174,217-220
+  s_521a803201a3b6::t_5a7b02af9e6068 140-141,147-150,196,206-208
+  s_521a803201a3b6::t_14c6bc9874e3b9 30
+  s_521a803201a3b6::t_442735b7b2d1bf 175-176,178-194,209
+  s_521a803201a3b6::t_de301d3e0d94f1 177,195
+packages/asanamux/internal/ui/model.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 62,99-102,123,125-128,131,246,253,263,399-402,482,484-485,487,498-500,508-527,530-536
+  s_521a803201a3b6::t_5a7b02af9e6068 247,249-252,395-398,479-481,483,486,488-497
+internal/whatsnew/unreleased/asanamux-ticket-reader.md
+  s_521a803201a3b6::t_5a7b02af9e6068 4-6
+packages/asanamux/internal/tmux/tmux_test.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 171,173,176
+packages/asanamux/internal/tmux/tmux.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 302-311,315-322
+packages/asanamux/internal/ui/help.go
+  s_521a803201a3b6::t_5a7b02af9e6068 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0842b1695828b6128bc147086178e2306460f988",
+  "prompts": {},
+  "sessions": {
+    "s_0aeca9d048d151": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b34-38c4-79f2-8777-1586604fb173",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_16c8d283fc854a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27bac-22c7-7bb2-89b4-f4e3722dd1ea",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_1bfff5bbf829d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b0a-e832-7e50-9d69-55ba51ffb305",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_2ecb19f4809a30": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f4e-8247-7ec3-9470-aad459d68fc1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_4baab72e83c96b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b40-7bd3-7cf2-9c60-c93d5fcb3a3e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_521a803201a3b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f58-b1f5-7032-905a-4d4757ebe75e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_944baf4f31d051": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27aca-cbbe-7642-8fd5-c53856fcb73d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_b5d397aebc8ca2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b32-41fd-7062-b485-3035bc133c01",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_b748bca0b734a5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b50-7e2c-7d32-9aa1-b48af4a6f8d5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_cf635ff39eaa8e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b61-e7e7-7730-8924-3493b2fb13af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_d7f9b24cb3f9cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b66-437c-71e2-9ee7-67c3ca4435a8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_e212c4e26587da": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b8c-951f-70c1-92f3-add1587a2ddb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_e23f9327efc1a0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b75-467b-7b31-bac4-c9e080c155d1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

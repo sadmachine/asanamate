@@ -1,0 +1,33 @@
+packages/asanamux/internal/config/config.go
+  s_2e17d83fce0dd9::t_b9f6eb5e6a8611 143,149
+internal/whatsnew/unreleased/asanamux-ticket-jumps.md
+  s_2e17d83fce0dd9::t_450ac13ea84344 1-5
+packages/asanamux/internal/ui/model.go
+  s_2e17d83fce0dd9::t_450ac13ea84344 560-574,577,580-593,595-596,752-754,757,778-783
+  s_2e17d83fce0dd9::t_b9f6eb5e6a8611 248-258,260,290,426-429,575-576,578-579,594
+  s_2e17d83fce0dd9::t_d19bbceb831e1d 597
+packages/asanamux/internal/ui/model_test.go
+  s_2e17d83fce0dd9::t_56440f8d574a9d 250-315
+packages/asanamux/internal/config/config_test.go
+  s_2e17d83fce0dd9::t_56440f8d574a9d 213,217-222
+packages/asanamux/internal/ui/help.go
+  s_2e17d83fce0dd9::t_b9f6eb5e6a8611 20-21
+packages/asanamux/README.md
+  s_2e17d83fce0dd9::t_450ac13ea84344 98-102,105-106,135,139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "62c9f1fce631fbdd4273cefd3e5e187f3dc10800",
+  "prompts": {},
+  "sessions": {
+    "s_2e17d83fce0dd9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f7d-886a-7d20-ae17-257878365b39",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

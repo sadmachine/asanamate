@@ -309,3 +309,18 @@ func TestReadNeedsOneTaskGID(t *testing.T) {
 		t.Fatalf("read error = %v", err)
 	}
 }
+
+func TestLatestFeedback(t *testing.T) {
+	stories := []asana.Story{
+		{Type: "comment", GID: "1", CreatedBy: &asana.Ref{GID: "me"}},
+		{Type: "comment", GID: "2", CreatedBy: &asana.Ref{GID: "other", Name: "Sam"}},
+		{Type: "system", GID: "3", CreatedBy: &asana.Ref{GID: "other"}},
+		{Type: "comment", GID: "4", CreatedBy: &asana.Ref{GID: "me"}},
+	}
+	if latestFeedback(stories[:1], "me") != nil {
+		t.Fatal("own comment counted")
+	}
+	if got := latestFeedback(stories, "me"); got == nil || got.ID != "2" || got.Author != "Sam" {
+		t.Fatalf("got %+v", got)
+	}
+}

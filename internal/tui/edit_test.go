@@ -187,13 +187,24 @@ func press(m *Model, keys ...string) {
 func TestEditPickerBackspace(t *testing.T) {
 	m, writes := editModel(t)
 	back := tea.KeyPressMsg{Code: tea.KeyBackspace}
+	backHint := func() bool { return strings.Contains(ansi.Strip(m.View().Content), "backspace back") }
+	send(m, tea.WindowSizeMsg{Width: 160, Height: 40})
 	press(m, "e")
 	menu := m.modal
+	if backHint() {
+		t.Fatal("edit menu has nothing to go back to")
+	}
 	press(m, "s", "down")
 	projects := m.modal
+	if !backHint() {
+		t.Fatal("project picker should show the back hint")
+	}
 	press(m, "enter")
 	sections := m.modal
 	press(m, "/", "a")
+	if backHint() {
+		t.Fatal("backspace edits search, so the back hint should hide")
+	}
 	send(m, back)
 	if m.modal != sections || !sections.searching || sections.input.Value() != "" {
 		t.Fatal("backspace should edit search")

@@ -1,0 +1,87 @@
+packages/asanamux/internal/steps/mr.go
+  s_b593731043111b::t_ff2598aeb02aa4 1-84
+packages/asanamux/internal/config/config_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 213,217-222
+packages/asanamux/internal/ui/dialog_chat.go
+  s_b593731043111b::t_ff2598aeb02aa4 214-215,224-227,229,231-232,267-275,279-281,315,324,335
+packages/asanamux/internal/ui/panes.go
+  s_b593731043111b::t_ff2598aeb02aa4 1-171
+packages/asanamux/internal/ui/dialog.go
+  s_b593731043111b::t_ff2598aeb02aa4 20,67,85,107,149
+packages/asanamux/internal/steps/steps.go
+  s_b593731043111b::t_ff2598aeb02aa4 366,370-379,399
+internal/whatsnew/unreleased/asanamux-ticket-panes.md
+  s_b593731043111b::t_ff2598aeb02aa4 1-5
+internal/whatsnew/unreleased/asanamux-commit-description.md
+  s_b593731043111b::t_ff2598aeb02aa4 1-5
+packages/asanamux/internal/ui/model.go
+  s_b593731043111b::t_ff2598aeb02aa4 48-68,119,121,146,228-238,240,251-253,276-278,387-390,423-424,524-528,542-544,656-660,672-674,677,687-694,696,708,711
+packages/asanamux/internal/ui/view.go
+  s_b593731043111b::t_ff2598aeb02aa4 469-470
+packages/asanamux/internal/tmux/tmux_integration_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 115-139
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_b593731043111b::t_ff2598aeb02aa4 52-57
+packages/asanamux/internal/ui/chrome.go
+  s_b593731043111b::t_ff2598aeb02aa4 177
+internal/whatsnew/unreleased/asanamux-mr-recovery.md
+  s_b593731043111b::t_ff2598aeb02aa4 1-5
+packages/asanamux/internal/tmux/tmux_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 60,66,171-173,175,178
+packages/asanamux/internal/ui/dialog_mr.go
+  s_b593731043111b::t_ff2598aeb02aa4 66,114-115
+  s_b593731043111b::t_822ad35cf4871a 154
+packages/asanamux/internal/steps/steps_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 55,391-452
+  s_b593731043111b::t_e9bb2c2cad8474 453-455
+packages/asanamux/internal/ui/panes_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 1-123
+packages/asanamux/internal/ui/steps_test.go
+  s_b593731043111b::t_822ad35cf4871a 70
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 162-173
+packages/asanamux/internal/config/config.go
+  s_b593731043111b::t_ff2598aeb02aa4 141,143,149
+packages/asanamux/internal/ui/description.go
+  s_b593731043111b::t_ff2598aeb02aa4 1-110,112-137,139,141-151
+  s_b593731043111b::t_822ad35cf4871a 111,138,140
+packages/asanamux/internal/ui/review.go
+  s_b593731043111b::t_ff2598aeb02aa4 44,48,52,58,67,83-85,94,97-98,303
+packages/asanamux/internal/ui/review_test.go
+  s_b593731043111b::t_822ad35cf4871a 246
+  s_b593731043111b::t_ff2598aeb02aa4 204-245,247-261
+packages/asanamux/internal/ui/steps.go
+  s_b593731043111b::t_ff2598aeb02aa4 17-19,90,101,282
+  s_b593731043111b::t_822ad35cf4871a 241
+packages/asanamux/internal/tmux/layout.go
+  s_b593731043111b::t_ff2598aeb02aa4 1-69
+packages/asanamux/internal/ui/dialog_cleanup.go
+  s_b593731043111b::t_ff2598aeb02aa4 170,227
+packages/asanamux/internal/ui/model_test.go
+  s_b593731043111b::t_ff2598aeb02aa4 31-32,46-59,76,111-115,120-123,131,162-167,219-242,244-258,260-262,264-274,278-288,290-298,300-305,307-315,322,326-327,330-333
+internal/whatsnew/unreleased/asanamux-ticket-jumps.md
+  s_b593731043111b::t_ff2598aeb02aa4 1-5
+packages/asanamux/internal/tmux/tmux.go
+  s_b593731043111b::t_ff2598aeb02aa4 48,50-58,238-240,253,257-260,310-331,335-337,339,344,350-351,353,358-374
+packages/asanamux/internal/ui/help.go
+  s_b593731043111b::t_ff2598aeb02aa4 20-21,37,124
+packages/asanamux/README.md
+  s_b593731043111b::t_ff2598aeb02aa4 91-102,105-106,111,118,133-136,140-141,144,200-206
+  s_b593731043111b::t_43b916aad3e772 207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3ed7e69328bb188af747541666c4c10f008bbb31",
+  "prompts": {},
+  "sessions": {
+    "s_b593731043111b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28268-ec37-74d0-bb32-5fade216b2c8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 ### Changed
 
-**Asanamux folds waiting tickets into one row.** Tickets waiting for a
-merge or release now sit under **Waiting**, collapsed by default. Select
-the header and press `enter` to see them.
+**Asanamux pins Waiting to the bottom of the sidebar.** Tickets waiting
+for a merge or release stay folded below all other groups. Select
+**Waiting** and press `enter` to expand the section upward.

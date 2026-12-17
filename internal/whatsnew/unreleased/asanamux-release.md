@@ -1,8 +1,9 @@
 ### New
 
 **Run background checks in asanamux.** Add a `check` step to a profile.
-Exit 0 completes it, 1 waits a minute before retrying, and other codes
-mark it failed. See the Fuse release check in the example config.
+Exit 0 completes it and 1 waits a minute before retrying. Set `auto = true`
+to start automatically and keep retrying through network errors, as in
+the example Fuse release check.
 
 ### Changed
 

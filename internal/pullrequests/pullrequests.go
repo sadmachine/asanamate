@@ -67,18 +67,19 @@ const (
 
 // PullRequest is one pull request of a ticket.
 type PullRequest struct {
-	TicketGID string    `json:"ticket_gid"`
-	URL       string    `json:"url"`
-	Number    int       `json:"number,omitempty"`
-	Ref       string    `json:"ref,omitempty"`
-	Title     string    `json:"title"`
-	State     string    `json:"state"`
-	Checks    string    `json:"checks,omitempty"`
-	Review    string    `json:"review,omitempty"`
-	Author    string    `json:"author,omitempty"`
-	UpdatedAt time.Time `json:"updated_at,omitzero"`
-	Repo      string    `json:"repo,omitempty"`
-	Branch    string    `json:"branch,omitempty"`
+	TicketGID   string    `json:"ticket_gid"`
+	URL         string    `json:"url"`
+	Number      int       `json:"number,omitempty"`
+	Ref         string    `json:"ref,omitempty"`
+	Title       string    `json:"title"`
+	State       string    `json:"state"`
+	Checks      string    `json:"checks,omitempty"`
+	MergeStatus string    `json:"merge_status,omitempty"`
+	Review      string    `json:"review,omitempty"`
+	Author      string    `json:"author,omitempty"`
+	UpdatedAt   time.Time `json:"updated_at,omitzero"`
+	Repo        string    `json:"repo,omitempty"`
+	Branch      string    `json:"branch,omitempty"`
 }
 
 // Active reports whether p is open or a draft, the pull requests whose

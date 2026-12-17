@@ -273,7 +273,7 @@ func (h Host) detail(ctx context.Context, repos []served, prs []pullrequests.Pul
 			continue
 		}
 		if d, ok := done[p.URL]; ok {
-			prs[i].Checks, prs[i].Review = d.Checks, d.Review
+			prs[i].Checks, prs[i].Review, prs[i].MergeStatus = d.Checks, d.Review, d.MergeStatus
 			continue
 		}
 		r := repos[slices.IndexFunc(repos, func(r served) bool { return r.path == p.Repo })]
@@ -281,7 +281,7 @@ func (h Host) detail(ctx context.Context, repos []served, prs []pullrequests.Pul
 		if err := h.Detail(ctx, r.host, r.repo, &c); err != nil {
 			fmt.Fprintf(stderr, "%s: %s: %s\n", h.Name, p.URL, display.Line(err.Error()))
 		}
-		prs[i].Checks, prs[i].Review = c.Checks, c.Review
+		prs[i].Checks, prs[i].Review, prs[i].MergeStatus = c.Checks, c.Review, c.MergeStatus
 		done[p.URL] = prs[i]
 	}
 }

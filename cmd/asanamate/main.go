@@ -54,7 +54,7 @@ const usage = `usage:
   asanamate list [--project <gid>] [--filter <query>] [--format tsv|jsonl]
                                                    print tickets (default filter: list.default_view.filter;
                                                    tsv: gid, section, due, title, url)
-  asanamate show [--format md|json] <gid>          print one ticket
+  asanamate show [--format md|json|feedback] <gid> print one ticket or latest reply
   asanamate read [--exit-on-action] [--comment] <gid>     open one ticket, optionally composing a comment
   asanamate setup                                  create the config file
   asanamate extensions [<id>]                      list extensions or show setup and contract guides
@@ -645,9 +645,25 @@ func listFilterEnv(ctx context.Context, client *asana.Client, cfg config.Config,
 	return env, nil
 }
 
+type feedbackComment struct {
+	ID        string `json:"id"`
+	Author    string `json:"author"`
+	CreatedAt string `json:"created_at"`
+}
+
+// Stories arrive oldest first. A follow-up by the requester must not hide a reply.
+func latestFeedback(stories []asana.Story, me string) *feedbackComment {
+	for _, s := range slices.Backward(stories) {
+		if s.Type == "comment" && s.CreatedBy != nil && s.CreatedBy.GID != "" && s.CreatedBy.GID != me {
+			return &feedbackComment{ID: s.GID, Author: cmp.Or(s.CreatedBy.Name, "Unknown"), CreatedAt: s.CreatedAt}
+		}
+	}
+	return nil
+}
+
 func runShow(args []string) error {
 	fs := flag.NewFlagSet("show", flag.ContinueOnError)
-	format := fs.String("format", listing.FormatMarkdown, "md or json")
+	format := fs.String("format", listing.FormatMarkdown, "md, json or feedback")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -661,6 +677,21 @@ func runShow(args []string) error {
 	client, err := newClient()
 	if err != nil {
 		return err
+	}
+	if *format == "feedback" {
+		ctx := context.Background()
+		me, err := client.Me(ctx)
+		if err != nil {
+			return err
+		}
+		if me.GID == "" {
+			return errors.New("cannot identify current user")
+		}
+		stories, err := client.Stories(ctx, gid, time.Time{})
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(latestFeedback(stories, me.GID))
 	}
 	t, err := ticket.Fetch(context.Background(), client, gid)
 	if err != nil {

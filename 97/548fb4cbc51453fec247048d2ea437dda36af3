@@ -1,0 +1,19 @@
+packages/asanamux/internal/ui/dialog_chat.go
+  s_c6f1a76ff7d573::t_c746e55c8749cf 225-229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "97548fb4cbc51453fec247048d2ea437dda36af3",
+  "prompts": {},
+  "sessions": {
+    "s_c6f1a76ff7d573": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2817d-b9aa-7700-96be-ddc2d72fa349",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

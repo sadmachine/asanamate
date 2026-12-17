@@ -1,5 +1,8 @@
 # 25: asanamux
 
+> This design records the original in-repo implementation. For current
+> installation, configuration, and development, see [asanamux](https://github.com/sadmachine/asanamux).
+
 ## Goal
 
 asanamux is a tmux-based TUI for working tickets with coding agents. It keeps
@@ -414,7 +417,7 @@ name = "default"
 steps = [{ type = "chat", name = "fix" }, { type = "review" }, { type = "mr", targets = ["main"] }]
 ```
 
-The [Fuse example](../../packages/asanamux/examples/config.toml) adds an
+The [Fuse example](https://github.com/sadmachine/asanamux/blob/main/examples/config.toml) adds an
 automatic `check` named `release` after `mr`. Its script checks the fetched
 release branch in every touched repo and every repo linked by the MR.
 

@@ -1,0 +1,110 @@
+packages/asanamux/internal/config/config_test.go
+  s_b593731043111b::t_2b9f34f4d32d97 213,217
+go.mod
+  s_b593731043111b::t_2b5b4456b9542f 8,38,41
+packages/asanamux/internal/ui/description.go
+  s_b593731043111b::t_2b5b4456b9542f 1-152
+packages/asanamux/internal/ui/review.go
+  s_b593731043111b::t_2b5b4456b9542f 44,48,52,58,67,83-85,94,97-98
+internal/pullrequests/pullrequests.go
+  s_b593731043111b::t_2b5b4456b9542f 70-82
+packages/asanamux/internal/ui/steps.go
+  s_b593731043111b::t_2b5b4456b9542f 6,17-19,73,90,101,178,194-195,197-199,215-264
+  s_b593731043111b::t_a9e22d3124d2e9 265
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_b593731043111b::t_2b5b4456b9542f 52-57
+packages/asana-sessions/package.json
+  s_b593731043111b::t_2b5b4456b9542f 27
+packages/asanamux/internal/steps/steps.go
+  s_b593731043111b::t_2b5b4456b9542f 366,370-379,399
+packages/asanamux/internal/ui/model_test.go
+  s_b593731043111b::t_2b5b4456b9542f 31-32,46-59,76,111-115,120-123,131,162-167,216-217,221,229-230,232-235,239,241-245,249,251,253,255-259,262-266,268-272,274-276,283,287-288,291-294
+packages/asanamux/README.md
+  s_b593731043111b::t_2b5b4456b9542f 86-96,106,108,113,128-131,136,189-201
+  s_b593731043111b::t_2b9f34f4d32d97 139
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_b593731043111b::t_2b5b4456b9542f 162-173
+packages/asanamux/internal/ui/view.go
+  s_b593731043111b::t_2b5b4456b9542f 17,209-211,243,269-280,283-284,288,291,294-295,298,341,369-371,379-380,456-457
+cmd/asanamate-gitlab/main.go
+  s_b593731043111b::t_2b5b4456b9542f 76,94,119-129,138
+packages/asanamux/internal/steps/steps_test.go
+  s_b593731043111b::t_2b5b4456b9542f 55,391-452
+  s_b593731043111b::t_0672ad601fcdeb 453-455
+packages/asanamux/internal/workflow/workflow.go
+  s_b593731043111b::t_2b5b4456b9542f 51-60,113-123
+  s_b593731043111b::t_39eba921cd54cb 124
+packages/asanamux/internal/tmux/layout.go
+  s_b593731043111b::t_2b5b4456b9542f 1-69
+packages/asanamux/internal/tmux/tmux.go
+  s_b593731043111b::t_2b5b4456b9542f 48,50-58,238-240,253,257-260,310-331,335-337,339,344,350-351,353,358-374
+internal/whatsnew/unreleased/asanamux-waiting.md
+  s_b593731043111b::t_2b5b4456b9542f 1-6
+packages/asanamux/internal/ui/review_test.go
+  s_b593731043111b::t_2b5b4456b9542f 204-262
+packages/asanamux/internal/steps/mr.go
+  s_b593731043111b::t_2b5b4456b9542f 1-84
+packages/asanamux/internal/ui/dialog_mr.go
+  s_b593731043111b::t_2b5b4456b9542f 114-115
+packages/asanamux/internal/tmux/tmux_integration_test.go
+  s_b593731043111b::t_2b5b4456b9542f 115-139
+docs/extensions.md
+  s_b593731043111b::t_2b5b4456b9542f 1086
+packages/asanamux/internal/ui/chrome.go
+  s_b593731043111b::t_2b5b4456b9542f 174
+packages/asanamux/internal/ui/panes_test.go
+  s_b593731043111b::t_2b5b4456b9542f 1-123
+packages/asanamux/internal/ui/help.go
+  s_b593731043111b::t_2b5b4456b9542f 37,118
+packages/asanamux/internal/config/config.go
+  s_b593731043111b::t_2b9f34f4d32d97 149
+  s_b593731043111b::t_2b5b4456b9542f 141
+internal/prhost/prhost.go
+  s_b593731043111b::t_2b5b4456b9542f 276,284
+packages/asanamux/internal/tmux/tmux_test.go
+  s_b593731043111b::t_2b5b4456b9542f 60,66,171-173,175,178
+cmd/asanamate-github/main.go
+  s_b593731043111b::t_2b5b4456b9542f 50,65,77,83
+  s_b593731043111b::t_bd6a1847ef8174 84
+internal/whatsnew/unreleased/asanamux-finish-chat.md
+  s_b593731043111b::t_2b5b4456b9542f 1-5
+packages/asanamux/internal/ui/panes.go
+  s_b593731043111b::t_2b5b4456b9542f 1-171
+packages/asanamux/internal/ui/symbols.go
+  s_b593731043111b::t_2b5b4456b9542f 16-29,35,39,44,59
+internal/whatsnew/unreleased/asanamux-ticket-panes.md
+  s_b593731043111b::t_2b5b4456b9542f 1-5
+packages/asana-sessions/npm-shrinkwrap.json
+  s_b593731043111b::t_2b5b4456b9542f 12,22-24,30-37,46-48,59-61,72-74,88-90,104-106,120-122,136-138,149-151
+packages/asanamux/internal/ui/dialog_chat.go
+  s_b593731043111b::t_2b5b4456b9542f 276-278,312,321,332
+packages/asanamux/internal/ui/model.go
+  s_b593731043111b::t_2b5b4456b9542f 48-68,118,120,145,157,162-165,250-252,275-277,415-416,516-520,534-536,643-647,674-681,683,695,698
+internal/whatsnew/unreleased/asanamux-mr-recovery.md
+  s_b593731043111b::t_2b5b4456b9542f 1-5
+packages/asanamux/internal/ui/steps_test.go
+  s_b593731043111b::t_2b5b4456b9542f 10,12,46,54-122
+  s_b593731043111b::t_b73c8eefe2f15a 123
+internal/whatsnew/unreleased/asanamux-commit-description.md
+  s_b593731043111b::t_2b5b4456b9542f 1-5
+packages/asanamux/internal/prs/prs.go
+  s_b593731043111b::t_2b5b4456b9542f 39-46,97-135,141-142
+go.sum
+  s_b593731043111b::t_711937452bd1cc 1-2,37-38,59-60,67-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "856be264fda923bfcf2047ce41a2e21798bbc3cd",
+  "prompts": {},
+  "sessions": {
+    "s_b593731043111b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28268-ec37-74d0-bb32-5fade216b2c8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

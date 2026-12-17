@@ -6,12 +6,14 @@ packages/asanamux/README.md
   s_2ecb19f4809a30::t_7de957c809103c 140
   s_2e17d83fce0dd9::t_450ac13ea84344 85
   s_a9c91129c82b7f::t_42b24c19488e8d 100,114-117
+  s_a9c91129c82b7f::t_eaec45eed55660 119,122
 packages/asanamux/internal/ui/model_test.go
   s_4baab72e83c96b::t_e7751fb723065e 145,160,165,171,175,189,192-194
   s_e23f9327efc1a0::t_b28a6c1d4346cf 160,188-189,193-194
   s_a9c91129c82b7f::t_d7fcc783d14593 95
 packages/asanamux/internal/config/config_test.go
   s_cf635ff39eaa8e::t_b78cb80c2148e7 207-208
+  s_a9c91129c82b7f::t_eaec45eed55660 201,205
 packages/asanamux/internal/ui/dialog_chat.go
   s_c6f1a76ff7d573::t_c746e55c8749cf 227
 packages/asanamux/internal/ui/model.go
@@ -19,6 +21,7 @@ packages/asanamux/internal/ui/model.go
   s_a9c91129c82b7f::t_7f4c1381bd314b 63,103,127-129,268,416-417,673,685
   s_a9c91129c82b7f::t_2d910e0884d254 48-57,59-62,65-67,102
   s_a9c91129c82b7f::t_d7fcc783d14593 64,162
+  s_a9c91129c82b7f::t_eaec45eed55660 58
 packages/asanamux/internal/ui/help.go
   s_a9c91129c82b7f::t_7f4c1381bd314b 34
 packages/asanamux/internal/ui/view.go
@@ -33,6 +36,7 @@ packages/asanamux/internal/steps/steps_test.go
   s_a9c91129c82b7f::t_d7fcc783d14593 55
 packages/asanamux/internal/config/config.go
   s_a9c91129c82b7f::t_7f4c1381bd314b 139
+  s_a9c91129c82b7f::t_eaec45eed55660 147
 packages/asanamux/internal/gitfacts/gitfacts_test.go
   s_a9c91129c82b7f::t_f4d441cad79713 162-173
 packages/asanamux/internal/tmux/tmux_integration_test.go
@@ -45,6 +49,7 @@ packages/asanamux/internal/ui/description.go
   s_a9c91129c82b7f::t_d7fcc783d14593 58,72-86,89
   s_a9c91129c82b7f::t_913c621ecffd1e 11,87-88,93-94,96-97,99-106,108-110
   s_a9c91129c82b7f::t_42b24c19488e8d 15,62,95,98,107,121,134,140,146,150
+  s_a9c91129c82b7f::t_71a48d463ee1fb 111,116,139,141
 packages/asanamux/internal/ui/chrome.go
   s_a9c91129c82b7f::t_42b24c19488e8d 170
 internal/whatsnew/unreleased/asanamux-commit-description.md
@@ -55,6 +60,7 @@ packages/asanamux/internal/ui/review_test.go
   s_a9c91129c82b7f::t_42b24c19488e8d 255-262
   s_a9c91129c82b7f::t_f4d441cad79713 204-207,209-211,218-220,223,251
   s_a9c91129c82b7f::t_2d910e0884d254 212-214,216,221-222,224,233-244,246,248-250,252-254
+  s_a9c91129c82b7f::t_71a48d463ee1fb 245,247
 packages/asanamux/internal/tmux/tmux.go
   s_a9c91129c82b7f::t_7f4c1381bd314b 305-307,309,314,320-321,323,328-344
   s_a9c91129c82b7f::t_d7fcc783d14593 53-54,235,248,252

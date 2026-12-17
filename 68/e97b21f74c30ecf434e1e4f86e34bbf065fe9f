@@ -13,6 +13,9 @@ packages/asanamux/internal/ui/model_test.go
   s_2e17d83fce0dd9::t_56440f8d574a9d 180-188,191-193,195-201,204,209-211,213,219-221
   s_7baaa0bb991f90::t_d70cbef185cd09 31-32,46-59,76,111-115,120-123,131,162-163,167,202-203,207-208,212,214,217-218,222,224,226,228,231-232,235-239,241,244-245,248-249,256,260-261,266-267
   s_7baaa0bb991f90::t_fab4dfe4d02539 164-166
+  s_7baaa0bb991f90::t_a926d0ac7bcd87 225,227,233-234,240
+  s_7baaa0bb991f90::t_5e7189fcbf9351 205,215,229,242,264
+  s_7baaa0bb991f90::t_39cc0a54b8b67a 190,206,216,230,243,247,265
 packages/asanamux/internal/config/config_test.go
   s_cf635ff39eaa8e::t_b78cb80c2148e7 207-208
 packages/asanamux/internal/ui/model.go
@@ -47,9 +50,12 @@ packages/asanamux/internal/ui/panes_test.go
   s_7baaa0bb991f90::t_e16f152a52f5fa 46-47,49-53,70-72,74-76,78-80
   s_7baaa0bb991f90::t_3df6907c7bd64e 33,48,81-88
   s_7baaa0bb991f90::t_9787cd41b7d374 1-32,38-45,54-62,66-69,73,77,89-93,96-100,102-123
+  s_7baaa0bb991f90::t_5e7189fcbf9351 94
+  s_7baaa0bb991f90::t_39cc0a54b8b67a 95,101
 internal/whatsnew/unreleased/asanamux-ticket-panes.md
   s_7baaa0bb991f90::t_68b094fac472a4 1-3
   s_7baaa0bb991f90::t_4f499dabd988fb 5
+  s_7baaa0bb991f90::t_39cc0a54b8b67a 4
 packages/asanamux/internal/tmux/tmux_test.go
   s_7baaa0bb991f90::t_ec869bce889526 60
 ---

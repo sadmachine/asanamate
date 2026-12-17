@@ -1,0 +1,628 @@
+// Package ui is the asanamux sidebar: the ticket list, its chats and steps,
+// and the keys that swap their panes into the work pane.
+package ui
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"os/exec"
+	"slices"
+	"strings"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/agentsrc"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/cmdrun"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/config"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/gitfacts"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/prs"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/state"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/tmux"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/workflow"
+)
+
+// Deps are the sidebar's collaborators.
+type Deps struct {
+	Cfg         config.Config
+	Store       state.Store
+	Tmux        tmux.Client
+	Run         cmdrun.Runner
+	Git         gitfacts.Git
+	Self        string // the asanamux executable
+	SidebarPane string // $TMUX_PANE of the sidebar
+	Now         func() time.Time
+}
+
+func (d Deps) profile(t state.Ticket) config.Profile {
+	if p, ok := d.Cfg.Profile(t.Profile); ok {
+		return p
+	}
+	return config.Default().Profiles[0]
+}
+
+// Model is the sidebar's Bubble Tea model.
+type Model struct {
+	deps     Deps
+	sym      symbolSet
+	st       state.State
+	views    map[string]workflow.View
+	repos    map[string][]gitfacts.Repo
+	agents   map[string]agentsrc.Row
+	prs      []prs.PR
+	panes    map[string]tmux.PaneInfo
+	rows     []Row
+	cursor   int
+	offset   int // first row drawn
+	expanded map[string]bool
+	filter   string            // shows only tickets whose title or ID holds it
+	shown    string            // pane in the work slot
+	summary  map[string]string // ticket ID -> parked summary pane
+	hunk     map[string]hunkPane
+	status   string // what the last action said
+	// refreshErr is the last refresh's first error, shown while status is
+	// empty and cleared by a refresh without errors.
+	refreshErr string
+	lastSlow   time.Time
+	width      int
+	height     int
+	dialog     dialog
+	zoomed     bool // the open dialog zoomed the sidebar
+	// lastCleanup is when the last cleanup check started.
+	lastCleanup time.Time
+	// One refresh and one step poll run at a time. refreshAgain runs a
+	// refresh asked for meanwhile; pollAgents carries a skipped agent check
+	// to the next poll. Only the timer numbered tickGen refreshes.
+	refreshing, refreshAgain bool
+	polling, pollAgents      bool
+	tickGen                  int
+	// reloading asks the caller to start a fresh sidebar once this one quits.
+	reloading bool
+	// spin is the working glyphs' animation frame; spinning while its timer runs.
+	spin     int
+	spinning bool
+	// selBg is the selected row's background, for a dark or light terminal.
+	selBg string
+	// chrome is the tmux status line and pane titles last set.
+	chrome chrome
+}
+
+var paneAlive = tmux.PaneInfo{Session: tmux.Park}
+
+func bgctx() context.Context { return context.Background() }
+
+type tickMsg struct{ gen int }
+
+type workPaneMsg struct{ pane string }
+
+type spinMsg struct{}
+
+// spinEvery is how often working glyphs move.
+const spinEvery = 150 * time.Millisecond
+
+// New returns a sidebar model; Init starts its refresh loop.
+func New(d Deps) *Model {
+	if d.Now == nil {
+		d.Now = time.Now
+	}
+	return &Model{deps: d, sym: configSymbols(d.Cfg), lastCleanup: d.Now(), views: map[string]workflow.View{}, expanded: map[string]bool{}, summary: map[string]string{}, hunk: map[string]hunkPane{},
+		panes: map[string]tmux.PaneInfo{}, agents: map[string]agentsrc.Row{}, width: 36, height: 40, selBg: selDark}
+}
+
+// Init finds the work pane and starts refreshing.
+func (m *Model) Init() tea.Cmd {
+	d := m.deps
+	findWork := func() tea.Msg {
+		panes, _ := d.Tmux.WindowPanes(context.Background(), d.SidebarPane)
+		for _, p := range panes {
+			if p != d.SidebarPane {
+				return workPaneMsg{p}
+			}
+		}
+		return workPaneMsg{}
+	}
+	return tea.Batch(findWork, m.refresh(), tea.RequestBackgroundColor)
+}
+
+// refresh reads a snapshot in the background; while one runs, it queues
+// another for when that one lands.
+func (m *Model) refresh() tea.Cmd {
+	if m.refreshing {
+		m.refreshAgain = true
+		return nil
+	}
+	m.refreshing = true
+	d, prev := m.deps, m.prs
+	slow := d.Now().Sub(m.lastSlow) >= slowRefresh
+	if slow {
+		m.lastSlow = d.Now()
+	}
+	return func() tea.Msg { return d.snapshot(context.Background(), slow, prev) }
+}
+
+// apply takes in a refresh's results and rebuilds the rows, keeping the
+// cursor on the same row.
+func (m *Model) apply(s snapshotMsg) {
+	m.st, m.repos, m.agents, m.prs = s.state, s.repos, s.agents, s.prs
+	if s.panes != nil {
+		m.panes = s.panes
+	}
+	m.refreshErr = ""
+	if len(s.errs) > 0 {
+		m.refreshErr = s.errs[0]
+	}
+	m.evaluate()
+}
+
+// evaluate recomputes every ticket's workflow view and the rows.
+func (m *Model) evaluate() {
+	for _, t := range m.st.Tickets {
+		m.views[t.ID] = workflow.Evaluate(m.deps.profile(t), t, workflow.Facts{Repos: m.repos[t.ID], PRs: m.prs, Agents: m.agents})
+	}
+	m.rebuild()
+}
+
+// rebuild lays the rows out again, keeping the cursor on the same row, else
+// on its ticket (a collapsed ticket's step), else at the same place (an
+// archived ticket's neighbor).
+func (m *Model) rebuild() {
+	var cur Row
+	old := m.cursor
+	if old < len(m.rows) {
+		cur = m.rows[old]
+	}
+	m.rows = BuildRows(m.matching(), m.views, m.expanded, m.repos)
+	for i, r := range m.rows {
+		if r.same(cur) {
+			m.cursor = i
+			return
+		}
+	}
+	for i, r := range m.rows {
+		if cur.TicketID != "" && r.Kind == TicketRow && r.TicketID == cur.TicketID {
+			m.cursor = i
+			return
+		}
+	}
+	m.cursor = max(0, min(old, len(m.rows)-1))
+	m.move(0)
+}
+
+// matching lists the tickets the filter lets through, all of them when it
+// is empty. It matches the title or ID, ignoring case.
+func (m *Model) matching() []state.Ticket {
+	if m.filter == "" {
+		return m.st.Tickets
+	}
+	f := strings.ToLower(m.filter)
+	var out []state.Ticket
+	for _, t := range m.st.Tickets {
+		if strings.Contains(strings.ToLower(t.Title), f) || strings.Contains(strings.ToLower(t.ID), f) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// move steps the cursor one row up (-1) or down (1), skipping group
+// headers; 0 moves it off a header onto the nearest row.
+func (m *Model) move(delta int) {
+	ok := func(i int) bool { return i >= 0 && i < len(m.rows) && selectable(m.rows[i]) }
+	if delta == 0 {
+		for i := m.cursor; i < len(m.rows); i++ {
+			if ok(i) {
+				m.cursor = i
+				return
+			}
+		}
+		for i := min(m.cursor, len(m.rows)-1); i >= 0; i-- {
+			if ok(i) {
+				m.cursor = i
+				return
+			}
+		}
+		return
+	}
+	for i := m.cursor + delta; i >= 0 && i < len(m.rows); i += delta {
+		if ok(i) {
+			m.cursor = i
+			return
+		}
+	}
+}
+
+// Update handles keys, refresh results, and the refresh timer, then brings
+// the tmux status line and pane titles up to date.
+func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	model, cmd := m.update(msg)
+	m.syncChrome()
+	return model, cmd
+}
+
+func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
+	case workPaneMsg:
+		if msg.pane != "" {
+			m.shown = msg.pane
+		}
+	case tea.BackgroundColorMsg:
+		if !msg.IsDark() {
+			m.selBg = selLight
+		}
+	case spinMsg:
+		m.spin++
+		m.spinning = false
+		return m, m.animate()
+	case snapshotMsg:
+		m.refreshing = false
+		m.apply(msg)
+		poll := tea.Batch(m.pollSteps(msg.slow), m.animate())
+		if m.refreshAgain {
+			m.refreshAgain = false
+			return m, tea.Batch(m.refresh(), poll)
+		}
+		m.tickGen++
+		gen := m.tickGen
+		return m, tea.Batch(tea.Tick(fastRefresh, func(time.Time) tea.Msg { return tickMsg{gen} }), poll)
+	case pollMsg:
+		m.polling = false
+		m.fail(msg.err)
+		for _, id := range msg.drafts {
+			if err := m.openTicket(id, true); err != nil {
+				m.status = "Draft saved. Cannot open ticket: " + err.Error()
+			}
+		}
+	case stepStartedMsg:
+		return m, m.stepStarted(msg)
+	case tickMsg:
+		if msg.gen != m.tickGen {
+			return m, nil
+		}
+		if m.deps.Now().Sub(m.lastCleanup) >= m.deps.Cfg.Cleanup.Interval.Duration && m.dialog == nil {
+			return m, tea.Batch(m.refresh(), m.findCleanup(false))
+		}
+		return m, m.refresh()
+	case cleanupFoundMsg:
+		m.cleanupFound(msg)
+	case cleanupDoneMsg:
+		if !m.fail(msg.err) {
+			m.status = fmt.Sprintf("removed %d worktrees; branches kept", msg.removed)
+		}
+		return m, m.refresh()
+	case archivedMsg:
+		return m, m.archived(msg)
+	case chatStartedMsg:
+		return m, m.chatStarted(msg)
+	case tea.PasteMsg:
+		if p, ok := m.dialog.(paster); ok {
+			p.paste(m, msg.Content)
+		}
+	case tea.KeyPressMsg:
+		if m.dialog != nil {
+			return m, m.dialog.handle(m, msg)
+		}
+		return m, m.key(msg.String())
+	}
+	return m, nil
+}
+
+// animate keeps the working glyphs moving while anything works.
+func (m *Model) animate() tea.Cmd {
+	if m.spinning || !m.anyWorking() {
+		return nil
+	}
+	m.spinning = true
+	return tea.Tick(spinEvery, func(time.Time) tea.Msg { return spinMsg{} })
+}
+
+// anyWorking reports whether a shown ticket has a working agent or a running
+// step.
+func (m *Model) anyWorking() bool {
+	for _, t := range m.st.Tickets {
+		if !t.Archived && m.views[t.ID].Group == workflow.Working {
+			return true
+		}
+	}
+	for _, a := range m.agents {
+		if a.State == agentsrc.Working {
+			return true
+		}
+	}
+	return false
+}
+
+// action returns the configured action bound to key.
+func (m *Model) action(key string) string {
+	for name, keys := range m.deps.Cfg.Keys {
+		if slices.Contains(keys, key) {
+			return name
+		}
+	}
+	return ""
+}
+
+func (m *Model) key(k string) tea.Cmd {
+	switch k {
+	case "up", "k":
+		m.move(-1)
+		return nil
+	case "down", "j":
+		m.move(1)
+		return nil
+	case "left", "h", "right", "l":
+		if r, ok := m.selected(); ok {
+			m.expanded[r.TicketID] = k == "right" || k == "l"
+			m.rebuild()
+		}
+		return nil
+	case "ctrl+c":
+		return tea.Quit
+	}
+	m.status = ""
+	switch m.action(k) {
+	case "top":
+		m.cursor = 0
+		m.move(0)
+	case "bottom":
+		m.cursor = max(0, len(m.rows)-1)
+		m.move(0)
+	case "filter":
+		m.openDialog(&filterDialog{text: textField{value: []rune(m.filter)}})
+	case "show":
+		if r, ok := m.selected(); ok {
+			return m.show(r)
+		}
+	case "ticket":
+		if r, ok := m.selected(); ok {
+			if err := m.openTicket(r.TicketID, false); err != nil {
+				m.openDialog(ticketError(err.Error()))
+			}
+		}
+	case "chat":
+		if r, ok := m.selected(); ok {
+			m.openChatDialog(r.TicketID)
+		}
+	case "review", "reviewed", "next_commit", "prev_commit", "note":
+		return m.reviewKey(m.action(k))
+	case "next":
+		if r, ok := m.selected(); ok {
+			return m.nextStep(r)
+		}
+	case "mark":
+		if r, ok := m.selected(); ok && r.Kind == StepRow {
+			sv, _, _ := m.stepView(r.TicketID, r.StepKey)
+			m.openDialog(&markDialog{ticketID: r.TicketID, key: r.StepKey, status: string(sv.Status)})
+		}
+	case "dismiss":
+		if r, ok := m.selected(); ok {
+			m.dismissDraft(r.TicketID)
+		}
+	case "archive":
+		if r, ok := m.selected(); ok {
+			m.openArchiveDialog(r.TicketID)
+		}
+	case "cleanup":
+		return m.findCleanup(true)
+	case "help":
+		m.openHelp()
+	case "reload":
+		return m.reload()
+	case "quit":
+		m.fail(m.deps.Tmux.Detach(context.Background()))
+	}
+	return nil
+}
+
+// reload quits so the caller can start the sidebar again on the asanamux
+// binary and config now on disk, once `asanamux check` passes with them.
+// Summary panes restart on the new binary too; chats, steps, and Hunk
+// windows keep running.
+func (m *Model) reload() tea.Cmd {
+	ctx := context.Background()
+	r, err := m.deps.Run.Run(ctx, cmdrun.Cmd{Argv: []string{m.deps.Self, "check"}})
+	if err == nil && r.ExitCode != 0 {
+		err = errors.New(cmp.Or(strings.TrimSpace(r.Stderr), "asanamux check failed"))
+	}
+	if err != nil {
+		m.status = "Cannot reload: " + err.Error()
+		return nil
+	}
+	m.syncPanes()
+	for pane, info := range m.panes {
+		switch {
+		case !info.Summary:
+		case pane != m.shown:
+			_ = m.deps.Tmux.Kill(ctx, pane)
+		default:
+			argv := []string{m.deps.Self, "summary"}
+			for id, p := range m.summary {
+				if p == pane {
+					argv = append(argv, id)
+				}
+			}
+			_ = m.deps.Tmux.Respawn(ctx, pane, tmux.PaneSpec{Argv: argv})
+		}
+	}
+	m.reloading = true
+	return tea.Quit
+}
+
+// Reloading reports whether the sidebar quit to be started again.
+func (m *Model) Reloading() bool { return m.reloading }
+
+func (m *Model) openTicket(id string, comment bool) error {
+	bin, err := exec.LookPath("asanamate")
+	switch {
+	case err != nil:
+		return errors.New("Install asanamate and make sure it is on PATH.")
+	case id == "" || strings.Trim(id, "0123456789") != "":
+		return errors.New("Asanamate needs a numeric Asana ticket ID.")
+	case m.shown == "":
+		return errors.New("Open a work pane with Enter first.")
+	default:
+		argv := []string{bin, "read"}
+		if comment {
+			argv = append(argv, "--comment")
+		}
+		pane, err := m.deps.Tmux.Split(bgctx(), m.shown, 0, tmux.PaneSpec{Argv: append(argv, id)})
+		if err == nil {
+			title := " " + titleText(strings.TrimPrefix(shortID(id), "·")) + tt("fg=colour8", " › ") + "ticket "
+			_ = m.deps.Tmux.SetOptions(bgctx(), tmux.Option{Flags: "-p", Target: pane, Name: titleOption, Value: title})
+		}
+		return err
+	}
+}
+
+func (m *Model) selected() (Row, bool) {
+	if m.cursor < len(m.rows) && selectable(m.rows[m.cursor]) {
+		return m.rows[m.cursor], true
+	}
+	return Row{}, false
+}
+
+func (m *Model) fail(err error) bool {
+	if err != nil {
+		m.status = err.Error()
+		return true
+	}
+	return false
+}
+
+func (m *Model) ticket(id string) *state.Ticket { return m.st.Ticket(id) }
+
+func (m *Model) chat(t *state.Ticket, id string) *state.Chat {
+	for i := range t.Chats {
+		if t.Chats[i].ID == id {
+			return &t.Chats[i]
+		}
+	}
+	return nil
+}
+
+func (m *Model) alive(pane string) bool {
+	info, ok := m.panes[pane]
+	return pane != "" && ok && !info.Dead
+}
+
+// show swaps the row's pane into the work slot and focuses it: a live chat's
+// own pane, else the ticket's summary pane, which keeps focus here. A commit opens in Hunk, and a
+// stopped chat that can resume is resumed.
+func (m *Model) show(r Row) tea.Cmd {
+	t := m.ticket(r.TicketID)
+	if t == nil {
+		return nil
+	}
+	m.syncPanes()
+	if r.Kind == CommitRow {
+		m.openCommit(r.TicketID, r.SHA)
+		m.focus(m.hunk[r.TicketID].pane)
+		return nil
+	}
+	if r.Kind == StepRow {
+		if cmd, handled := m.showStep(r); handled {
+			return cmd
+		}
+	}
+	if r.Kind == TicketRow {
+		if id := m.attention(t).chat; id != "" {
+			r = Row{Kind: ChatRow, TicketID: t.ID, ChatID: id}
+		}
+	}
+	if r.Kind == ChatRow {
+		if c := m.chat(t, r.ChatID); c != nil {
+			if m.alive(c.Pane) {
+				m.showFocused(c.Pane)
+				return nil
+			} else if m.resumable(*c) {
+				return m.resumeChat(t.ID, c.ID)
+			}
+		}
+	}
+	// The summary takes no keys, so focus stays here, where its keys work.
+	if target := m.summaryPane(t.ID); target != "" {
+		m.display(target)
+	}
+	return nil
+}
+
+// showFocused displays pane and moves focus to it, so the user can work in
+// it straight away.
+func (m *Model) showFocused(pane string) {
+	m.display(pane)
+	m.focus(pane)
+}
+
+// focus moves tmux focus to pane when it is in the work slot.
+func (m *Model) focus(pane string) {
+	if pane != "" && m.shown == pane {
+		m.fail(m.deps.Tmux.Focus(context.Background(), pane))
+	}
+}
+
+func (m *Model) resumable(c state.Chat) bool {
+	return c.SessionID != "" && len(m.deps.Cfg.Agent.Providers[c.Provider].Resume) > 0
+}
+
+func (m *Model) summaryPane(id string) string {
+	if p := m.summary[id]; m.alive(p) {
+		return p
+	}
+	home := ""
+	if t := m.ticket(id); t != nil {
+		home = t.Repo
+	}
+	ctx := context.Background()
+	p, err := m.deps.Tmux.NewParkedPane(ctx, tmux.PaneSpec{Dir: home, Argv: []string{m.deps.Self, "summary", id}})
+	if m.fail(err) {
+		return ""
+	}
+	m.summary[id] = p
+	m.panes[p] = tmux.PaneInfo{Session: tmux.Park, Summary: true}
+	m.fail(m.deps.Tmux.MarkSummary(ctx, p))
+	return p
+}
+
+// syncPanes reads pane liveness now: the last refresh may not have landed
+// yet (startup) or may be stale (a pane closed since).
+func (m *Model) syncPanes() {
+	if panes, err := m.deps.Tmux.Panes(context.Background()); err == nil {
+		m.panes = panes
+	}
+}
+
+// display swaps pane into the work slot, recreating the slot when its pane
+// is gone (tmux restarted, or the pane was killed). A summary swapped out is
+// closed, since it would keep reading git while parked.
+func (m *Model) display(pane string) {
+	if pane == m.shown {
+		return
+	}
+	ctx := context.Background()
+	m.syncPanes()
+	if _, ok := m.panes[m.shown]; !ok || m.shown == "" {
+		slot, err := m.deps.Tmux.Split(ctx, m.deps.SidebarPane, m.deps.Cfg.Sidebar.Width, tmux.PaneSpec{Argv: []string{m.deps.Self, "summary"}})
+		if m.fail(err) {
+			return
+		}
+		m.shown = slot
+		m.panes[slot] = tmux.PaneInfo{Session: tmux.Main, Summary: true}
+		m.fail(m.deps.Tmux.MarkSummary(ctx, slot))
+	}
+	if m.fail(m.deps.Tmux.Swap(ctx, m.shown, pane)) {
+		return
+	}
+	old := m.shown
+	m.shown = pane
+	if m.panes[old].Summary {
+		_ = m.deps.Tmux.Kill(ctx, old)
+	}
+	for id, p := range m.summary {
+		if p == old {
+			delete(m.summary, id)
+		}
+	}
+}

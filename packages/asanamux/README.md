@@ -1,0 +1,219 @@
+# asanamux
+
+asanamux runs tickets through a coding-agent workflow inside tmux. It
+keeps one list of the tickets handed to it, the agent chats under each
+ticket, and the stage each ticket is at, from the first chat through a
+commit-by-commit review in [Hunk](https://github.com/modem-dev/hunk) to
+merge requests and cleanup.
+
+It lives in the asanamate repository but is its own Go module. It talks
+to ticket trackers, agents, and GitLab through the
+commands in its config, so any ticket tracker or agent tool that speaks
+those contracts works.
+
+## Requirements
+
+- tmux 3.2 or later
+- git
+- asanamate on `PATH` for `T` and draft review (`read --comment`)
+- Hunk 0.25 or later, for review
+- the agent CLIs you configure (Claude Code, Codex, ...)
+
+## Install
+
+asanamux is its own Go module, so install it from its directory:
+
+```sh
+cd packages/asanamux && go install ./cmd/asanamux
+```
+
+Copy [examples/config.toml](examples/config.toml) to
+`~/.config/asanamux/config.toml` and adjust it.
+
+## Use
+
+```sh
+asanamux add --id 3141 --title "Fix nav overflow" --branch update/3141-nav \
+  --repo ~/Sites/ops/ficpa --url https://app.asana.com/... --context-file ticket.md
+asanamux            # open (or attach to) the asanamux tmux session
+```
+
+`asanamux add` hands a ticket over, or updates one already handed over.
+From asanamate, an action does it for the selected ticket:
+
+```toml
+# ~/.config/asanamate/actions/asanamux.toml
+name = "Hand to asanamux"
+key = "m"
+mode = "background"
+repo = true
+command = 'asanamux add --id "$ASANAMATE_GID" --title "$ASANAMATE_TITLE" --url "$ASANAMATE_URL" --branch "$ASANAMATE_BRANCH" --repo "$ASANAMATE_REPO" --context-file "$ASANAMATE_TICKET_MD"'
+```
+
+The `asanamux` session has the sidebar on the left and the work pane on
+the right. Every chat, Hunk window, and step runs in its own pane, parked
+in a hidden `asanamux-park` session; selecting a row swaps its pane into
+the work pane, so nothing restarts when you switch tickets.
+
+asanamux styles its own session: each pane's top border names what it
+shows, such as `3141 Fix nav overflow › fix › claude working`, and the
+status line shows the mode, where the cursor is, how many tickets need
+you, and the keys for the selected row. Press `M-s` (`sidebar.focus_key`)
+in any asanamux pane to return to the sidebar; in other sessions the key
+passes through.
+
+A ticket with nothing of its own to show opens its summary card: its
+steps left to right, what to do next and the sidebar key for it, and
+cards for its repos, commits and their review, handoff note, chats, merge
+requests, and ticket details. With no ticket selected, the work pane
+welcomes you with a check of the tools asanamux runs.
+
+After `go install` or a config edit, press `R` to reload. The sidebar
+checks that the new binary loads your config, then restarts itself and the
+ticket summaries on it. Chats, steps, and Hunk windows keep running. When
+the check fails, the sidebar stays and shows the error.
+
+The sidebar groups tickets into **Needs you** (an agent waiting, a step
+ready or failed, a draft waiting, or done but unpushed), **Working**, and
+**Done**. Each ticket that is not done takes two lines: its title and the
+last four digits of its ID, then a bar with one cell per step and why the
+ticket is where it is, such as `claude idle` or `comment draft ready`,
+with the key that answers it. An expanded ticket lists its steps as a
+tree; each chat sits under the step named after its kind, other chats
+follow under `chats`, and an open review lists its commits, the next one
+to read marked.
+
+| Key | Action |
+| --- | --- |
+| `↑`/`↓`, `j`/`k` | move |
+| `←`/`→`, `h`/`l` | collapse or expand a ticket |
+| `g` / `G` | first or last row |
+| `/` | filter tickets by title or ID as you type; `enter` keeps the filter, shown in the status line, and `esc` clears it |
+| `enter` | show the row and focus it: a chat, a commit in Hunk, a running step, or a step's newest chat; on a ticket, the waiting or idle chat it needs you for, else the ticket summary, which keeps focus in the sidebar; resumes a stopped chat; never runs a step |
+| `T` | open the selected row's ticket beside the work pane with `asanamate read <id>` (requires a numeric Asana ID) |
+| `c` | start a chat: fix (in the ticket worktree) or explore (in the repo, no branch); the form says what the prompt is built from, and its extra context takes pasted text, line breaks kept |
+| `n` | run the selected step when it is ready, else the ticket's next ready step |
+| `x` | mark the selected step done, skipped, or back to computed |
+| `r` | review: open the first unreviewed commit |
+| `space` | mark the selected commit reviewed |
+| `]` / `[` | next or previous commit |
+| `N` | paste a review note about what Hunk shows into the fix chat, without sending it; the note box opens at the sidebar's foot so Hunk stays in sight |
+| `d` | dismiss the ticket's draft badge |
+| `K` | look for merged worktrees to remove now |
+| `A` | archive the ticket after you confirm; closes its chats and steps and removes its worktree when clean and merged |
+| `R` | reload: restart the sidebar on the installed `asanamux` and config; chats, steps, and Hunk keep running |
+| `?` | list every key by group, dimming those that do not work on the selected row, with a legend of the sidebar's glyphs |
+| `q` | detach |
+
+Press `c` and tab to **Agent effort** for `claude` or `codex`. Use the arrow
+keys (`←`/`→`) or space to choose **low**, **medium**, or **high**. New chats
+start at medium until you choose a level, then remember your last choice.
+Resuming a chat keeps its own effort level.
+
+Change keys in `[keys]`, by action name: `top`, `bottom`, `filter`, `show`, `ticket`, `chat`, `next`, `mark`,
+`review`, `reviewed`, `next_commit`, `prev_commit`, `note`, `dismiss`,
+`cleanup`, `archive`, `reload`, `help`, `quit`. The status line and the `?` list show
+the keys you set. Each key serves one action; a key you gave another
+action before `ticket`, `top`, `bottom`, or `filter` existed stays yours, and
+that action loses its default key, and the arrows, `h`, `j`,
+`k`, `l`, and `ctrl+c` stay reserved for moving around.
+
+## Workflow
+
+A ticket follows the steps of the first profile whose `match` command
+exits 0 in its repo. Step types:
+
+| Type | What it does | Done when |
+| --- | --- | --- |
+| `chat` | an agent works on the ticket; `prompt` is added to every chat of the same name, such as `fix` | you mark it with `x` |
+| `review` | lists every commit across the touched repos for Hunk | every commit is reviewed |
+| `agent` | sends `prompt` to the newest fix chat (or starts one) and presses Enter | `check` exits 0 (checked every minute) |
+| `command` | runs `run` in its own pane in the worktree | the pane exits 0 |
+| `draft` | asks the agent to write a comment to a file, then saves it with `comment.draft` and opens the ticket beside the work pane with the draft focused for review | the draft is saved |
+| `mr` | asks for a target (first is default), runs `create` in each touched repo | the provider reports every created request closed or merged |
+| `check` | runs `check` immediately in the background, then once per minute while waiting | exit 0 completes, 1 waits, any other exit fails |
+
+Asanamux sends prompts verbatim after expanding placeholders. For profiles
+shared by Claude Code and Codex, name skills in plain language, such as
+`Use the fuse-dev-push skill to push this ticket branch to dev.` Codex
+reserves leading slash commands for its own commands.
+
+Steps run only when you trigger them, unless `auto = true`. Review opens
+once the ticket has commits and reopens when new commits arrive; `mr`
+opens once every touched repo is pushed. Other steps open when the steps
+before them are done or skipped, or after the step named in `after`.
+
+Print the merge request URL on the last line of `create` output. Every
+minute, asanamux matches those URLs against `pull_requests.commands`.
+Open, draft, and missing requests keep the step running.
+
+A `check` step runs without a pane or agent. It has a one-minute timeout.
+Press `n` to retry a failed check. Use an executable or explicitly invoke
+a shell. For example, to wait for two branch tips to have identical trees
+in the ticket worktree, add this to a profile:
+
+```toml
+[[profiles.steps]]
+type = "check"
+name = "same contents"
+check = ["git", "diff", "--quiet", "origin/main", "{branch}", "--"]
+```
+
+For merge verification, copy the Fuse `release` step from the
+[example config](examples/config.toml). It uses `after = "mr"` and
+`auto = true`. A check following an MR gets both currently touched repos
+and repos from the saved MR links in `ASANAMUX_REPOS`. The script fetches
+the target branch and checks ancestry in each repo, even after the branch
+disappears from the ahead list. A merge into `next` alone leaves it
+running. Reopening an MR resets its dependent checks.
+
+Touched repos are the ticket worktree and each `repos` pattern under it
+that has commits on the ticket branch ahead of `base`. `labels` name the
+change from those repos, shown on the ticket and available to prompts as
+`{labels}`.
+
+Every `cleanup.interval`, asanamux offers to remove worktrees that are
+clean and merged into `cleanup.merged_into` in every touched repo. A merged
+request also counts for squash merges unless a `check` depends on that MR.
+In that case cleanup requires confirmed closure, completed or skipped
+checks, and Git ancestry. A fresh worktree without commits is never
+offered. Cleanup never deletes branches.
+
+## Config
+
+`$XDG_CONFIG_HOME/asanamux/config.toml` (default `~/.config`). Commands
+are argv arrays, run without a shell. `{id}`, `{branch}`, `{target}`,
+`{repo}`, `{path}`, `{session_id}`, and `{labels}` are replaced in each
+element, and a leading `~/` becomes your home directory.
+
+| Key | Purpose |
+| --- | --- |
+| `ticket.show` | print the ticket's text and comments as Markdown |
+| `comment.draft` | save a comment draft from Markdown on stdin; fail when one exists |
+| `comment.draft_exists` | exit 0 while a draft waits, 1 when not (optional) |
+| `agents.command`, `agents.states` | list running agents in [asanamate's agent source format](../../docs/extensions.md#agent-sources) |
+| `pull_requests.commands` | look up merge requests with [asanamate's pull request protocol](../../docs/extensions.md#pull-requests) |
+| `agent.providers.<name>.command` | start the agent; the prompt is its last argument |
+| `agent.providers.<name>.resume` | resume a chat by `{session_id}` |
+| `agent.providers.<name>.session_arg` | arguments that set the session id at start |
+| `workspace.create` | create or find the ticket worktree and print its path last; gets `ASANAMUX_REPO` and `ASANAMUX_BRANCH` |
+| `workspace.remove` | remove a worktree (default `git -C {repo} worktree remove {path}`) |
+| `cleanup.interval`, `cleanup.merged_into` | how often to look for merged worktrees, and the ref they must be merged into |
+| `symbols` | `nerd` (needs a [Nerd Font](https://www.nerdfonts.com)), `unicode`, or `ascii` glyphs, as in asanamate; default `unicode` on a UTF-8 locale, else `ascii` |
+| `sidebar.width` | sidebar columns (default 36) |
+| `sidebar.focus_key` | tmux key that returns to the sidebar from any asanamux pane (default `M-s`; `""` binds none) |
+| `keys.<action>` | keys for an action |
+| `[[profiles]]` | `name`, `match`, `base`, `repos`, `env`, `prompt`, `labels`, `options`, `steps` |
+
+Agent panes get `ASANAMUX_TICKET_ID`, `ASANAMUX_BRANCH`,
+`ASANAMUX_WORKTREE`, `ASANAMUX_HANDOFF_FILE` (where an agent writes a
+handoff note for later chats), and the profile's `env`. Step commands get
+those plus `ASANAMUX_REPOS` (one path per line), `ASANAMUX_LABELS`, and,
+for `mr`, `ASANAMUX_TARGET`.
+
+## State
+
+`$XDG_STATE_HOME/asanamux/` (default `~/.local/state`): `state.json`
+with tickets, chats, steps, and reviewed commits, plus each ticket's
+prompts, context, handoff note, and draft under `tickets/<id>/`. Files
+are private to you.

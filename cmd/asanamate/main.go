@@ -55,7 +55,7 @@ const usage = `usage:
                                                    print tickets (default filter: list.default_view.filter;
                                                    tsv: gid, section, due, title, url)
   asanamate show [--format md|json] <gid>          print one ticket
-  asanamate read [--exit-on-action] <gid>          open one ticket's reader, without the list
+  asanamate read [--exit-on-action] [--comment] <gid>     open one ticket, optionally composing a comment
   asanamate setup                                  create the config file
   asanamate extensions [<id>]                      list extensions or show setup and contract guides
   asanamate extensions check <id>                  run documented local extension checks
@@ -71,6 +71,9 @@ const usage = `usage:
                                                    replace a description ("-" reads stdin; "" clears it)
   asanamate batch   [--yes] <gid> <changes-json | ->
                                                    validate and submit several task edits
+  asanamate draft <gid> <text | ->                save a comment draft without posting it ("-" reads
+                                                   stdin); refuses when the task already has a draft
+  asanamate draft --exists <gid>                  exit 0 when a comment draft is saved, 1 when not
   asanamate edit-comment [--yes] <comment-gid> <text | ->
                                                    replace a comment's text ("-" reads stdin)
   asanamate delete-comment [--yes] <comment-gid>  permanently delete a comment
@@ -148,6 +151,8 @@ func run(args []string) int {
 		err = runConversations(args[1:], os.Stdout)
 	case "conversation":
 		err = runConversation(args[1:])
+	case "draft":
+		return runDraftCommand(args[1:])
 	default:
 		if name != "" && !strings.HasPrefix(name, "-") {
 			fmt.Fprint(os.Stderr, usage)
@@ -478,6 +483,7 @@ func runTUI(args []string) error {
 // runRead opens one ticket's reader full screen, without the list.
 func runRead(args []string) error {
 	fs := flag.NewFlagSet("read", flag.ContinueOnError)
+	comment := fs.Bool("comment", false, "open the comment editor with any saved draft")
 	exitOnAction := fs.Bool("exit-on-action", false, "quit before running background actions, as exit mode does")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -489,7 +495,7 @@ func runRead(args []string) error {
 	if !asana.ValidGID(gid) {
 		return fmt.Errorf("task gid must be numeric, got %q", gid)
 	}
-	return startTUI(tui.Deps{Ticket: gid, ExitOnAction: *exitOnAction})
+	return startTUI(tui.Deps{Ticket: gid, OpenComment: *comment, ExitOnAction: *exitOnAction})
 }
 
 // startTUI fills in d's config, state, and services, runs the TUI, then runs

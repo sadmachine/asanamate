@@ -1,0 +1,52 @@
+internal/whatsnew/unreleased/asanamux-finish-chat.md
+  s_b593731043111b::t_165c9b84495df7 1-5
+packages/asanamux/README.md
+  s_b593731043111b::t_165c9b84495df7 98
+  s_b593731043111b::t_c7cc74559b3ee2 100
+packages/asana-sessions/npm-shrinkwrap.json
+  s_b593731043111b::t_165c9b84495df7 12,22-24,30-37,46-48,59-61,72-74,88-90,104-106,120-122,136-138,149-151
+internal/whatsnew/unreleased/asanamux-ticket-reader.md
+  s_b593731043111b::t_2d319580859528 4-6
+packages/asanamux/internal/tmux/tmux.go
+  s_b593731043111b::t_165c9b84495df7 306,311,317,319
+  s_b593731043111b::t_2d319580859528 302-305,307-310,315-316,318,320-322
+packages/asanamux/internal/ui/model.go
+  s_b593731043111b::t_165c9b84495df7 62,102-105,126,128-131,134,172,177-180,253-254,256-259,270,510-518,535-536,544-545
+  s_b593731043111b::t_2d319580859528 260,411-418,499-509,519-520,528-534,537-543,546-547,550-556
+packages/asanamux/internal/tmux/tmux_test.go
+  s_b593731043111b::t_165c9b84495df7 171,173,176
+packages/asanamux/internal/ui/help.go
+  s_b593731043111b::t_2d319580859528 24
+go.mod
+  s_b593731043111b::t_165c9b84495df7 8,38,41
+packages/asana-sessions/package.json
+  s_b593731043111b::t_165c9b84495df7 27
+packages/asanamux/internal/ui/model_test.go
+  s_b593731043111b::t_2d319580859528 30,57-59,61-71,179-180,186-187,199,204,210,214-216,218,228,232-235,245,256-259
+  s_b593731043111b::t_165c9b84495df7 60,188-198,200-203,205-209,211-213,217,219-227,229-230,246-247
+  s_b593731043111b::t_6edc39bae3e268 231,248
+packages/asanamux/internal/ui/steps.go
+  s_b593731043111b::t_165c9b84495df7 6,72,177,193-194,196-198,214-263
+  s_b593731043111b::t_0c3aba08a59ce8 264
+packages/asanamux/internal/ui/steps_test.go
+  s_b593731043111b::t_165c9b84495df7 10,12,46,54-122
+  s_b593731043111b::t_60edb26c6e34de 123
+go.sum
+  s_b593731043111b::t_702f363850301d 1-2,37-38,59-60,67-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "962d0e5dbde6707affd8938908c1f571ccb53f52",
+  "prompts": {},
+  "sessions": {
+    "s_b593731043111b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28268-ec37-74d0-bb32-5fade216b2c8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

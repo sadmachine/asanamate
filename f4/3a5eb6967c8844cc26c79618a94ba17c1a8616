@@ -1,0 +1,26 @@
+internal/tui/picker.go
+  s_2c4a511e57ae75::t_67a288e9aa8117 67,531-533
+internal/tui/edit_test.go
+  s_2c4a511e57ae75::t_724036b0aa0b5d 191
+  s_2c4a511e57ae75::t_6904df13e182cd 190,194-196,199-201,205-207
+internal/tui/model.go
+  s_2c4a511e57ae75::t_3aed30b9522a4d 858-859
+  s_2c4a511e57ae75::t_ce39ce10dfca44 1421
+  s_2c4a511e57ae75::t_621ffaace956d6 877-890
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f43a5eb6967c8844cc26c79618a94ba17c1a8616",
+  "prompts": {},
+  "sessions": {
+    "s_2c4a511e57ae75": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4c20d4f5-0c0a-4bd3-8d27-3fe5cc0e97a2",
+        "model": "unknown"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

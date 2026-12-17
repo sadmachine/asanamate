@@ -73,7 +73,7 @@ func list(ctx context.Context, hostname, path string) ([]prhost.Candidate, error
 	for i, m := range mrs {
 		candidates[i] = prhost.Candidate{Body: m.Description, PullRequest: pullrequests.PullRequest{
 			URL: m.WebURL, Number: m.IID, Ref: "!" + strconv.Itoa(m.IID), Title: m.Title, State: state(m),
-			Checks: pipeline(m), Review: reviews[m.DetailedMergeStatus], Author: m.Author.Username,
+			MergeStatus: mergeStatus(m), Checks: pipeline(m), Review: reviews[m.DetailedMergeStatus], Author: m.Author.Username,
 			UpdatedAt: m.UpdatedAt, Branch: m.SourceBranch,
 		}}
 	}
@@ -91,6 +91,7 @@ func detail(ctx context.Context, hostname, path string, c *prhost.Candidate) err
 	if err := json.Unmarshal(out, &m); err != nil {
 		return fmt.Errorf("reading glab api: %w", err)
 	}
+	c.MergeStatus = mergeStatus(m)
 	c.Checks, c.Review = pipeline(m), reviews[m.DetailedMergeStatus]
 	return nil
 }
@@ -115,6 +116,17 @@ var reviews = map[string]string{
 	"not_approved":      pullrequests.ReviewPending,
 }
 
+// mergeStatus covers automated work independent of the head pipeline.
+func mergeStatus(m mr) string {
+	switch m.DetailedMergeStatus {
+	case "unchecked", "checking", "preparing", "approvals_syncing", "ci_still_running", "security_policy_pipeline_check":
+		return "checking"
+	case "conflict":
+		return "conflict"
+	}
+	return ""
+}
+
 // pipeline maps the head pipeline's status to checks; "" without one.
 func pipeline(m mr) string {
 	if m.HeadPipeline == nil {
@@ -123,7 +135,7 @@ func pipeline(m mr) string {
 	switch m.HeadPipeline.Status {
 	case "success":
 		return pullrequests.ChecksPassing
-	case "failed":
+	case "failed", "canceled":
 		return pullrequests.ChecksFailing
 	case "created", "waiting_for_resource", "preparing", "pending", "running", "scheduled":
 		return pullrequests.ChecksPending

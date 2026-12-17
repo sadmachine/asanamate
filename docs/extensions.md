@@ -1083,6 +1083,7 @@ existing providers could not ignore.
 | `number` | optional: shown as `#42` |
 | `ref` | optional: the display reference, such as `!42` for a GitLab merge request; overrides `number` |
 | `checks` | optional: `passing`, `failing`, `pending`, or empty for none or unknown |
+| `merge_status` | optional, `checking` while evaluating mergeability or `conflict` for merge conflicts |
 | `review` | optional: `approved`, `changes` (changes requested), `pending` (a review is required and none is given), or empty |
 | `author`, `updated_at` | optional: the author's login, and an RFC 3339 time |
 | `repo`, `branch` | optional: the repo path and branch where you found it |

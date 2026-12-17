@@ -17,7 +17,10 @@ type stepStartedMsg struct {
 	err  error
 }
 
-type pollMsg struct{ err error }
+type pollMsg struct {
+	drafts []string
+	err    error
+}
 
 func (m *Model) stepRunner() steps.Runner {
 	return steps.Runner{Cfg: m.deps.Cfg, Store: m.deps.Store, Tmux: m.deps.Tmux, Run: m.deps.Run, Git: m.deps.Git, Chats: m.starter()}
@@ -37,8 +40,15 @@ func (m *Model) stepView(ticketID, key string) (workflow.StepView, config.Step, 
 	return workflow.StepView{}, config.Step{}, false
 }
 
-// nextStep runs the ticket's first step that is ready.
-func (m *Model) nextStep(ticketID string) tea.Cmd {
+// nextStep runs the step on row r when it is ready, else the ticket's first
+// ready step.
+func (m *Model) nextStep(r Row) tea.Cmd {
+	ticketID := r.TicketID
+	if r.Kind == StepRow {
+		if sv, _, ok := m.stepView(ticketID, r.StepKey); ok && (sv.Status == workflow.Available || sv.Status == workflow.Failed) {
+			return m.runStep(ticketID, r.StepKey)
+		}
+	}
 	for _, s := range m.views[ticketID].Steps {
 		if s.Hidden || s.Status != workflow.Available && s.Status != workflow.Failed {
 			continue
@@ -92,10 +102,10 @@ func (m *Model) stepStarted(msg stepStartedMsg) tea.Cmd {
 }
 
 // showStep shows a running command's pane, else the step's newest chat,
-// starts a ready step, or falls back to the summary.
+// or falls back to the summary. It never starts a step: that is the next
+// action's job.
 func (m *Model) showStep(r Row) (tea.Cmd, bool) {
-	sv, _, ok := m.stepView(r.TicketID, r.StepKey)
-	if !ok {
+	if _, _, ok := m.stepView(r.TicketID, r.StepKey); !ok {
 		return nil, false
 	}
 	t := m.ticket(r.TicketID)
@@ -108,18 +118,15 @@ func (m *Model) showStep(r Row) (tea.Cmd, bool) {
 			return m.show(Row{Kind: ChatRow, TicketID: r.TicketID, ChatID: t.Chats[i].ID}), true
 		}
 	}
-	if sv.Status == workflow.Available || sv.Status == workflow.Failed {
-		return m.runStep(r.TicketID, r.StepKey), true
-	}
 	return nil, false
 }
 
 // pollSteps finishes running steps and starts auto steps in the background.
 // While a poll runs it starts none, so an auto step never starts twice.
-func (m *Model) pollSteps(checkAgents bool) tea.Cmd {
-	checkAgents = checkAgents || m.pollAgents
+func (m *Model) pollSteps(slow bool) tea.Cmd {
+	slow = slow || m.pollAgents
 	if m.polling {
-		m.pollAgents = checkAgents
+		m.pollAgents = slow
 		return nil
 	}
 	var ids []string
@@ -130,7 +137,11 @@ func (m *Model) pollSteps(checkAgents bool) tea.Cmd {
 		p := m.deps.profile(t)
 		need := false
 		for _, s := range p.Steps {
-			need = need || s.Auto || t.Steps[s.Key()].Status == state.StatusRunning
+			cur := t.Steps[s.Key()]
+			if s.Auto || cur.Status == state.StatusRunning || slow && cur.Closed {
+				need = true
+				break
+			}
 		}
 		if need {
 			ids = append(ids, t.ID)
@@ -141,14 +152,19 @@ func (m *Model) pollSteps(checkAgents bool) tea.Cmd {
 	}
 	m.polling, m.pollAgents = true, false
 	r, panes, repos := m.stepRunner(), maps.Clone(m.panes), maps.Clone(m.repos)
+	r.PRs = m.prs
 	return func() tea.Msg {
-		var err error
+		var msg pollMsg
 		for _, id := range ids {
-			if e := r.Poll(context.Background(), id, panes, repos[id], checkAgents); e != nil {
-				err = e
+			saved, err := r.Poll(context.Background(), id, panes, repos[id], slow)
+			if saved {
+				msg.drafts = append(msg.drafts, id)
+			}
+			if err != nil {
+				msg.err = err
 			}
 		}
-		return pollMsg{err}
+		return msg
 	}
 }
 
@@ -188,7 +204,7 @@ func (m *Model) dismissDraft(ticketID string) {
 }
 
 // markDialog marks a step done or skipped, or clears its stored status.
-type markDialog struct{ ticketID, key string }
+type markDialog struct{ ticketID, key, status string }
 
 func (d *markDialog) handle(m *Model, msg tea.KeyPressMsg) tea.Cmd {
 	status, ok := map[string]string{"d": state.StatusDone, "s": state.StatusSkipped, "c": ""}[msg.String()]
@@ -201,6 +217,9 @@ func (d *markDialog) handle(m *Model, msg tea.KeyPressMsg) tea.Cmd {
 	return nil
 }
 
-func (d *markDialog) render(int, symbolSet) string {
-	return accent.Render("Mark "+d.key) + "\n\n" + muted.Render("d done  s skip  c clear  esc cancel")
+func (d *markDialog) title() string { return "Mark " + d.key }
+
+func (d *markDialog) render(width int, sym symbolSet) string {
+	now := "Now " + d.status + "."
+	return muted.Render(now) + "\n\n" + keyHints(sym, "d", "done", "s", "skip", "c", "let asanamux decide", "esc", "cancel")
 }

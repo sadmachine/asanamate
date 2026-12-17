@@ -18,6 +18,7 @@ import (
 type State struct {
 	Version      int      `json:"version"`
 	LastProvider string   `json:"last_provider,omitempty"`
+	LastEffort   string   `json:"last_effort,omitempty"`
 	Tickets      []Ticket `json:"tickets"`
 }
 
@@ -44,6 +45,7 @@ type Chat struct {
 	ID        string          `json:"id"`
 	Kind      string          `json:"kind"` // KindExplore or KindFix
 	Provider  string          `json:"provider"`
+	Effort    string          `json:"effort,omitempty"`
 	Pane      string          `json:"pane,omitempty"`
 	SessionID string          `json:"session_id,omitempty"`
 	Dir       string          `json:"dir"`
@@ -62,8 +64,13 @@ type StepState struct {
 	Status string `json:"status"` // StatusRunning, StatusDone, StatusSkipped, StatusFailed
 	Detail string `json:"detail,omitempty"`
 	Pane   string `json:"pane,omitempty"` // a command step's pane
+	// Started is when a running step started, for its elapsed time.
+	Started time.Time `json:"started,omitzero"`
 	// Links holds merge request URLs by repo path relative to the worktree.
 	Links map[string]string `json:"links,omitempty"`
+	// Closed distinguishes provider-confirmed closure from older versions
+	// that marked the step done as soon as the requests were created.
+	Closed bool `json:"closed,omitempty"`
 }
 
 // Stored step statuses.
@@ -124,6 +131,14 @@ func (s Store) Load() (State, error) {
 	}
 	if err := json.Unmarshal(b, &st); err != nil {
 		return st, fmt.Errorf("%s: %w", s.file(), err)
+	}
+	for _, t := range st.Tickets {
+		for key, step := range t.Steps {
+			if len(step.Links) > 0 && step.Status == StatusDone && !step.Closed {
+				step.Status = StatusRunning
+				t.Steps[key] = step
+			}
+		}
 	}
 	return st, nil
 }

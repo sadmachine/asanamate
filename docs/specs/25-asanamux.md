@@ -155,14 +155,21 @@ asana-sessions stay and keep working on their own.
 - Keys (defaults, configurable): `enter` show row, `c` new chat, `n` run next
   available step, `x` mark step done or skipped, `r` review, `space` mark the
   reviewed commit, `N` send a review note, `d` dismiss draft badge, `K`
-  cleanup now, `A` archive a ticket by hand (see Cleanup), `?` list every
-  key, `q` detach. The footer shows the configured keys of the most useful
+  cleanup now, `A` archive a ticket by hand (see Cleanup), `R` reload, `?`
+  list every key, `q` detach. The footer shows the configured keys of the most useful
   actions for the selected row.
 - A row with no process of its own (a pending step, a ticket header) shows a
   summary pane run by `asanamux summary <id>`: ticket title and URL, branch,
   worktree, touched repos with facts, and step list with the merge requests
-  each step opened. A summary pane swapped out of view is closed, so hidden
-  summaries do not keep reading git.
+  each step opened. Summary panes carry the tmux pane option
+  `@asanamux-summary`, and one swapped out of view is closed, so hidden
+  summaries do not keep reading git, even those a restarted sidebar did not
+  open.
+- `R` reloads after an upgrade or a config edit. The sidebar runs
+  `asanamux check` with the binary now on disk and, when it passes, closes
+  parked summaries, restarts the summary on screen, and replaces itself with
+  a fresh `asanamux ui`. Chats, steps, and Hunk windows keep running. When
+  the check fails, the sidebar stays and shows the error.
 - An agent in state `waiting` puts its ticket under "needs you", even while
   a step runs. Otherwise a `working` agent or a running step counts as
   working, and an `idle` or `completed` agent leaves the ticket under "needs
@@ -257,7 +264,8 @@ is the ticket plus its comments; the note is optional.
 | `agent` | Pastes `prompt` into the latest fix chat and presses Enter | `check` exits 0 |
 | `command` | Runs `run` in a new pane in the worktree | `run` exits 0 |
 | `draft` | Asks the latest chat to write a comment to `$ASANAMUX_DRAFT_FILE`, then pipes it to `comment.draft` | the draft command exits 0 |
-| `mr` | Target picker, then `mr.create` once per touched repo | every command exits 0 |
+| `mr` | Target picker, then `mr.create` once per touched repo | the provider reports every saved URL closed or merged |
+| `check` | Run `check` without a pane or agent | exit 0 completes, 1 retries each minute, other exits fail |
 
 Every step command gets env: `ASANAMUX_TICKET_ID`, `ASANAMUX_BRANCH`,
 `ASANAMUX_WORKTREE`, `ASANAMUX_REPOS` (newline-separated touched repo paths),
@@ -282,8 +290,10 @@ send to, asanamux starts a new fix chat with the step's prompt instead.
   whose worktree is clean (`git status --porcelain` prints nothing in every
   touched repo) and whose branch is merged into `cleanup.merged_into`
   (`origin/release` for Fuse) in every touched repo, after a fetch. A merge
-  request reported merged by the `pull_requests` provider also counts, which
-  covers squash merges. The branch must also have moved since it was
+  request reported merged by the `pull_requests` provider also counts
+  for squash merges unless a `check` names that MR in `after`. In that
+  case cleanup requires confirmed closure, completed or skipped checks,
+  and Git ancestry. The branch must also have moved since it was
   created (its tip differs from the oldest entry in its reflog), or have a
   merged request, in at least one repo: a new branch with no commits already
   sits inside `cleanup.merged_into`, but holds no work yet.
@@ -384,7 +394,7 @@ type = "review"
 [[profiles.steps]]
 type = "agent"
 name = "dev push"
-prompt = "/fuse-dev-push"
+prompt = "Use the fuse-dev-push skill to push this ticket branch to dev in each touched repository."
 check = ["sh", "-c", 'for r in $ASANAMUX_REPOS; do git -C "$r" fetch -q origin dev && git -C "$r" merge-base --is-ancestor "$ASANAMUX_BRANCH" origin/dev || exit 1; done']
 
 [[profiles.steps]]
@@ -403,6 +413,10 @@ create = ["glab", "mr", "create", "--source-branch", "{branch}", "--target-branc
 name = "default"
 steps = [{ type = "chat", name = "fix" }, { type = "review" }, { type = "mr", targets = ["main"] }]
 ```
+
+The [Fuse example](../../packages/asanamux/examples/config.toml) adds an
+automatic `check` named `release` after `mr`. Its script checks the fetched
+release branch in every touched repo and every repo linked by the MR.
 
 Profiles match in order; the first whose `match` command exits 0 in the
 ticket's repo wins. A profile without `match` always matches.

@@ -28,6 +28,10 @@ var hold = []string{"sleep", "86400"}
 
 const holdArgv = "sleep 86400"
 
+// summaryOption marks a pane running `asanamux summary`, so any sidebar,
+// including one started by a reload, closes it once it is off screen.
+const summaryOption = "@asanamux-summary"
+
 // Client runs tmux. A non-empty Socket selects a private server (tmux -L).
 type Client struct {
 	Socket string
@@ -46,6 +50,7 @@ type PaneInfo struct {
 	Dead       bool
 	ExitStatus int
 	Session    string
+	Summary    bool // marked with MarkSummary
 }
 
 func (c Client) base() []string {
@@ -108,14 +113,17 @@ func (c Client) NewSession(ctx context.Context, name, dir string, argv []string)
 }
 
 // Split opens a pane to the right of target and leaves target width columns.
+// A zero width keeps tmux's even split.
 func (c Client) Split(ctx context.Context, target string, width int, spec PaneSpec) (string, error) {
 	args := append([]string{"split-window", "-h", "-P", "-F", "#{pane_id}", "-t", target}, spec.flags()...)
 	out, err := c.tmux(ctx, nil, append(args, spec.Argv...)...)
 	if err != nil {
 		return "", err
 	}
-	if _, err := c.tmux(ctx, nil, "resize-pane", "-t", target, "-x", strconv.Itoa(width)); err != nil {
-		return "", err
+	if width > 0 {
+		if _, err := c.tmux(ctx, nil, "resize-pane", "-t", target, "-x", strconv.Itoa(width)); err != nil {
+			return "", err
+		}
 	}
 	return strings.TrimSpace(out), nil
 }
@@ -140,12 +148,61 @@ func (c Client) NewParkedPane(ctx context.Context, spec PaneSpec) (string, error
 	if _, err := c.tmux(ctx, nil, "set-option", "-p", "-t", pane, "remain-on-exit", "on"); err != nil {
 		return "", err
 	}
-	args := append([]string{"respawn-pane", "-k", "-t", pane}, spec.flags()...)
-	if _, err := c.tmux(ctx, nil, append(args, spec.Argv...)...); err != nil {
+	if err := c.Respawn(ctx, pane, spec); err != nil {
 		_ = c.Kill(ctx, pane)
 		return "", err
 	}
 	return pane, nil
+}
+
+// Respawn replaces pane's command with spec, keeping the pane and its place.
+func (c Client) Respawn(ctx context.Context, pane string, spec PaneSpec) error {
+	args := append([]string{"respawn-pane", "-k", "-t", pane}, spec.flags()...)
+	_, err := c.tmux(ctx, nil, append(args, spec.Argv...)...)
+	return err
+}
+
+// MarkSummary marks pane as a ticket summary; Panes reports the mark.
+func (c Client) MarkSummary(ctx context.Context, pane string) error {
+	_, err := c.tmux(ctx, nil, "set-option", "-p", "-t", pane, summaryOption, "1")
+	return err
+}
+
+// Option is one tmux option to set: Flags such as -p, -w, or -s, the target
+// it applies to, its name, and its value.
+type Option struct{ Flags, Target, Name, Value string }
+
+// SetOptions sets every option in one tmux call.
+func (c Client) SetOptions(ctx context.Context, opts ...Option) error {
+	var args []string
+	for i, o := range opts {
+		if i > 0 {
+			args = append(args, ";")
+		}
+		args = append(args, "set-option")
+		if o.Flags != "" {
+			args = append(args, o.Flags)
+		}
+		if o.Target != "" {
+			args = append(args, "-t", o.Target)
+		}
+		args = append(args, o.Name, o.Value)
+	}
+	if len(args) == 0 {
+		return nil
+	}
+	_, err := c.tmux(ctx, nil, args...)
+	return err
+}
+
+// BindFocus binds key in tmux's root table to select the leftmost pane, the
+// sidebar, while the asanamux session is current; elsewhere the key passes
+// through to the pane.
+func (c Client) BindFocus(ctx context.Context, key string) error {
+	_, err := c.tmux(ctx, nil, "bind-key", "-n", key, "if-shell", "-F", "#{==:#{session_name},"+Main+"}",
+		// Quoted, since tmux reads a bare {left} as a command block.
+		"select-pane -t '{left}'", "send-keys "+key)
+	return err
 }
 
 // Swap puts pane where shown is; shown takes pane's old place.
@@ -174,7 +231,7 @@ func (c Client) Paste(ctx context.Context, pane, text string, enter bool) error 
 // Panes lists every pane on the server. No server means no panes.
 func (c Client) Panes(ctx context.Context) (map[string]PaneInfo, error) {
 	r, err := c.Run.Run(ctx, cmdrun.Cmd{Argv: append(c.base(), "list-panes", "-a", "-F",
-		"#{pane_id}\t#{pane_dead}\t#{pane_dead_status}\t#{session_name}")})
+		"#{pane_id}\t#{pane_dead}\t#{pane_dead_status}\t#{session_name}\t#{"+summaryOption+"}")})
 	if err != nil {
 		return nil, err
 	}
@@ -185,13 +242,14 @@ func (c Client) Panes(ctx context.Context) (map[string]PaneInfo, error) {
 		}
 		return nil, fmt.Errorf("tmux list-panes: %s", strings.TrimSpace(r.Stderr))
 	}
-	for _, line := range strings.Split(strings.TrimSpace(r.Stdout), "\n") {
+	// Trim only newlines: an unmarked pane ends its line with a tab.
+	for _, line := range strings.Split(strings.Trim(r.Stdout, "\n"), "\n") {
 		f := strings.Split(line, "\t")
-		if len(f) != 4 {
+		if len(f) != 5 {
 			continue
 		}
 		status, _ := strconv.Atoi(f[2])
-		panes[f[0]] = PaneInfo{Dead: f[1] == "1", ExitStatus: status, Session: f[3]}
+		panes[f[0]] = PaneInfo{Dead: f[1] == "1", ExitStatus: status, Session: f[3], Summary: f[4] == "1"}
 	}
 	return panes, nil
 }

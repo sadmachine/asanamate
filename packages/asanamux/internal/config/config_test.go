@@ -22,7 +22,7 @@ func TestLoadMissingUsesDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Cleanup.Interval.Duration != time.Hour || c.Cleanup.MergedInto != "origin/HEAD" || c.Sidebar.Width != 36 {
+	if c.Cleanup.Interval.Duration != time.Hour || c.Cleanup.MergedInto != "origin/HEAD" || c.Sidebar.Width != 36 || c.Sidebar.FocusKey != "M-s" {
 		t.Fatalf("defaults: %+v %+v", c.Cleanup, c.Sidebar)
 	}
 	if len(c.Profiles) != 1 || c.Profiles[0].Name != "default" || len(c.Profiles[0].Steps) != 2 {
@@ -73,7 +73,7 @@ func TestLoadRejectsSharedKey(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), `"r"`) || !strings.Contains(err.Error(), "keys.next") || !strings.Contains(err.Error(), "keys.review") {
 		t.Fatalf("err = %v", err)
 	}
-	if _, err := Load(writeConfig(t, "[keys]\nnext = [\"r\"]\nreview = [\"R\"]\n")); err != nil {
+	if _, err := Load(writeConfig(t, "[keys]\nnext = [\"r\"]\nreview = [\"v\"]\n")); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -104,6 +104,7 @@ func TestValidate(t *testing.T) {
 		"mr create":       {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"mr\",targets=[\"x\"]}]", "profiles[0].steps[0].create"},
 		"mr targets":      {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"mr\",create=[\"x\"]}]", "profiles[0].steps[0].targets"},
 		"agent prompt":    {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"agent\",check=[\"x\"]}]", "profiles[0].steps[0].prompt"},
+		"missing check":   {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"check\"}]", "profiles[0].steps[0].check"},
 		"agent check":     {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"agent\",prompt=\"x\"}]", "profiles[0].steps[0].check"},
 		"draft prompt":    {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"draft\"}]", "profiles[0].steps[0].prompt"},
 		"command run":     {`[[profiles]]` + "\nname=\"p\"\nsteps=[{type=\"command\"}]", "profiles[0].steps[0].run"},
@@ -139,8 +140,20 @@ func TestExampleConfigLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Profiles) != 2 || c.Profiles[0].Name != "fuse" || len(c.Profiles[0].Steps) != 5 || c.Profiles[1].Name != "default" {
-		t.Fatalf("%+v", c.Profiles)
+	if len(c.Profiles) != 3 || c.Profiles[0].Name != "fuse-vendor" || c.Profiles[1].Name != "fuse" || c.Profiles[2].Name != "default" {
+		t.Fatal("expected fuse-vendor, fuse, then default")
+	}
+	vendor, society := c.Profiles[0], c.Profiles[1]
+	if len(vendor.Labels) != 1 || vendor.Labels[0] != (Label{Path: ".", Label: "xplat"}) {
+		t.Fatalf("vendor labels: %+v", vendor.Labels)
+	}
+	if len(vendor.Steps) != 5 || len(society.Steps) != 6 {
+		t.Fatalf("step counts: vendor %d, society %d", len(vendor.Steps), len(society.Steps))
+	}
+	for i, key := range []string{"fix", "review", "dev push", "ticket comment", "mr"} {
+		if vendor.Steps[i].Key() != key || vendor.Steps[i].Type != society.Steps[i].Type {
+			t.Errorf("vendor step %d: want %q of type %q, got %+v", i, key, society.Steps[i].Type, vendor.Steps[i])
+		}
 	}
 }
 
@@ -180,5 +193,28 @@ func TestLoadRejectsUnknownSymbols(t *testing.T) {
 	c, err := Load(writeConfig(t, `symbols = "nerd"`))
 	if err != nil || c.Symbols != SymbolsNerd {
 		t.Fatalf("%v %q", err, c.Symbols)
+	}
+}
+
+func TestFocusKeyCanBeTurnedOff(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := os.WriteFile(path, []byte("[sidebar]\nfocus_key = \"\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(path)
+	if err != nil || c.Sidebar.FocusKey != "" {
+		t.Fatalf("focus key %q, err %v", c.Sidebar.FocusKey, err)
+	}
+}
+
+// A config that gives another action the key of an action added later keeps
+// loading; the later action loses that default key.
+func TestLateActionsYieldTheirKeys(t *testing.T) {
+	c, err := Load(writeConfig(t, "[keys]\narchive = [\"g\"]\nnext = [\"T\"]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Keys["top"]) != 0 || len(c.Keys["ticket"]) != 0 || c.Keys["bottom"][0] != "G" || c.Keys["filter"][0] != "/" {
+		t.Fatalf("keys: %v", c.Keys)
 	}
 }

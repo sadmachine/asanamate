@@ -53,6 +53,16 @@ func TestChatDialogBuildsRequest(t *testing.T) {
 	}
 	press(m, "right") // kind: explore
 	press(m, "tab")
+	press(m, "tab") // effort
+	if d.request().Effort != "medium" {
+		t.Fatalf("default effort: %+v", d.request())
+	}
+	press(m, "right")
+	press(m, "space")
+	if d.request().Effort != "low" {
+		t.Fatalf("wrapped effort: %+v", d.request())
+	}
+	m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
 	press(m, "tab") // extra text
 	for _, r := range "look at nav" {
 		m.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
@@ -60,13 +70,14 @@ func TestChatDialogBuildsRequest(t *testing.T) {
 	press(m, "tab")
 	press(m, "space") // db off
 	r := d.request()
-	if r.Kind != state.KindExplore || r.Extra != "look at nav" || r.Options["db"] || r.TicketID != "42" {
+	if r.Effort != "high" || r.Kind != state.KindExplore || r.Extra != "look at nav" || r.Options["db"] || r.TicketID != "42" {
 		t.Fatalf("%+v", r)
 	}
 }
 
 func TestChatDialogSubmitStartsChat(t *testing.T) {
 	m, ft := chatModel(t)
+	m.st.LastEffort = "low"
 	press(m, "c")
 	press(m, "right") // explore, no worktree needed
 	_, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
@@ -74,7 +85,7 @@ func TestChatDialogSubmitStartsChat(t *testing.T) {
 		t.Fatal("dialog still open or no start command")
 	}
 	m.Update(cmd())
-	if got := ft.called("tmux respawn-pane"); len(got) != 1 || !strings.Contains(got[0], "sh -c "+`exec "$@"`) {
+	if got := ft.called("tmux respawn-pane"); len(got) != 1 || !strings.Contains(got[0], "sh -c "+`exec "$@"`) || !strings.HasSuffix(got[0], "claude --effort low") {
 		t.Fatalf("%v", got)
 	}
 	if m.shown == "%2" {
@@ -99,5 +110,68 @@ func TestEnterResumesStoppedChat(t *testing.T) {
 	m.Update(cmd())
 	if got := ft.called("tmux respawn-pane"); len(got) != 1 || !strings.HasSuffix(got[0], "claude --resume s1") {
 		t.Fatalf("%v", got)
+	}
+}
+
+func TestChatDialogTakesPaste(t *testing.T) {
+	m, _ := chatModel(t)
+	press(m, "c")
+	m.Update(tea.PasteMsg{Content: "see the\nstack trace"})
+	if got := m.dialog.(*chatDialog).request().Extra; got != "see the\nstack trace" {
+		t.Fatalf("extra %q", got)
+	}
+}
+
+func TestChatDialogEditsWrappedContext(t *testing.T) {
+	m, _ := chatModel(t)
+	press(m, "c")
+	d := m.dialog.(*chatDialog)
+	press(m, "tab") // agent
+	press(m, "tab") // effort
+	press(m, "tab") // extra context
+	m.View()
+
+	// Leave room for part of the last word. The whole word wraps.
+	first := strings.Repeat("a", 60) // 65 columns in the test dialog
+	m.Update(tea.PasteMsg{Content: first + " abcdef"})
+	m.View()
+	m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
+	m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
+	m.Update(tea.KeyPressMsg{Code: tea.KeyUp})
+	press(m, "z")
+	press(m, "down")
+	press(m, "right")
+	m.Update(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	if got, want := d.request().Extra, first[:4]+"z"+first[4:]+" abcde"; got != want {
+		t.Fatalf("extra %q, want %q", got, want)
+	}
+}
+
+func TestChatDialogEditsPastedContext(t *testing.T) {
+	m, _ := chatModel(t)
+	press(m, "c")
+	d := m.dialog.(*chatDialog)
+	m.Update(tea.PasteMsg{Content: "12345\r\nx\n界ab"})
+	press(m, "tab")
+	press(m, "tab")
+	press(m, "tab")
+	m.View()
+
+	// Keep display column four across a shorter line and a wide character.
+	m.Update(tea.KeyPressMsg{Code: tea.KeyUp})
+	m.Update(tea.KeyPressMsg{Code: tea.KeyUp})
+	m.Update(tea.KeyPressMsg{Code: tea.KeyUp}) // stay in the field at the top
+	m.Update(tea.PasteMsg{Content: "!"})
+	if got := d.request().Extra; got != "1234!5\nx\n界ab" {
+		t.Fatalf("extra %q", got)
+	}
+	press(m, "down")
+	press(m, "down")
+	press(m, "down") // stay in the field at the bottom
+	m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
+	m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
+	m.Update(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	if got := d.request().Extra; got != "1234!5\nx\nab" {
+		t.Fatalf("extra %q", got)
 	}
 }

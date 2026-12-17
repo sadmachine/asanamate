@@ -46,6 +46,9 @@ type Config struct {
 	} `toml:"cleanup"`
 	Sidebar struct {
 		Width int `toml:"width"`
+		// FocusKey is the tmux key that moves focus back to the sidebar from
+		// any pane of the asanamux session; empty binds none.
+		FocusKey string `toml:"focus_key"`
 	} `toml:"sidebar"`
 	Keys     map[string][]string `toml:"keys"`
 	Profiles []Profile           `toml:"profiles"`
@@ -106,6 +109,7 @@ const (
 	StepCommand = "command"
 	StepDraft   = "draft"
 	StepMR      = "mr"
+	StepCheck   = "check"
 )
 
 // Key identifies a step within its profile: its name, else its type.
@@ -131,10 +135,16 @@ func (d *Duration) UnmarshalText(b []byte) error {
 
 // DefaultKeys maps each sidebar action to its default keys.
 var DefaultKeys = map[string][]string{
-	"show": {"enter"}, "chat": {"c"}, "next": {"n"}, "mark": {"x"}, "review": {"r"},
+	"show": {"enter"}, "ticket": {"T"}, "chat": {"c"}, "next": {"n"}, "mark": {"x"}, "review": {"r"},
 	"reviewed": {"space"}, "next_commit": {"]"}, "prev_commit": {"["}, "note": {"N"},
-	"dismiss": {"d"}, "cleanup": {"K"}, "archive": {"A"}, "help": {"?"}, "quit": {"q"},
+	"dismiss": {"d"}, "cleanup": {"K"}, "archive": {"A"}, "reload": {"R"}, "help": {"?"}, "quit": {"q"},
+	"top": {"g"}, "bottom": {"G"}, "filter": {"/"},
 }
+
+// lateActions were added after configs were written against the others.
+// Their default keys give way to a key the config gives another action, so
+// those configs keep loading.
+var lateActions = []string{"ticket", "top", "bottom", "filter"}
 
 // NavKeys move, expand, and quit in the sidebar. They are handled before
 // actions (ui.Model.key), so no action may use them.
@@ -165,6 +175,7 @@ func Default() Config {
 	c.Cleanup.Interval = Duration{time.Hour}
 	c.Cleanup.MergedInto = "origin/HEAD"
 	c.Sidebar.Width = 36
+	c.Sidebar.FocusKey = "M-s"
 	c.Profiles = []Profile{defaultProfile()}
 	c.Keys = map[string][]string{}
 	for k, v := range DefaultKeys {
@@ -241,6 +252,19 @@ func Load(path string) (Config, error) {
 		}
 		keys[action] = v
 	}
+	for _, late := range lateActions {
+		if _, set := c.Keys[late]; set {
+			continue
+		}
+		keys[late] = slices.DeleteFunc(slices.Clone(keys[late]), func(k string) bool {
+			for action, v := range c.Keys {
+				if action != late && slices.Contains(v, k) {
+					return true
+				}
+			}
+			return false
+		})
+	}
 	c.Keys = keys
 	if err := c.sharedKey(); err != nil {
 		return c, fmt.Errorf("%s: %w", path, err)
@@ -301,11 +325,11 @@ func (p Profile) validate() error {
 		field := func(name string) error { return fmt.Errorf("steps[%d].%s: required for %s steps", i, name, s.Type) }
 		switch s.Type {
 		case StepChat, StepReview:
-		case StepAgent:
-			if s.Prompt == "" {
+		case StepAgent, StepCheck:
+			if s.Type == StepAgent && s.Prompt == "" {
 				return field("prompt")
 			}
-			if len(s.Check) == 0 {
+			if len(s.Check) == 0 || s.Check[0] == "" {
 				return field("check")
 			}
 		case StepDraft:

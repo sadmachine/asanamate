@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/cmdrun"
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/config"
@@ -24,6 +23,7 @@ const usage = `usage:
                                                    hand a ticket to asanamux, or update it
   asanamux ui                                      run the sidebar (used by the asanamux session)
   asanamux summary [<id>]                          show a ticket summary (used by the work pane)
+  asanamux check                                   load the config and state (used before a reload)
   asanamux version                                 print the version
 `
 
@@ -44,7 +44,7 @@ func run(args []string) int {
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 		return 0
-	case "", "add", "summary", "ui":
+	case "", "add", "summary", "ui", "check":
 		err = withDeps(func(cfg config.Config, st state.Store) error {
 			switch name {
 			case "add":
@@ -52,7 +52,10 @@ func run(args []string) int {
 			case "summary":
 				return runSummary(ctx, args[1:], st, cfg)
 			case "ui":
-				return runUI(cfg, st)
+				return runUI(ctx, cfg, st)
+			case "check":
+				_, err := st.Load()
+				return err
 			}
 			self, err := os.Executable()
 			if err != nil {
@@ -89,29 +92,4 @@ func withDeps(fn func(config.Config, state.Store) error) error {
 		return err
 	}
 	return fn(cfg, st)
-}
-
-// runSummary prints a ticket summary every 5 seconds until asanamux closes
-// the pane.
-func runSummary(ctx context.Context, args []string, st state.Store, cfg config.Config) error {
-	tick := time.NewTicker(5 * time.Second)
-	defer tick.Stop()
-	for {
-		var t state.Ticket
-		if len(args) > 0 {
-			if s, err := st.Load(); err == nil {
-				if p := s.Ticket(args[0]); p != nil {
-					t = *p
-				}
-			}
-		}
-		v, repos := ticketFacts(ctx, cfg, cmdrun.Exec{}, t)
-		fmt.Print("\033[H\033[2J")
-		writeSummary(os.Stdout, t, v, repos)
-		select {
-		case <-ctx.Done():
-			return nil
-		case <-tick.C:
-		}
-	}
 }

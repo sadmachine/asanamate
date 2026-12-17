@@ -12,8 +12,11 @@ import (
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/cmdrun"
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/config"
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/gitfacts"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/gittest"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/prs"
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/state"
 	"github.com/sadmachine/asanamate/packages/asanamux/internal/tmux"
+	"github.com/sadmachine/asanamate/packages/asanamux/internal/workflow"
 )
 
 type env struct {
@@ -49,7 +52,7 @@ func setup(t *testing.T, chats ...state.Chat) *env {
 					if p.Dead {
 						dead = "1"
 					}
-					b.WriteString(id + "\t" + dead + "\t0\tasanamux-park\n")
+					b.WriteString(id + "\t" + dead + "\t0\tasanamux-park\t\n")
 				}
 				return cmdrun.Result{Stdout: b.String()}, nil
 			case "new-window", "new-session":
@@ -150,16 +153,16 @@ func TestAgentCheckCompletes(t *testing.T) {
 	e := setup(t, state.Chat{ID: "c", Kind: "fix", Pane: "%5"})
 	_, _ = e.r.Start(context.Background(), "42", "dev push", "")
 	e.replies["check-dev"] = cmdrun.Result{ExitCode: 1}
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, true)
+	_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, true)
 	if e.step(t, "dev push").Status != "running" {
 		t.Fatal("finished on a failing check")
 	}
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+	_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
 	if n := len(e.calls("check-dev")); n != 1 {
 		t.Fatalf("check ran %d times; want only on checkAgents", n)
 	}
 	e.replies["check-dev"] = cmdrun.Result{}
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, true)
+	_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, true)
 	if e.step(t, "dev push").Status != "done" {
 		t.Fatal("not done")
 	}
@@ -185,12 +188,12 @@ func TestCommandPaneExit(t *testing.T) {
 			t.Fatalf("%v", respawn)
 		}
 		e.panes["%50"] = tmux.PaneInfo{}
-		_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+		_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
 		if e.step(t, "lint").Status != "running" {
 			t.Fatal("finished while running")
 		}
 		e.panes["%50"] = tmux.PaneInfo{Dead: true, ExitStatus: tc.status}
-		_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+		_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
 		if got := e.step(t, "lint"); got.Status != tc.want.Status || got.Detail != tc.want.Detail {
 			t.Fatalf("status %d: %+v", tc.status, got)
 		}
@@ -201,7 +204,7 @@ func TestCommandPaneGone(t *testing.T) {
 	e := setup(t)
 	e.done("dev push")
 	_, _ = e.r.Start(context.Background(), "42", "lint", "")
-	_ = e.r.Poll(context.Background(), "42", map[string]tmux.PaneInfo{}, repos, false)
+	_, _ = e.r.Poll(context.Background(), "42", map[string]tmux.PaneInfo{}, repos, false)
 	if got := e.step(t, "lint"); got.Status != "failed" || !strings.Contains(got.Detail, "closed") {
 		t.Fatalf("%+v", got)
 	}
@@ -218,12 +221,16 @@ func TestDraftSavesAndBadges(t *testing.T) {
 	if !strings.Contains(sent, "This is a  change.") || !strings.Contains(sent, draft) {
 		t.Fatalf("prompt %q", sent)
 	}
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+	if saved, err := e.r.Poll(context.Background(), "42", e.panes, repos, false); err != nil || saved {
+		t.Fatalf("saved=%v err=%v", saved, err)
+	}
 	if len(e.calls("save-draft")) != 0 {
 		t.Fatal("saved before the agent wrote the file")
 	}
 	_ = os.WriteFile(draft, []byte("@PM on dev and branch!"), 0o600)
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+	if saved, err := e.r.Poll(context.Background(), "42", e.panes, repos, false); err != nil || !saved {
+		t.Fatalf("saved=%v err=%v", saved, err)
+	}
 	save := e.calls("save-draft")
 	if len(save) != 1 || cmdrun.StdinText(save[0]) != "@PM on dev and branch!" || save[0].Argv[1] != "42" {
 		t.Fatalf("%v", save)
@@ -244,7 +251,9 @@ func TestDraftCommandFails(t *testing.T) {
 	draft := filepath.Join(e.r.Store.Dir, "tickets", "42", "draft.md")
 	_ = os.WriteFile(draft, []byte("text"), 0o600)
 	e.replies["save-draft"] = cmdrun.Result{ExitCode: 1, Stderr: "asanamate: draft: a draft already exists for 42\nmore"}
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+	if saved, err := e.r.Poll(context.Background(), "42", e.panes, repos, false); err != nil || saved {
+		t.Fatalf("saved=%v err=%v", saved, err)
+	}
 	got := e.step(t, "comment")
 	if got.Status != "failed" || got.Detail != "asanamate: draft: a draft already exists for 42" {
 		t.Fatalf("%+v", got)
@@ -260,7 +269,7 @@ func TestDraftStartClearsOldFile(t *testing.T) {
 	dir, _ := e.r.Store.TicketDir("42")
 	_ = os.WriteFile(filepath.Join(dir, "draft.md"), []byte("stale"), 0o600)
 	_, _ = e.r.Start(context.Background(), "42", "comment", "")
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+	_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
 	if len(e.calls("save-draft")) != 0 {
 		t.Fatal("saved a stale draft")
 	}
@@ -272,7 +281,7 @@ func TestAutoStepStarts(t *testing.T) {
 		s.Ticket("42").Steps = map[string]state.StepState{"fix": {Status: "done"}, "dev push": {Status: "done"}, "lint": {Status: "done"}, "comment": {Status: "skipped"}}
 		return nil
 	})
-	_ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
+	_, _ = e.r.Poll(context.Background(), "42", e.panes, repos, false)
 	if len(e.calls("tmux respawn-pane")) != 1 || e.step(t, "auto").Status != "running" {
 		t.Fatalf("auto step not started: %+v", e.step(t, "auto"))
 	}
@@ -319,7 +328,7 @@ func TestMRCreatesPerRepo(t *testing.T) {
 		t.Fatalf("%q %q", calls[0].Argv, calls[0].Env)
 	}
 	got := e.step(t, "mr")
-	if got.Status != "done" || got.Links["."] != "https://gitlab/x/-/merge_requests/1" || got.Links["vendor/x"] == "" {
+	if got.Status != "running" || got.Links["."] != "https://gitlab/x/-/merge_requests/1" || got.Links["vendor/x"] == "" {
 		t.Fatalf("%+v", got)
 	}
 }
@@ -360,5 +369,112 @@ func TestMRRejectsUnknownTarget(t *testing.T) {
 	e := setup(t)
 	if _, err := e.r.start(context.Background(), mrTicket(e), mrStep, "main"); err == nil || len(e.calls("glab")) != 0 {
 		t.Fatal("ran with an unlisted target")
+	}
+}
+
+func TestMRWaitsForClosureThenRelease(t *testing.T) {
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	e := setup(t)
+	ctx := context.Background()
+	e.r.Run = cmdrun.Exec{}
+	e.r.Git = gitfacts.Git{Run: e.r.Run}
+	example, err := config.Load("../../examples/config.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fuse, _ := example.Profile("fuse")
+	e.r.Cfg.Profiles = []config.Profile{{Name: "p", Base: fuse.Base, Repos: []string{"vendor/x"}, Steps: []config.Step{{Type: "review"}, mrStep, fuse.Steps[5]}}}
+	p, _ := e.r.Cfg.Profile("p")
+	nested := filepath.Join(e.wt, "vendor/x")
+	origins := map[string]string{}
+	var reviewed []string
+	for _, path := range []string{e.wt, nested} {
+		origins[path] = gittest.CloneAt(t, path)
+		gittest.Git(t, path, "push", "-q", "origin", "main:release")
+		gittest.Git(t, path, "checkout", "-qb", "fix/42")
+		gittest.Commit(t, path, "fix")
+		reviewed = append(reviewed, strings.TrimSpace(gittest.Git(t, path, "rev-parse", "HEAD")))
+		gittest.Git(t, path, "push", "-q", "origin", "fix/42:next")
+	}
+	// Legacy tickets recorded creation as done.
+	_, err = e.r.Store.Update(func(s *state.State) error {
+		tk := s.Ticket("42")
+		tk.Reviewed = reviewed
+		tk.Steps["review"] = state.StepState{Status: state.StatusDone}
+		tk.Steps["mr"] = state.StepState{Status: state.StatusDone, Links: map[string]string{".": "a", "vendor/x": "b"}}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(want string) {
+		t.Helper()
+		read := func() []gitfacts.Repo {
+			repos, err := e.r.Git.Touched(ctx, e.wt, "fix/42", p.Base, p.Repos)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return repos
+		}
+		if _, err := e.r.Poll(ctx, "42", nil, read(), true); err != nil {
+			t.Fatal(err)
+		}
+		s, err := e.r.Store.Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := workflow.Evaluate(p, *s.Ticket("42"), workflow.Facts{Repos: read()})
+		if v.Stage != want || len(v.Steps) != 3 || v.Steps[2].Hidden || (want == "") != (v.Group == workflow.DoneGroup) {
+			t.Fatalf("want stage %q, got %+v", want, v)
+		}
+	}
+	e.r.PRs = []prs.PR{{TicketGID: "42", URL: "a", State: "merged"}, {TicketGID: "99", URL: "b", State: "closed"}}
+	check("mr")
+	e.r.PRs[1] = prs.PR{TicketGID: "42", URL: "b", State: "draft"}
+	check("mr")
+	e.r.PRs[1].State = "closed"
+	check("release")
+	// Advance only the bare origins so verification must fetch each repo.
+	gittest.Git(t, origins[e.wt], "update-ref", "refs/heads/release", "refs/heads/next")
+	check("release")
+	gittest.Git(t, origins[nested], "update-ref", "refs/heads/release", "refs/heads/next")
+	check("")
+	e.r.PRs[1].State = "open"
+	check("mr")
+}
+
+func TestCheckExitStatusAndRetry(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	e.r.Cfg.Profiles[0].Steps = []config.Step{{Type: "check", Name: "ready", Check: []string{"probe", "{branch}"}}}
+	start := func() {
+		t.Helper()
+		if pane, err := e.r.Start(ctx, "42", "ready", ""); err != nil || pane != "" {
+			t.Fatalf("pane %q, error %v", pane, err)
+		}
+	}
+	e.replies["probe"] = cmdrun.Result{ExitCode: 1}
+	start()
+	if got := e.step(t, "ready"); got.Status != state.StatusRunning {
+		t.Fatalf("exit 1: %+v", got)
+	}
+	if _, err := e.r.Poll(ctx, "42", nil, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if calls := e.calls("probe"); len(calls) != 1 || calls[0].Dir != e.wt || calls[0].Argv[1] != "fix/42" {
+		t.Fatalf("calls after fast poll: %+v", calls)
+	}
+	e.replies["probe"] = cmdrun.Result{ExitCode: 2, Stderr: "unreachable\ndetails"}
+	if _, err := e.r.Poll(ctx, "42", nil, nil, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.step(t, "ready"); got.Status != state.StatusFailed || got.Detail != "unreachable" {
+		t.Fatalf("exit 2: %+v", got)
+	}
+	e.replies["probe"] = cmdrun.Result{}
+	start()
+	if got := e.step(t, "ready"); got.Status != state.StatusDone || got.Detail != "" {
+		t.Fatalf("exit 0: %+v", got)
 	}
 }

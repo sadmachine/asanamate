@@ -85,7 +85,7 @@ func Evaluate(p config.Profile, t state.Ticket, f Facts) View {
 	hide := false
 	for _, s := range p.Steps {
 		sv := StepView{Key: s.Key(), Type: s.Type}
-		if s.Type == config.StepReview && commits == 0 {
+		if s.Type == config.StepReview && commits == 0 && !hasRequests(t) {
 			hide = true
 		}
 		sv.Hidden = hide
@@ -93,7 +93,7 @@ func Evaluate(p config.Profile, t state.Ticket, f Facts) View {
 		switch {
 		case s.Type == config.StepReview && stored.Status == state.StatusDone && v.Unreviewed > 0:
 			sv.Status = Available
-			v.Reasons = append(v.Reasons, fmt.Sprintf("%d new commits since review", v.Unreviewed))
+			v.Reasons = append(v.Reasons, Count(v.Unreviewed, "new commit")+" since review")
 		case ok && stored.Status != "":
 			sv.Status, sv.Detail = Status(stored.Status), stored.Detail
 		case s.Type == config.StepReview:
@@ -128,6 +128,15 @@ func Evaluate(p config.Profile, t state.Ticket, f Facts) View {
 	}
 	v.Group = group(v, t, f)
 	return v
+}
+
+func hasRequests(t state.Ticket) bool {
+	for _, step := range t.Steps {
+		if len(step.Links) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func ifAvailable(ok bool) Status {
@@ -170,4 +179,12 @@ func Labels(p config.Profile, repos []gitfacts.Repo) []string {
 		}
 	}
 	return out
+}
+
+// Count is n and noun, plural unless n is 1, such as "2 new commits".
+func Count(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }

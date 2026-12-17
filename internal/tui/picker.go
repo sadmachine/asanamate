@@ -64,6 +64,7 @@ type picker struct {
 	// closeHint, when set, labels cancel in the controls of a picker whose
 	// choose only closes it too, and drops the choose hint.
 	closeHint string
+	canBack   bool // the owner handles back, so the controls show it
 	// preview draws the highlighted item, or nil for none, beside the list.
 	preview func(it *pickItem, width, height int) string
 	// listMaxWidth caps the list beside a preview; zero uses 32 columns.
@@ -527,6 +528,9 @@ func (p *picker) controls(accent lipgloss.Style) string {
 		hints = append(hints, [2]string{"ctrl+r", "defaults"})
 	}
 	hints = append(hints, p.extraHints...)
+	if p.canBack && (!p.searching || p.keySelect) {
+		hints = append(hints, [2]string{keyLabel("picker", "back"), "back"})
+	}
 	cancel := cmp.Or(p.closeHint, "cancel")
 	if p.searching && !p.keySelect {
 		cancel = "clear search"

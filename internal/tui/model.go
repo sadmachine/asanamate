@@ -855,13 +855,8 @@ func (m *Model) updateModal(msg tea.KeyPressMsg) tea.Cmd {
 	res, cmd := p.update(msg)
 	switch {
 	case res.back:
-		switch {
-		case m.edit != nil && m.edit.back != nil:
-			m.edit.back()
-		case m.run != nil && m.run.back != nil:
-			m.run.back()
-		case m.composer != nil && p != m.composer.review:
-			m.returnToDraft()
+		if back := m.modalBack(p); back != nil {
+			back()
 		}
 	case res.cancelled:
 		if c := m.composer; c != nil {
@@ -877,6 +872,20 @@ func (m *Model) updateModal(msg tea.KeyPressMsg) tea.Cmd {
 		return tea.Batch(cmd, p.onPick(res))
 	}
 	return cmd
+}
+
+// modalBack returns what the back key does in modal p, or nil when p has
+// nothing to go back to.
+func (m *Model) modalBack(p *picker) func() {
+	switch {
+	case m.edit != nil && m.edit.back != nil:
+		return m.edit.back
+	case m.run != nil && m.run.back != nil:
+		return m.run.back
+	case m.composer != nil && p != m.composer.review:
+		return m.returnToDraft
+	}
+	return nil
 }
 
 func (m *Model) updateInput(msg tea.Msg) tea.Cmd {
@@ -1409,6 +1418,7 @@ func (m *Model) body() string {
 		if m.modal.preview != nil {
 			w = max(min(m.width-4, 140), 10)
 		}
+		m.modal.canBack = m.modalBack(m.modal) != nil
 		content = m.modal.view(w, mh, m.modalLook())
 	case m.extension != nil:
 		kind = overlayExtension

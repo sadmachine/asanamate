@@ -1,0 +1,61 @@
+internal/whatsnew/unreleased/asanamux-repeat-steps.md
+  s_85654e7e3b0453::t_a9cdc05753cfab 1-5
+internal/whatsnew/unreleased/asanamux-select.md
+  s_85654e7e3b0453::t_91d01846dbb980 1-5
+packages/asanamux/README.md
+  s_85654e7e3b0453::t_9d127a10020cec 42-51,57,59,129,215-245
+packages/asanamux/cmd/asanamux/add.go
+  s_85654e7e3b0453::t_f1607fe33c7327 22,75-77,89-106
+packages/asanamux/cmd/asanamux/add_test.go
+  s_85654e7e3b0453::t_63ae1df6cedf55 8,137-192
+packages/asanamux/cmd/asanamux/main.go
+  s_85654e7e3b0453::t_3e4608993e1fb7 22,24,48,53-54
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_85654e7e3b0453::t_17cc63a696d80d 25-26,88,103-111,115-121,183-193
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_85654e7e3b0453::t_d7f1c50604d20b 84-85,90-91
+packages/asanamux/internal/state/state.go
+  s_85654e7e3b0453::t_b708aa74db8126 19-24,82-83
+packages/asanamux/internal/steps/mr.go
+  s_85654e7e3b0453::t_b40ceaaa64fe35 6-7,9,12,33-34,65-157
+packages/asanamux/internal/steps/steps.go
+  s_85654e7e3b0453::t_b832abedd44249 124-132,142-158,169,176,184-188,309,386-390,452-456,522,528-535
+packages/asanamux/internal/steps/steps_test.go
+  s_85654e7e3b0453::t_b2f3e77398faa4 605-722
+packages/asanamux/internal/ui/dialog_mr.go
+  s_85654e7e3b0453::t_dd5f683f87003a 4,14,16,24,37,42,62,73-75,170-232
+packages/asanamux/internal/ui/dialog_mr_test.go
+  s_85654e7e3b0453::t_69254f3f60d0ec 55,84-96
+packages/asanamux/internal/ui/model.go
+  s_85654e7e3b0453::t_ac6e5dbb9d4953 177-182,301,355-383
+packages/asanamux/internal/ui/model_test.go
+  s_85654e7e3b0453::t_032ce9f153a0f1 994-1037
+packages/asanamux/internal/ui/steps.go
+  s_85654e7e3b0453::t_a2fa4358434ab2 11,51-65,74-78,86,98-111,114,117,120-123,125,227-231,326-357
+packages/asanamux/internal/ui/steps_test.go
+  s_85654e7e3b0453::t_e2f3cb972532bc 215-301
+packages/asanamux/internal/ui/summary.go
+  s_85654e7e3b0453::t_c961cb0e357110 194-195,203-206,271-272
+packages/asanamux/internal/ui/view.go
+  s_85654e7e3b0453::t_73b20d41148a92 281-285,298,445-447,451-452
+packages/asanamux/internal/workflow/workflow.go
+  s_85654e7e3b0453::t_f18ea3da33cb5a 55-57,92,99,114-119,129-146,186-198
+packages/asanamux/internal/workflow/workflow_test.go
+  s_85654e7e3b0453::t_246b9456192caf 25,101,129-130,217-232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9a3e407111ab16f1e51e0d686af824c5f5d485f6",
+  "prompts": {},
+  "sessions": {
+    "s_85654e7e3b0453": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2850f-e7ed-7f93-a8b5-31498cf86690",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

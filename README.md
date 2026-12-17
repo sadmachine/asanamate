@@ -828,7 +828,9 @@ commands = ["asanamate-hrvst"]
     by tabs. `--format jsonl` prints one JSON object per task with `start_on`
     when the task has a start date.
 - `asanamate show <gid>` prints one ticket as Markdown. `--format json` prints
-  JSON instead.
+  JSON instead. `asanamate show --format feedback <gid>` prints the latest
+  comment from someone else as JSON (`id`, `author`, `created_at`), or `null`
+  if none exists.
 - `asanamate read <gid>` opens one ticket in the reader, full screen, with no
   list, Places panel, or pane border. Add `--comment` before the gid to focus
   the comment editor with any saved draft. The reader's keys, ticket edits, and

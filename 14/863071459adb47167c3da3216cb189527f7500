@@ -1,0 +1,90 @@
+packages/asanamux/internal/state/state.go
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 80
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 79
+packages/asanamux/internal/ui/steps_test.go
+  s_3bf5b59e91a88e::t_e3072305db82fc 215-216,243
+  s_3bf5b59e91a88e::t_74f834d25c653c 244-267
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 270-300
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 217-234,242
+  s_3bf5b59e91a88e::t_2a078c3895f6d3 268-269,301
+  s_3bf5b59e91a88e::t_65290d65444253 235-241
+packages/asanamux/internal/workflow/workflow_test.go
+  s_3bf5b59e91a88e::t_e3072305db82fc 217-218,232
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 219-231
+  s_3bf5b59e91a88e::t_45d1d2d03bf081 101
+  s_3bf5b59e91a88e::t_65290d65444253 25,129-130
+internal/whatsnew/unreleased/asanamux-repeat-steps.md
+  s_3bf5b59e91a88e::t_745f1cee64b1d4 4
+  s_3bf5b59e91a88e::t_65290d65444253 1-3,5
+packages/asanamux/internal/ui/summary.go
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 203-204
+  s_3bf5b59e91a88e::t_65290d65444253 205-206
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 194-195
+  s_3bf5b59e91a88e::t_45d1d2d03bf081 271-272
+packages/asanamux/internal/steps/steps_test.go
+  s_3bf5b59e91a88e::t_78f60aaf34328c 607-608,658-659,671,679
+  s_3bf5b59e91a88e::t_745f1cee64b1d4 695-722
+  s_3bf5b59e91a88e::t_e3072305db82fc 605-606,640
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 609-639
+  s_3bf5b59e91a88e::t_87cacc19a62f45 641-657,660-670,672-678,680-694
+packages/asanamux/internal/ui/view.go
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 298,451-452
+  s_3bf5b59e91a88e::t_65290d65444253 281-285
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 445-447
+packages/asanamux/internal/steps/mr.go
+  s_3bf5b59e91a88e::t_6844e34947c3c7 139-143
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 6-7,33-34,66-78,102-111,116-138,144-156
+  s_3bf5b59e91a88e::t_74f834d25c653c 9,12
+  s_3bf5b59e91a88e::t_6ec6241e75f34a 65,79-101,112-115,157
+packages/asanamux/internal/steps/steps.go
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 176,184-188,309
+  s_3bf5b59e91a88e::t_74f834d25c653c 124-127,130-132,146,152-158,535
+  s_3bf5b59e91a88e::t_78f60aaf34328c 151
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 142-145,169
+  s_3bf5b59e91a88e::t_6844e34947c3c7 128-129,147-150,386-390,452-456,522,528-534
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 26,117-119,186-192
+  s_3bf5b59e91a88e::t_6844e34947c3c7 25,104-111,116,120-121
+  s_3bf5b59e91a88e::t_45d1d2d03bf081 88,103,115,183-185
+  s_3bf5b59e91a88e::t_09df6615a9968b 193
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_3bf5b59e91a88e::t_45d1d2d03bf081 84-85,90-91
+packages/asanamux/internal/workflow/workflow.go
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 55,129
+  s_3bf5b59e91a88e::t_45d1d2d03bf081 92,197-198
+  s_3bf5b59e91a88e::t_78f60aaf34328c 56,130-135
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 57,99,115-119,136-142,144-146,186,191-196
+  s_3bf5b59e91a88e::t_74f834d25c653c 114,143,187-190
+packages/asanamux/internal/ui/dialog_mr_test.go
+  s_3bf5b59e91a88e::t_87cacc19a62f45 84-96
+  s_3bf5b59e91a88e::t_74f834d25c653c 55
+packages/asanamux/internal/ui/steps.go
+  s_3bf5b59e91a88e::t_78f60aaf34328c 52,55,63,98-99,101-109,352
+  s_3bf5b59e91a88e::t_6844e34947c3c7 53-54,114,117,120-123,125,353
+  s_3bf5b59e91a88e::t_9bc4e3b7d29a9f 11,56,59-62,227-231,327-330,334-336,341-347
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 51,57-58,64-65,74-78,86,100,110-111,326,331-333,337-340,348-351,354-357
+packages/asanamux/internal/ui/dialog_mr.go
+  s_3bf5b59e91a88e::t_6b62cddef1f2fc 4,14,16,170-179,183-197,199-232
+  s_3bf5b59e91a88e::t_6844e34947c3c7 24,37,42,62,73-75
+  s_3bf5b59e91a88e::t_78f60aaf34328c 180-182,198
+packages/asanamux/README.md
+  s_3bf5b59e91a88e::t_745f1cee64b1d4 212-216
+  s_3bf5b59e91a88e::t_65290d65444253 120,199-211,217-228
+  s_3bf5b59e91a88e::t_a9e38d408ae287 229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "14863071459adb47167c3da3216cb189527f7500",
+  "prompts": {},
+  "sessions": {
+    "s_3bf5b59e91a88e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a284ef-dbba-7040-b47b-58938b58afdf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

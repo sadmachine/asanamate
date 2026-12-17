@@ -26,6 +26,7 @@ type pickItem struct {
 }
 
 type pickResult struct {
+	back      bool
 	done      bool
 	cancelled bool
 	item      *pickItem
@@ -225,6 +226,8 @@ func (p *picker) update(msg tea.KeyPressMsg) (pickResult, tea.Cmd) {
 		name = bound("picker", msg, p.searching && !p.keySelect)
 	}
 	switch name {
+	case "back":
+		return pickResult{back: true}, nil
 	case "cancel":
 		// Key-select pickers have no search, even with picker.type_first.
 		if p.searching && !p.keySelect {

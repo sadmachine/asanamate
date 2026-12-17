@@ -184,6 +184,32 @@ func press(m *Model, keys ...string) {
 	}
 }
 
+func TestEditPickerBackspace(t *testing.T) {
+	m, writes := editModel(t)
+	back := tea.KeyPressMsg{Code: tea.KeyBackspace}
+	press(m, "e")
+	menu := m.modal
+	press(m, "s", "down")
+	projects := m.modal
+	press(m, "enter")
+	sections := m.modal
+	press(m, "/", "a")
+	send(m, back)
+	if m.modal != sections || !sections.searching || sections.input.Value() != "" {
+		t.Fatal("backspace should edit search")
+	}
+	press(m, "esc")
+	send(m, back)
+	if m.modal != projects || projects.cursor != 1 {
+		t.Fatal("expected previous project selection")
+	}
+	send(m, back)
+	send(m, back)
+	if m.modal != menu || len(*writes) != 0 {
+		t.Fatal("backspace should stop at edit menu without writing")
+	}
+}
+
 func TestEditWrites(t *testing.T) {
 	cases := []struct {
 		name string

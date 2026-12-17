@@ -85,6 +85,14 @@ func TestEveryScopeBindingRuns(t *testing.T) {
 			"help": func(t *testing.T) { expect(t, filtering(t, "help").help, "help did not open") },
 		},
 		"picker": {
+			"back": func(t *testing.T) {
+				m, _ := flowModel(t, web, api)
+				menu := m.modal
+				m.Update(firstKey("picker", "choose"))
+				expect(t, m.modal != menu, "project picker")
+				m.Update(firstKey("picker", "back"))
+				expect(t, m.modal == menu && m.run.step == 0, "back to action menu")
+			},
 			"down": func(t *testing.T) { p := abc(); p.update(firstKey("picker", "down")); expect(t, p.cursor == 1, "down") },
 			"up": func(t *testing.T) {
 				p := abc()

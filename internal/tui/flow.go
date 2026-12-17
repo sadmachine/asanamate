@@ -25,6 +25,7 @@ import (
 
 // pendingRun tracks an action between picking it and launching it.
 type pendingRun struct {
+	back           func()
 	action         config.Action
 	ticket         ticket.Ticket
 	step           int           // index of the advanceRun step in progress
@@ -191,8 +192,17 @@ func (m *Model) requestMenu(open func() tea.Cmd) tea.Cmd {
 	return m.wait("Loading ticket…", m.loadDetail(t.GID))
 }
 
-func (m *Model) pickedAction(i int) tea.Cmd {
+func (m *Model) leaveRunPicker() {
+	if m.modal == nil {
+		return
+	}
+	previous, state := m.modal, *m.run
+	m.run.back = func() { m.modal, m.run = previous, &state }
 	m.modal = nil
+}
+
+func (m *Model) pickedAction(i int) tea.Cmd {
+	m.leaveRunPicker()
 	m.lastAction = i
 	m.run.action = m.deps.Config.Actions[i]
 	return m.advanceRun()
@@ -233,7 +243,7 @@ func (m *Model) pickAgent(list []agents.Agent, picked func(agents.Agent) tea.Cmd
 }
 
 func (m *Model) pickedAgent(a agents.Agent) tea.Cmd {
-	m.modal = nil
+	m.leaveRunPicker()
 	m.run.agent = &a
 	return m.resumeRun()
 }
@@ -270,7 +280,7 @@ func (m *Model) runProject(r *pendingRun) (tea.Cmd, bool) {
 }
 
 func (m *Model) pickedTicketProject(ref asana.Ref) tea.Cmd {
-	m.modal = nil
+	m.leaveRunPicker()
 	m.run.project = &ref
 	return m.resumeRun()
 }

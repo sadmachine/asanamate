@@ -441,6 +441,9 @@ key press.
 | `?` | show every key |
 | `q` | quit |
 
+In edit and action pickers, `backspace` returns to the previous picker if one
+exists. While searching, it deletes text.
+
 Pickers start in browse mode: `j`/`k` move, `/` searches, `enter` picks, and
 `esc` stops searching or closes. Multi-select pickers check items with `space`
 or `tab` and confirm with `enter`. In the repo picker, `ctrl+s` (or the

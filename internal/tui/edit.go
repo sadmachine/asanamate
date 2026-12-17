@@ -41,6 +41,7 @@ var myTasks = asana.Ref{Name: "My Tasks"}
 // pendingEdit tracks a ticket update between opening the edit menu and
 // writing it.
 type pendingEdit struct {
+	back    func()
 	ticket  ticket.Ticket
 	field   *asana.CustomField // the field being set, once picked
 	project string             // the gid of the project to move within, or writeback.MyTasks
@@ -97,8 +98,17 @@ func (m *Model) openEditMenu() {
 	m.modal = p
 }
 
-func (m *Model) pickedEdit(op editOp) tea.Cmd {
+func (m *Model) leaveEditPicker() {
+	if m.modal == nil {
+		return
+	}
+	previous, state := m.modal, *m.edit
+	m.edit.back = func() { m.modal, m.edit = previous, &state }
 	m.modal = nil
+}
+
+func (m *Model) pickedEdit(op editOp) tea.Cmd {
+	m.leaveEditPicker()
 	t := m.edit.ticket
 	switch op {
 	case editTitle, editDescription:
@@ -396,7 +406,7 @@ func (m *Model) sectionTargets(t asana.Task) []asana.Ref {
 }
 
 func (m *Model) pickedEditProject(project asana.Ref) tea.Cmd {
-	m.modal = nil
+	m.leaveEditPicker()
 	m.edit.project = project.GID
 	if project.GID == "" {
 		m.edit.project = writeback.MyTasks
@@ -661,7 +671,7 @@ func (m *Model) openField(key string) tea.Cmd {
 }
 
 func (m *Model) pickedField(f asana.CustomField) tea.Cmd {
-	m.modal = nil
+	m.leaveEditPicker()
 	m.edit.field = &f
 	value := fieldText(f)
 	if c := m.composer; c != nil {

@@ -107,6 +107,7 @@ var catalog = []Scope{
 		{Name: "copy", Keys: []string{"y", "ctrl+y"}, Desc: "copy the link or selected status message", Typing: true},
 		{Name: "use_typed", Keys: []string{"ctrl+s"}, Desc: "pickers that accept typed values: use the search text", Typing: true},
 		{Name: "search", Keys: []string{"/"}, Desc: "search"},
+		{Name: "back", Keys: []string{"backspace"}, Desc: "previous edit or action picker"},
 		{Name: "cancel", Keys: []string{"esc"}, Desc: "stop searching, or close", Typing: true},
 	}},
 	{Name: "form", Doc: "Action forms and time entry.", Bindings: []Binding{

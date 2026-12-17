@@ -11,6 +11,8 @@ import (
 
 func key(s string) tea.KeyPressMsg {
 	switch s {
+	case "backspace":
+		return tea.KeyPressMsg{Code: tea.KeyBackspace}
 	case "enter":
 		return tea.KeyPressMsg{Code: tea.KeyEnter}
 	case "esc":

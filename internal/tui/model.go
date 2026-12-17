@@ -854,6 +854,15 @@ func (m *Model) updateModal(msg tea.KeyPressMsg) tea.Cmd {
 	p := m.modal
 	res, cmd := p.update(msg)
 	switch {
+	case res.back:
+		switch {
+		case m.edit != nil && m.edit.back != nil:
+			m.edit.back()
+		case m.run != nil && m.run.back != nil:
+			m.run.back()
+		case m.composer != nil && p != m.composer.review:
+			m.returnToDraft()
+		}
 	case res.cancelled:
 		if c := m.composer; c != nil {
 			if p == c.review {

@@ -1,0 +1,213 @@
+packages/asanamux/internal/steps/steps.go
+  s_b5d397aebc8ca2::t_ca8d7b33b4358f 342,346
+packages/asanamux/README.md
+  s_1bfff5bbf829d7::t_ef15d2f63df633 149
+  s_e212c4e26587da::t_2e1369ba64e8a0 117
+  s_2ecb19f4809a30::t_7de957c809103c 140
+  s_2e17d83fce0dd9::t_450ac13ea84344 85
+  s_a9c91129c82b7f::t_42b24c19488e8d 100,114-117
+packages/asanamux/internal/ui/model_test.go
+  s_4baab72e83c96b::t_e7751fb723065e 145,160,165,171,175,189,192-194
+  s_e23f9327efc1a0::t_b28a6c1d4346cf 160,188-189,193-194
+  s_a9c91129c82b7f::t_d7fcc783d14593 95
+packages/asanamux/internal/config/config_test.go
+  s_cf635ff39eaa8e::t_b78cb80c2148e7 207-208
+packages/asanamux/internal/ui/dialog_chat.go
+  s_c6f1a76ff7d573::t_c746e55c8749cf 227
+packages/asanamux/internal/ui/model.go
+  s_521a803201a3b6::t_14c6bc9874e3b9 530
+  s_a9c91129c82b7f::t_7f4c1381bd314b 63,103,127-129,268,416-417,673,685
+  s_a9c91129c82b7f::t_2d910e0884d254 48-57,59-62,65-67,102
+  s_a9c91129c82b7f::t_d7fcc783d14593 64,162
+packages/asanamux/internal/ui/help.go
+  s_a9c91129c82b7f::t_7f4c1381bd314b 34
+packages/asanamux/internal/ui/view.go
+  s_a9c91129c82b7f::t_42b24c19488e8d 430-431
+packages/asanamux/internal/ui/review.go
+  s_a9c91129c82b7f::t_42b24c19488e8d 44,48,52,58
+  s_a9c91129c82b7f::t_7f4c1381bd314b 83-85
+packages/asanamux/internal/tmux/tmux_test.go
+  s_a9c91129c82b7f::t_d7fcc783d14593 60,66,171-173
+  s_a9c91129c82b7f::t_e814e2d7ebc198 175,178
+packages/asanamux/internal/steps/steps_test.go
+  s_a9c91129c82b7f::t_d7fcc783d14593 55
+packages/asanamux/internal/config/config.go
+  s_a9c91129c82b7f::t_7f4c1381bd314b 139
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_a9c91129c82b7f::t_f4d441cad79713 162-173
+packages/asanamux/internal/tmux/tmux_integration_test.go
+  s_a9c91129c82b7f::t_e814e2d7ebc198 115-139
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_a9c91129c82b7f::t_7f4c1381bd314b 52-57
+packages/asanamux/internal/ui/description.go
+  s_a9c91129c82b7f::t_9fc6a6ff16233b 144-145,147-149
+  s_a9c91129c82b7f::t_2d910e0884d254 1-10,12-14,16-57,59-61,63-71,90-92,112-115,117-120,122-133,135-138,142-143,151-152
+  s_a9c91129c82b7f::t_d7fcc783d14593 58,72-86,89
+  s_a9c91129c82b7f::t_913c621ecffd1e 11,87-88,93-94,96-97,99-106,108-110
+  s_a9c91129c82b7f::t_42b24c19488e8d 15,62,95,98,107,121,134,140,146,150
+packages/asanamux/internal/ui/chrome.go
+  s_a9c91129c82b7f::t_42b24c19488e8d 170
+internal/whatsnew/unreleased/asanamux-commit-description.md
+  s_a9c91129c82b7f::t_42b24c19488e8d 1-5
+packages/asanamux/internal/ui/review_test.go
+  s_a9c91129c82b7f::t_913c621ecffd1e 208,215,225-232
+  s_a9c91129c82b7f::t_e814e2d7ebc198 217
+  s_a9c91129c82b7f::t_42b24c19488e8d 255-262
+  s_a9c91129c82b7f::t_f4d441cad79713 204-207,209-211,218-220,223,251
+  s_a9c91129c82b7f::t_2d910e0884d254 212-214,216,221-222,224,233-244,246,248-250,252-254
+packages/asanamux/internal/tmux/tmux.go
+  s_a9c91129c82b7f::t_7f4c1381bd314b 305-307,309,314,320-321,323,328-344
+  s_a9c91129c82b7f::t_d7fcc783d14593 53-54,235,248,252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ae5cd9e1dd8c3aa2ebe817f00cdd86c868839ad4",
+  "prompts": {},
+  "sessions": {
+    "s_0aeca9d048d151": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b34-38c4-79f2-8777-1586604fb173",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_16c8d283fc854a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27bac-22c7-7bb2-89b4-f4e3722dd1ea",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_1bfff5bbf829d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b0a-e832-7e50-9d69-55ba51ffb305",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_2e17d83fce0dd9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f7d-886a-7d20-ae17-257878365b39",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_2ecb19f4809a30": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f4e-8247-7ec3-9470-aad459d68fc1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_4baab72e83c96b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b40-7bd3-7cf2-9c60-c93d5fcb3a3e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_521a803201a3b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f58-b1f5-7032-905a-4d4757ebe75e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_8db9aaa53d564b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f5a-5ec9-7e93-a0ff-d1b21d7d10d4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_944baf4f31d051": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27aca-cbbe-7642-8fd5-c53856fcb73d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_9b2a902e9f5b0c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28180-324c-7562-8da3-b3e59b824d63",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_a9c91129c82b7f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28183-4c0b-7e72-b48a-cbb581750942",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_b5d397aebc8ca2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b32-41fd-7062-b485-3035bc133c01",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_b748bca0b734a5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b50-7e2c-7d32-9aa1-b48af4a6f8d5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_c6f1a76ff7d573": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2817d-b9aa-7700-96be-ddc2d72fa349",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_cf635ff39eaa8e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b61-e7e7-7730-8924-3493b2fb13af",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_d7f9b24cb3f9cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b66-437c-71e2-9ee7-67c3ca4435a8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_e212c4e26587da": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b8c-951f-70c1-92f3-add1587a2ddb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    },
+    "s_e23f9327efc1a0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b75-467b-7b31-bac4-c9e080c155d1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

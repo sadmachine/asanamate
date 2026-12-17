@@ -1,0 +1,25 @@
+packages/asanamux/README.md
+  s_9b2a902e9f5b0c::t_082cda8d00f7ad 95-96
+packages/asanamux/internal/ui/summary.go
+  s_9b2a902e9f5b0c::t_082cda8d00f7ad 286
+packages/asanamux/internal/ui/view.go
+  s_9b2a902e9f5b0c::t_082cda8d00f7ad 503-504,514,534,541-545
+packages/asanamux/internal/ui/chrome.go
+  s_9b2a902e9f5b0c::t_082cda8d00f7ad 178,279,282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4ef5dd982921d8c54da64b043a709338b53f5efb",
+  "prompts": {},
+  "sessions": {
+    "s_9b2a902e9f5b0c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28180-324c-7562-8da3-b3e59b824d63",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

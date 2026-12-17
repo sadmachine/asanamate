@@ -256,9 +256,10 @@ or open **Settings & tools > Extensions** (`,`, then `o`). Both use the same cat
 
 To work tickets with coding agents in a guided tmux workflow (chats per
 ticket, commit-by-commit review in Hunk, merge requests, and worktree
-cleanup), see the companion tool [asanamux](packages/asanamux/README.md). It
-is separate from asanamate and reaches it only through commands such as
-`asanamate show` and `asanamate draft`.
+cleanup), see [asanamux](https://github.com/sadmachine/asanamux).
+Install its CLI separately. The optional tmux plugin opens it with a
+keybinding. Asanamux calls `asanamate show` and `asanamate draft` through
+configured commands.
 
 Each entry names its implemented contracts, transport, protocol version,
 required/optional operations, configuration keys, and reference links.

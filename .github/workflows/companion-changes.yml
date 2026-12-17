@@ -2,8 +2,6 @@ name: companion-changes
 on:
   workflow_call:
     outputs:
-      skip_mux:
-        value: ${{ jobs.changes.outputs.skip_mux }}
       skip_package:
         value: ${{ jobs.changes.outputs.skip_package }}
       skip_integration:
@@ -15,7 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      skip_mux: ${{ steps.paths.outputs.skip_mux }}
       skip_package: ${{ steps.paths.outputs.skip_package }}
       skip_integration: ${{ steps.paths.outputs.skip_integration }}
     steps:
@@ -42,13 +39,10 @@ jobs:
           # new root files and diff errors all keep checks enabled.
           core=(':(exclude)cmd' ':(exclude)internal' ':(exclude)go.mod' ':(exclude)go.sum')
           docs=(':(exclude)docs' ':(exclude)README.md' ':(exclude)themes')
-          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" "${core[@]}" ':(exclude)packages/asana-sessions'; then
-            echo skip_mux=true >> "$GITHUB_OUTPUT"
-          fi
-          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" "${core[@]}" ':(exclude)packages/asanamux'; then
+          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" "${core[@]}"; then
             echo skip_package=true >> "$GITHUB_OUTPUT"
           fi
           # Integration builds the root Go module as well as the npm package.
-          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}" ':(exclude)packages/asanamux'; then
+          if git diff --quiet --no-renames HEAD^1 HEAD -- "${docs[@]}"; then
             echo skip_integration=true >> "$GITHUB_OUTPUT"
           fi

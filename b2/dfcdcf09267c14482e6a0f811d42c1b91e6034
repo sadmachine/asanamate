@@ -1,0 +1,84 @@
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_b593731043111b::t_bc1ad739a9965c 162-173
+packages/asanamux/internal/ui/steps.go
+  s_b593731043111b::t_bc1ad739a9965c 17-19,90,101,241,282
+internal/whatsnew/unreleased/asanamux-commit-description.md
+  s_b593731043111b::t_bc1ad739a9965c 1-5
+packages/asanamux/README.md
+  s_b593731043111b::t_bc1ad739a9965c 93-104,107-108,113,120,135-138,142-143,146,202-208
+  s_b593731043111b::t_f909f8eac3bb04 209
+packages/asanamux/internal/steps/steps_test.go
+  s_b593731043111b::t_bc1ad739a9965c 55,391-452
+  s_b593731043111b::t_850d615ffc9b01 453-455
+packages/asanamux/internal/ui/chrome.go
+  s_b593731043111b::t_bc1ad739a9965c 177
+packages/asanamux/internal/ui/panes.go
+  s_b593731043111b::t_bc1ad739a9965c 1-171
+packages/asanamux/internal/tmux/tmux_integration_test.go
+  s_b593731043111b::t_bc1ad739a9965c 115-139
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_b593731043111b::t_bc1ad739a9965c 52-57
+packages/asanamux/internal/ui/description.go
+  s_b593731043111b::t_bc1ad739a9965c 1-151
+packages/asanamux/internal/config/config.go
+  s_b593731043111b::t_bc1ad739a9965c 141,143,149
+packages/asanamux/internal/ui/model.go
+  s_b593731043111b::t_bc1ad739a9965c 48-68,120,122,147,229-239,241,252-254,277-279,388-391,424-425,525-529,543-545,657-661,673-675,678,688-694,712
+  s_b593731043111b::t_2eb711ecc75f05 695,697,709
+packages/asanamux/internal/ui/dialog_mr.go
+  s_b593731043111b::t_bc1ad739a9965c 66,114-115,154
+packages/asanamux/internal/ui/panes_test.go
+  s_b593731043111b::t_bc1ad739a9965c 1-123
+packages/asanamux/internal/ui/view.go
+  s_b593731043111b::t_bc1ad739a9965c 492-493
+packages/asanamux/internal/ui/review_test.go
+  s_b593731043111b::t_bc1ad739a9965c 204-261
+internal/whatsnew/unreleased/asanamux-mr-recovery.md
+  s_b593731043111b::t_bc1ad739a9965c 1-5
+packages/asanamux/internal/ui/dialog_cleanup.go
+  s_b593731043111b::t_bc1ad739a9965c 170,227
+internal/whatsnew/unreleased/asanamux-ticket-panes.md
+  s_b593731043111b::t_bc1ad739a9965c 1-5
+packages/asanamux/internal/tmux/tmux_test.go
+  s_b593731043111b::t_bc1ad739a9965c 60,66,171-173,175,178
+packages/asanamux/internal/ui/model_test.go
+  s_b593731043111b::t_bc1ad739a9965c 32-33,47-60,77,112-116,121-124,132,163-168,280-303,305-319,321-323,325-335,339-349,351-359,361-372,374-376,383,387-388,391-394
+packages/asanamux/internal/steps/mr.go
+  s_b593731043111b::t_bc1ad739a9965c 1-84
+packages/asanamux/internal/steps/steps.go
+  s_b593731043111b::t_bc1ad739a9965c 366,370-379,399
+packages/asanamux/internal/ui/dialog.go
+  s_b593731043111b::t_bc1ad739a9965c 20,67,85,107,149
+packages/asanamux/internal/ui/steps_test.go
+  s_b593731043111b::t_bc1ad739a9965c 70
+packages/asanamux/internal/ui/help.go
+  s_b593731043111b::t_bc1ad739a9965c 20-21,37,124
+packages/asanamux/internal/tmux/layout.go
+  s_b593731043111b::t_bc1ad739a9965c 1-69
+packages/asanamux/internal/ui/review.go
+  s_b593731043111b::t_bc1ad739a9965c 44,48,52,58,67,83-85,94,97-98,303
+internal/whatsnew/unreleased/asanamux-ticket-jumps.md
+  s_b593731043111b::t_bc1ad739a9965c 1-5
+packages/asanamux/internal/config/config_test.go
+  s_b593731043111b::t_bc1ad739a9965c 213,217-222
+packages/asanamux/internal/ui/dialog_chat.go
+  s_b593731043111b::t_bc1ad739a9965c 214-215,224-227,229,231-232,267-275,279-281,315,324,335
+packages/asanamux/internal/tmux/tmux.go
+  s_b593731043111b::t_bc1ad739a9965c 48,50-58,238-240,253,257-260,310-331,335-337,339,344,350-351,353,358-374
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b2dfcdcf09267c14482e6a0f811d42c1b91e6034",
+  "prompts": {},
+  "sessions": {
+    "s_b593731043111b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28268-ec37-74d0-bb32-5fade216b2c8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

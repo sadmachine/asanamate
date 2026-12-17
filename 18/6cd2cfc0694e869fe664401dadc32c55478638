@@ -1,0 +1,28 @@
+README.md
+  s_85654e7e3b0453::t_794201a1ccaec9 259-260
+  s_85654e7e3b0453::t_38d71663501573 261-262
+docs/specs/README.md
+  s_85654e7e3b0453::t_794201a1ccaec9 40
+.github/workflows/companion-changes.yml
+  s_85654e7e3b0453::t_794201a1ccaec9 42,46
+docs/specs/25-asanamux.md
+  s_85654e7e3b0453::t_794201a1ccaec9 3-5,420
+internal/whatsnew/unreleased/asanamux.md
+  s_85654e7e3b0453::t_794201a1ccaec9 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "186cd2cfc0694e869fe664401dadc32c55478638",
+  "prompts": {},
+  "sessions": {
+    "s_85654e7e3b0453": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2850f-e7ed-7f93-a8b5-31498cf86690",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

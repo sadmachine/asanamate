@@ -1,0 +1,43 @@
+internal/whatsnew/unreleased/asanamux-ticket-panes.md
+  s_7baaa0bb991f90::t_2594bea7cd03a7 1-5
+packages/asanamux/README.md
+  s_7baaa0bb991f90::t_fe6e764d84ee91 98-108,118
+packages/asanamux/internal/steps/steps_test.go
+  s_7baaa0bb991f90::t_58d68f9a4746ac 55
+packages/asanamux/internal/tmux/layout.go
+  s_7baaa0bb991f90::t_b407c4886f8d24 1-69
+packages/asanamux/internal/tmux/tmux.go
+  s_7baaa0bb991f90::t_764775fbcddabe 48,50-58,238-240,253,257-260,310-331
+packages/asanamux/internal/tmux/tmux_test.go
+  s_7baaa0bb991f90::t_bd8e255b97dc4d 60
+packages/asanamux/internal/ui/dialog_chat.go
+  s_7baaa0bb991f90::t_ffe7d4aff97414 279-281,315,324,335
+packages/asanamux/internal/ui/model.go
+  s_7baaa0bb991f90::t_281764b367808c 61,120,122,270-272,295-297,547-551,565-567,679-683,710-717,734
+packages/asanamux/internal/ui/model_test.go
+  s_7baaa0bb991f90::t_ffc5f433f192e9 33-34,48-61,78,113-117,122-125,133,164-169,329-330,333-334,338,340,342-343,347,349,351,353-356,359-363,365-368,370-372,379,383-384,387-389,968
+packages/asanamux/internal/ui/panes.go
+  s_7baaa0bb991f90::t_fb2838ad90f79a 1-170
+packages/asanamux/internal/ui/panes_test.go
+  s_7baaa0bb991f90::t_c0653d7c909799 1-122
+packages/asanamux/internal/ui/review.go
+  s_7baaa0bb991f90::t_d895e9962e7ab5 67,94,97-98
+packages/asanamux/internal/ui/steps.go
+  s_7baaa0bb991f90::t_508f00eb779600 17-19,90,101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6fff1554e78a713245e1cb2f94a233bf45f55662",
+  "prompts": {},
+  "sessions": {
+    "s_7baaa0bb991f90": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2824b-8975-72e2-9f4a-1624d7cc2c3e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

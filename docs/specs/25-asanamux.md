@@ -394,7 +394,7 @@ type = "review"
 [[profiles.steps]]
 type = "agent"
 name = "dev push"
-prompt = "/fuse-dev-push"
+prompt = "Use the fuse-dev-push skill to push this ticket branch to dev in each touched repository."
 check = ["sh", "-c", 'for r in $ASANAMUX_REPOS; do git -C "$r" fetch -q origin dev && git -C "$r" merge-base --is-ancestor "$ASANAMUX_BRANCH" origin/dev || exit 1; done']
 
 [[profiles.steps]]

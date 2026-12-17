@@ -1,0 +1,98 @@
+packages/asanamux/internal/config/config_test.go
+  s_b593731043111b::t_888f036954abf1 213,217-222
+packages/asanamux/internal/ui/steps_test.go
+  s_b593731043111b::t_888f036954abf1 10,12,46,54-122
+  s_b593731043111b::t_ccc93462851a58 123
+packages/asanamux/internal/ui/view.go
+  s_b593731043111b::t_888f036954abf1 506-507
+packages/asanamux/internal/gitfacts/gitfacts_test.go
+  s_b593731043111b::t_888f036954abf1 162-173
+packages/asanamux/internal/ui/dialog.go
+  s_b593731043111b::t_888f036954abf1 20,67,85,107,149
+packages/asanamux/internal/ui/dialog_chat.go
+  s_b593731043111b::t_888f036954abf1 214-215,224-227,229,231-232,267-275,279-281,315,324,335
+packages/asanamux/internal/tmux/tmux_integration_test.go
+  s_b593731043111b::t_888f036954abf1 115-139
+internal/whatsnew/unreleased/asanamux-ticket-reader.md
+  s_b593731043111b::t_888f036954abf1 4-6
+internal/whatsnew/unreleased/asanamux-ticket-panes.md
+  s_b593731043111b::t_888f036954abf1 1-5
+packages/asanamux/internal/tmux/tmux.go
+  s_b593731043111b::t_888f036954abf1 48,50-58,238-240,253,257-260,310-344,348-373
+internal/whatsnew/unreleased/asanamux-mr-recovery.md
+  s_b593731043111b::t_888f036954abf1 1-5
+packages/asanamux/internal/tmux/layout.go
+  s_b593731043111b::t_888f036954abf1 1-69
+packages/asanamux/internal/ui/review.go
+  s_b593731043111b::t_888f036954abf1 44,48,52,58,67,83-85,94,97-98,305
+packages/asanamux/internal/ui/steps.go
+  s_b593731043111b::t_888f036954abf1 6,17-19,73,90,101,178,194-195,197-199,215-265,282
+packages/asanamux/internal/ui/dialog_mr.go
+  s_b593731043111b::t_888f036954abf1 66,114-115,154
+internal/whatsnew/unreleased/asanamux-ticket-jumps.md
+  s_b593731043111b::t_888f036954abf1 1-5
+packages/asanamux/internal/ui/panes.go
+  s_b593731043111b::t_888f036954abf1 1-171
+packages/asanamux/README.md
+  s_b593731043111b::t_888f036954abf1 112-113,118,120,125,143-148,151,207-210
+  s_b593731043111b::t_f5ecc369433c9c 95-108,211-214
+internal/whatsnew/unreleased/asanamux-commit-description.md
+  s_b593731043111b::t_888f036954abf1 1-5
+packages/asana-sessions/package.json
+  s_b593731043111b::t_888f036954abf1 27
+packages/asanamux/internal/ui/dialog_cleanup.go
+  s_b593731043111b::t_888f036954abf1 170,227
+packages/asanamux/internal/ui/panes_test.go
+  s_b593731043111b::t_888f036954abf1 1-122
+packages/asanamux/internal/ui/help.go
+  s_b593731043111b::t_888f036954abf1 20-21,26,37,124
+packages/asanamux/internal/config/config.go
+  s_b593731043111b::t_888f036954abf1 141,143,149
+packages/asanamux/internal/ui/model_test.go
+  s_b593731043111b::t_888f036954abf1 32-34,48-61,75-89,113-117,122-125,133,164-169,220,234,272-273,279-377,379,383-389,968
+  s_b593731043111b::t_a41e629d0da2e9 398-401
+go.mod
+  s_b593731043111b::t_888f036954abf1 8,38,41
+packages/asana-sessions/npm-shrinkwrap.json
+  s_b593731043111b::t_888f036954abf1 12,22-24,30-37,46-48,59-61,72-74,88-90,104-106,120-122,136-138,149-151
+packages/asanamux/internal/ui/description.go
+  s_b593731043111b::t_888f036954abf1 1-151
+packages/asanamux/internal/steps/mr.go
+  s_b593731043111b::t_888f036954abf1 1-84
+packages/asanamux/internal/ui/model.go
+  s_b593731043111b::t_d0a1b7591957a5 58
+  s_b593731043111b::t_cb69df9484dc6f 48-57,59-68,120,122,147,159,164-167,234-244,246,270-273,295-297,406-409,430-437,446-447,520-532,540-557,559-560,563-572,679-683,695-697,700,710-717,719,731,734
+internal/whatsnew/unreleased/asanamux-finish-chat.md
+  s_b593731043111b::t_888f036954abf1 1-5
+packages/asanamux/internal/steps/steps.go
+  s_b593731043111b::t_888f036954abf1 366,370-379,399
+packages/asanamux/internal/tmux/tmux_test.go
+  s_b593731043111b::t_888f036954abf1 60,66,171-173,175,178
+packages/asanamux/internal/ui/chrome.go
+  s_b593731043111b::t_888f036954abf1 177
+packages/asanamux/internal/ui/review_test.go
+  s_b593731043111b::t_888f036954abf1 204-261
+packages/asanamux/internal/gitfacts/gitfacts.go
+  s_b593731043111b::t_888f036954abf1 52-57
+packages/asanamux/internal/steps/steps_test.go
+  s_b593731043111b::t_888f036954abf1 55,391-452
+  s_b593731043111b::t_5f0fa3bae096f9 453-455
+go.sum
+  s_b593731043111b::t_19d3af1eab258c 1-2,37-38,59-60,67-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0e682a332084a628fce4f19bab4c673f86af693d",
+  "prompts": {},
+  "sessions": {
+    "s_b593731043111b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28268-ec37-74d0-bb32-5fade216b2c8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

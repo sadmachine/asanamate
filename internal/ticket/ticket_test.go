@@ -316,3 +316,26 @@ func TestLinks(t *testing.T) {
 		t.Fatalf("Links() = %+v, want %+v", got, want)
 	}
 }
+
+func TestLinksBareURLs(t *testing.T) {
+	tk := Ticket{
+		Task: asana.Task{HTMLNotes: `<body>First https://first.test/a, then <a href="https://second.test">https://label.test</a>, ` +
+			`and (https://en.wikipedia.org/wiki/Foo_(bar)). Skip <code>https://code.test</code>, ` +
+			`<pre>https://pre.test</pre>, and wordhttps://glued.test.</body>`},
+		Comments: []asana.Story{
+			{HTMLText: `<body><a data-asana-type="user" href="https://app.asana.com/0/1/">@Victoria</a> check ` +
+				`https://first.test/a and https://app.asana.com/1/65277123677205/project/1205072168838609/task/1221035426670852</body>`},
+			{Text: "Plain fallback: 'http://plain.test/x?a=1&b=2'!"},
+		},
+	}
+	want := []Link{
+		{"", "https://first.test/a"},
+		{"https://label.test", "https://second.test"},
+		{"", "https://en.wikipedia.org/wiki/Foo_(bar)"},
+		{"", "https://app.asana.com/1/65277123677205/project/1205072168838609/task/1221035426670852"},
+		{"", "http://plain.test/x?a=1&b=2"},
+	}
+	if got := tk.Links(); !slices.Equal(got, want) {
+		t.Fatalf("Links() = %+v, want %+v", got, want)
+	}
+}

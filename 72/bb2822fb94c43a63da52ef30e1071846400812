@@ -1,0 +1,22 @@
+internal/ticket/markdown.go
+  s_e4e48cd77a80aa::t_668ee444bdbe5f 435-436,438-439,443-447,451-484,490-500,503-520,522-526,528-535,538
+  s_e4e48cd77a80aa::t_856f4fb4f3ac3b 10-11
+internal/ticket/ticket_test.go
+  s_e4e48cd77a80aa::t_de499b6b71ec8c 319-341
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "72bb2822fb94c43a63da52ef30e1071846400812",
+  "prompts": {},
+  "sessions": {
+    "s_e4e48cd77a80aa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4c3f10b4-3fe8-48be-b553-5f2b00479735",
+        "model": "unknown"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

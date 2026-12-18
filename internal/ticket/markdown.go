@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
@@ -430,37 +432,108 @@ func SplitImages(html string) []RichPart {
 // when the text is the URL itself.
 type Link struct{ Label, URL string }
 
+var bareURLPattern = regexp.MustCompile(`(?i)https?://[^\s<>"]+`)
+
 // Links returns the http(s) links in the ticket's description, then in its
-// comments, in the order they appear. A URL that repeats is listed once, and
-// user mentions are left out.
+// comments, in the order they appear, including bare URLs outside code. A URL
+// that repeats is listed once, and user mentions are left out.
 func (t Ticket) Links() []Link {
 	sources := []string{t.HTMLNotes}
 	for _, c := range t.Comments {
-		sources = append(sources, c.HTMLText)
+		if c.HTMLText != "" {
+			sources = append(sources, c.HTMLText)
+		} else if c.Text != "" {
+			sources = append(sources, html.EscapeString(c.Text))
+		}
 	}
 	var links []Link
 	seen := map[string]bool{}
+	add := func(label, href string) {
+		href = OneLine(strings.TrimSpace(href))
+		u, err := url.Parse(href)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || seen[href] {
+			return
+		}
+		seen[href] = true
+		if label == href {
+			label = ""
+		}
+		links = append(links, Link{Label: label, URL: href})
+	}
+	var walk func(n *html.Node, inCode bool)
+	walk = func(n *html.Node, inCode bool) {
+		if n.Type == html.ElementNode {
+			switch n.DataAtom {
+			case atom.A:
+				if dom.GetAttributeOr(n, "data-asana-type", "") != "user" {
+					label := strings.Join(strings.Fields(OneLine(dom.CollectText(n))), " ")
+					add(label, dom.GetAttributeOr(n, "href", ""))
+				}
+				return
+			case atom.Code, atom.Pre:
+				inCode = true
+			}
+		} else if n.Type == html.TextNode && !inCode {
+			for _, raw := range findBareURLs(n.Data) {
+				add("", raw)
+			}
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			walk(child, inCode)
+		}
+	}
 	for _, src := range sources {
 		doc, err := html.Parse(strings.NewReader(src))
 		if err != nil {
 			continue
 		}
-		for n := range doc.Descendants() {
-			if n.Type != html.ElementNode || n.DataAtom != atom.A || dom.GetAttributeOr(n, "data-asana-type", "") == "user" {
-				continue
-			}
-			href := OneLine(strings.TrimSpace(dom.GetAttributeOr(n, "href", "")))
-			u, err := url.Parse(href)
-			if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || seen[href] {
-				continue
-			}
-			seen[href] = true
-			label := strings.Join(strings.Fields(OneLine(dom.CollectText(n))), " ")
-			if label == href {
-				label = ""
-			}
-			links = append(links, Link{Label: label, URL: href})
-		}
+		walk(doc, false)
 	}
 	return links
+}
+
+func findBareURLs(s string) []string {
+	var urls []string
+	for _, loc := range bareURLPattern.FindAllStringIndex(s, -1) {
+		if loc[0] > 0 {
+			r, _ := utf8.DecodeLastRuneInString(s[:loc[0]])
+			if unicode.IsLetter(r) || unicode.IsDigit(r) {
+				continue
+			}
+		}
+		if u := trimBareURL(s[loc[0]:loc[1]]); u != "" {
+			urls = append(urls, u)
+		}
+	}
+	return urls
+}
+
+func trimBareURL(s string) string {
+	for s != "" {
+		switch s[len(s)-1] {
+		case '.', ',', ';', ':', '!', '?', '\'', '*', '_', '~':
+			s = s[:len(s)-1]
+		case ')':
+			if strings.Count(s, ")") > strings.Count(s, "(") {
+				s = s[:len(s)-1]
+			} else {
+				return s
+			}
+		case ']':
+			if strings.Count(s, "]") > strings.Count(s, "[") {
+				s = s[:len(s)-1]
+			} else {
+				return s
+			}
+		case '}':
+			if strings.Count(s, "}") > strings.Count(s, "{") {
+				s = s[:len(s)-1]
+			} else {
+				return s
+			}
+		default:
+			return s
+		}
+	}
+	return s
 }

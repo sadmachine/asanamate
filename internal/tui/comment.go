@@ -181,7 +181,7 @@ func (m *Model) cancelComment() tea.Cmd {
 var readingKeys = map[string]bool{
 	"down": true, "up": true, "scroll_down": true, "scroll_up": true, "top": true, "bottom": true,
 	"half_page_down": true, "half_page_up": true, "page_down": true, "page_up": true,
-	"focus_reader": true, "jump": true, "reader_view": true, "reload": true, "help": true,
+	"focus_reader": true, "jump": true, "reader_view": true, "reload": true, "clear_since": true, "help": true,
 	"yank": true, "copy_selection": true, "copy_link": true, "copy_comment": true, "open_browser": true,
 }
 

@@ -85,7 +85,7 @@ func (m *Model) defaultFolds(by string) []string {
 // with, so it holds its section until the cursor leaves.
 func (m *Model) seenCutoff(gid string) (string, bool) {
 	if gid == m.nowHeld && gid == m.sinceGID {
-		return m.sinceCutoff, m.sinceCutoff != ""
+		return m.visitCutoff, m.visitCutoff != ""
 	}
 	return m.deps.State.SeenAt(gid)
 }

@@ -104,10 +104,10 @@ func Resolve(overrides map[string]map[string][]string) (Keymap, error) {
 			if !ok {
 				raw = b.Keys
 				// Preserve legacy copy keys and existing overrides when the new
-				// yank, tools, agents, search, palette, or now defaults would otherwise
-				// claim the same key.
+				// yank, tools, agents, search, palette, now, or clear_since defaults
+				// would otherwise claim the same key.
 				legacy := map[string]string{"yank": "copy_link", "copy_selection": "copy_comment"}[b.Name]
-				yields := slices.Contains([]string{"tools", "agents", "search", "palette", "now"}, b.Name)
+				yields := slices.Contains([]string{"tools", "agents", "search", "palette", "now", "clear_since"}, b.Name)
 				for name, explicit := range overrides[s.Name] {
 					if s.Name != "main" || (name != legacy && !yields) {
 						continue

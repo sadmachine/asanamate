@@ -136,7 +136,12 @@ func TestNowHoldsTheTicketBeingRead(t *testing.T) {
 	if at, _ := m.deps.State.SeenAt("mention"); at != nowAt(12) {
 		t.Fatalf("reading did not mark mention seen: %q", at)
 	}
-	// A refresh while reading keeps the ticket in its section.
+	// Clearing Since you looked and refreshing while reading keep the ticket
+	// in its section.
+	m.passSinceCutoff()
+	if m.sinceCutoff == nowAt(10) {
+		t.Fatal("clearing did not move the cutoff")
+	}
 	m.applyFilter()
 	if got := nowRows(m); got[0] != "Needs reply/mention" {
 		t.Fatalf("read ticket left its section during the visit: %v", got)

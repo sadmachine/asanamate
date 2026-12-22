@@ -14,14 +14,47 @@ import (
 
 // keepSinceCutoff saves, once per visit to the ticket with gid, the version
 // it had when last seen, before markSeen moves that on. Later renders of the
-// same ticket, such as refreshes, keep it, so the Since you looked section
-// holds still while you read.
+// same ticket, such as automatic refreshes, keep it, so the Since you looked
+// section holds still while you read.
 func (m *Model) keepSinceCutoff(gid string) {
 	if gid == m.sinceGID {
 		return
 	}
 	m.sinceGID = gid
-	m.sinceCutoff, _ = m.deps.State.SeenAt(gid)
+	m.visitCutoff, _ = m.deps.State.SeenAt(gid)
+	m.sinceCutoff = m.visitCutoff
+}
+
+// passSinceCutoff moves the shown ticket's cutoff past every entry it has
+// loaded, so the next render returns them to the activity and only later
+// arrivals are new. It uses the newest entry rather than modified_at, which
+// loads separately and may not match the loaded entries. It reports whether
+// the section listed anything. The visit's own cutoff stays, so a ticket
+// being read holds its place in Now.
+func (m *Model) passSinceCutoff() bool {
+	t, ok := m.selectedDetail()
+	if !ok || t.GID != m.sinceGID {
+		return false
+	}
+	seen, ok := m.deps.State.SeenAt(t.GID)
+	if !ok {
+		return false
+	}
+	fresh, _ := m.splitActivity(t)
+	m.sinceCutoff = seen
+	if entries := t.Timeline(); len(entries) > 0 {
+		m.sinceCutoff = entries[len(entries)-1].CreatedAt
+	}
+	return len(fresh) > 0
+}
+
+// clearSince returns the Since you looked entries to the activity.
+func (m *Model) clearSince() {
+	if !m.passSinceCutoff() {
+		m.setStatus(statusInfo, "nothing new since you looked")
+		return
+	}
+	m.renderDetail(true)
 }
 
 // isNew reports whether story s on the ticket with gid arrived after the
@@ -129,6 +162,9 @@ func (m *Model) sinceCard(fresh []keyedEntry, width, top int) string {
 	}
 	body := strings.Join(m.entryBlocks(fresh, 2, width-4, top+1, 0, ""), "\n\n")
 	title := warnStyle.Bold(true).Render("Since you looked") + dimStyle.Render(fmt.Sprintf(" %d", len(fresh)))
+	if key := keyLabel("main", "clear_since"); key != "" {
+		title += dimStyle.Render(" · " + key + " clear")
+	}
 	return m.box(title, body, width, warnStyle.GetForeground())
 }
 

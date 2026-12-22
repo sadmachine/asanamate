@@ -226,9 +226,16 @@ func handlers() map[string]handler {
 			}
 			return nil
 		}},
-		"create":           {listOnly: true, run: do((*Model).openCreate)},
-		"create_subtask":   {listOnly: true, run: do((*Model).openCreateSubtask)},
-		"reload":           {run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd { return tea.Batch(m.refreshWithImages(), m.refreshFeed()) }},
+		"create":         {listOnly: true, run: do((*Model).openCreate)},
+		"create_subtask": {listOnly: true, run: do((*Model).openCreateSubtask)},
+		"reload": {run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd {
+			// Asking for news means what the reader shows has been read.
+			if m.readerOn() {
+				m.passSinceCutoff()
+			}
+			return tea.Batch(m.refreshWithImages(), m.refreshFeed())
+		}},
+		"clear_since":      {splitOnly: true, run: do((*Model).clearSince)},
 		"reader_view":      {splitOnly: true, run: do(func(m *Model) { m.toggleReaderView(); m.saveSetting("reader.view", m.readerView) })},
 		"toggle_reader":    {listOnly: true, run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd { return m.toggleReader() }},
 		"toggle_sidebar":   {listOnly: true, run: func(m *Model, _ tea.KeyPressMsg) tea.Cmd { return m.toggleSidebar() }},

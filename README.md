@@ -339,10 +339,12 @@ When you open a My Tasks ticket you have viewed before, a **Since you
 looked** card above its description lists, oldest first, the comments and
 changes others made since then. Those entries move out of the activity below,
 so nothing shows twice, and a comment there works as it does anywhere. The
-card holds still while you read, refreshes included, and starts over on your
-next visit; a visit with nothing new shows no card, and neither does your
-first view of a ticket. The markdown view shows it as its own section. `s`,
-then `w` turns it off or on (`reader.since.show`).
+card holds still while you read, automatic refreshes included. `M` clears it,
+which returns its entries to their places in the activity. `r` clears it too,
+then reloads, so the card lists only what that reload brought in. It starts
+over on your next visit; a visit with nothing new shows no card, and neither
+does your first view of a ticket. The markdown view shows it as its own
+section. `s`, then `w` turns it off or on (`reader.since.show`).
 
 Fit asanamate to its spot with the `[layout]` table in `config.toml`:
 
@@ -435,7 +437,8 @@ key press.
 | `w` | agents: the ticket's running agents, then its saved conversations (see [Conversations](#conversations-optional)); also `enter` on the reader's Agents section. `enter` on an agent runs `agents.focus`. Skipped when your `[keys.main]` already binds `w` |
 | `y` | open yank menu: `y` selection, `u` ticket URL, `g` ticket GID, `t` ticket title, `c` latest comment; `Esc` cancels (requires terminal OSC 52 support) |
 | `Y` | copy current selection directly: ticket title in list, targeted comment as Markdown, project/section value, or reader field value; unsupported targets do nothing (requires terminal OSC 52 support) |
-| `r` | reload tickets, rerun the Feed panel's feeds and git check, and clear the inline image cache (including failed loads) |
+| `r` | reload tickets, rerun the Feed panel's feeds and git check, clear the inline image cache (including failed loads), and clear the reader's Since you looked card |
+| `M` | clear the reader's Since you looked card, returning its entries to the activity. An existing binding for `M` takes priority over this default |
 | `R` | set the automatic reload interval (persists between sessions) |
 | `:` | command palette: type to search every command the current layout runs, with its key, including ones with no key (such as `copy_link`), and your actions; `enter` runs it as its key would |
 | `?` | show every key |

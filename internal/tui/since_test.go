@@ -128,3 +128,84 @@ func TestSinceSectionInMarkdownView(t *testing.T) {
 		t.Fatalf("markdown must list the new comment once, in its own section above the activity:\n%s", text)
 	}
 }
+
+func TestClearSinceReturnsEntriesToTheActivity(t *testing.T) {
+	for _, view := range []string{config.ViewCards, config.ViewStreamlined, config.ViewMarkdown} {
+		t.Run(view, func(t *testing.T) {
+			m := sinceModel(t)
+			m.readerView, m.allActivity = view, true
+			m.renderDetail(false)
+			if text := readerText(m); view != config.ViewMarkdown && !strings.Contains(text, "Since you looked 2 · M clear") {
+				t.Fatalf("the card title must show the clear key:\n%s", text)
+			}
+			press(m, "M")
+			text := readerText(m)
+			if strings.Contains(text, "Since you looked") {
+				t.Fatalf("M must clear the section:\n%s", text)
+			}
+			for _, word := range []string{"First", "Second", "Mine", "changed the due date"} {
+				if got := strings.Count(text, word); got != 1 {
+					t.Errorf("%q shows %d times, want 1", word, got)
+				}
+			}
+			press(m, "M")
+			if !strings.Contains(m.status, "nothing new since you looked") {
+				t.Errorf("status = %q", m.status)
+			}
+		})
+	}
+}
+
+// The task and its stories load separately, so a story can be newer than the
+// loaded modified_at. Clearing must still take it.
+func TestClearSinceTakesEntriesNewerThanTheTask(t *testing.T) {
+	m := sinceModel(t)
+	tk := m.details["1"]
+	tk.ModifiedAt = "2026-09-26T10:30:00.000Z"
+	m.details["1"] = tk
+	m.renderDetail(false)
+	press(m, "M")
+	if text := readerText(m); strings.Contains(text, "Since you looked") {
+		t.Fatalf("M left entries in the card:\n%s", text)
+	}
+}
+
+func TestReloadKeepsOnlyItsArrivalsInTheSinceCard(t *testing.T) {
+	arrive := func(m *Model) {
+		tk := m.details["1"]
+		tk.ModifiedAt = "2026-09-26T13:00:00.000Z"
+		tk.Comments = append(slices.Clone(tk.Comments), asana.Story{GID: "c4", CreatedBy: &asana.Ref{GID: "u2", Name: "Zed"},
+			CreatedAt: "2026-09-26T13:00:00.000Z", HTMLText: "<body>Latest</body>"})
+		m.gotDetail(detailMsg{gid: "1", ticket: tk})
+	}
+	for name, tc := range map[string]struct {
+		reload func(m *Model)
+		want   string
+	}{
+		"manual":    {func(m *Model) { m.Update(key("r")) }, "Since you looked 1"},
+		"automatic": {func(m *Model) { m.timedRefresh() }, "Since you looked 3"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := sinceModel(t)
+			m.renderDetail(false)
+			tc.reload(m)
+			clear(m.detailRequests)
+			arrive(m)
+			if text := readerText(m); !strings.Contains(text, tc.want) {
+				t.Fatalf("want %q:\n%s", tc.want, text)
+			}
+		})
+	}
+}
+
+func TestReloadKeepsSinceEntriesWhileTheReaderIsHidden(t *testing.T) {
+	m := sinceModel(t)
+	m.renderDetail(false)
+	m.readerHidden = true
+	m.Update(key("r"))
+	m.readerHidden = false
+	m.renderDetail(false)
+	if text := readerText(m); !strings.Contains(text, "Since you looked 2") {
+		t.Fatalf("a reload with no reader must keep the card:\n%s", text)
+	}
+}

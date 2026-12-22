@@ -36,8 +36,9 @@ type readerState struct {
 	showComments   bool               // the cards view lists every comment or story, not only the newest; resets per ticket
 	openComments   map[string]bool    // comments shown in full instead of a preview, by target key; resets per ticket
 	sinceShow      bool               // the reader lists what is new since you looked; reader.since.show
-	sinceGID       string             // ticket sinceCutoff belongs to
-	sinceCutoff    string             // sinceGID's modified_at when last seen, saved as its visit began; "" when never seen
+	sinceGID       string             // ticket visitCutoff and sinceCutoff belong to
+	visitCutoff    string             // sinceGID's modified_at when last seen, saved as its visit began; "" when never seen
+	sinceCutoff    string             // Since you looked lists what is newer; visitCutoff until cleared
 	clipped        map[string]bool    // comments the last render cut to a preview, by target key
 	fieldLines     map[string]int     // reader line of each cards view target, by key
 	fieldEnds      map[string]int     // last reader line of multi-line targets, by key

@@ -51,6 +51,7 @@ var catalog = []Scope{
 		{Name: "copy_link", Keys: []string{}, Desc: "copy link", Hint: "copy link", Group: "Ticket"},
 		{Name: "copy_comment", Keys: []string{}, Desc: "copy targeted comment", Hint: "copy comment", Group: "Ticket"},
 		{Name: "reload", Keys: []string{"r"}, Desc: "reload / clear image cache", Group: "Ticket"},
+		{Name: "clear_since", Keys: []string{"M"}, Desc: "clear Since you looked", Group: "Ticket"},
 		{Name: "reader_view", Keys: []string{"v"}, Desc: "cards / markdown", Group: "View"},
 		{Name: "toggle_reader", Keys: []string{"z"}, Desc: "show / hide reader", Group: "View"},
 		{Name: "toggle_sidebar", Keys: []string{"Z"}, Desc: "show / hide Places panel", Group: "View"},

@@ -49,7 +49,7 @@ command = "less \"$ASANAMATE_TICKET_MD\""
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Theme != (Theme{Name: ThemeAuto, Auto: AutoThemes{Dark: "ansi-dark", Light: "ansi-light"}}) || cfg.Images.Mode != "auto" || cfg.Images.Inline || cfg.List.DefaultView.Filter != "is:open" || !cfg.ConfirmWrites {
+	if cfg.Theme != (Theme{Name: ThemeAuto, Background: true, Auto: AutoThemes{Dark: "ansi-dark", Light: "ansi-light"}}) || cfg.Images.Mode != "auto" || cfg.Images.Inline || cfg.List.DefaultView.Filter != "is:open" || !cfg.ConfirmWrites {
 		t.Fatalf("defaults not applied: %+v", cfg)
 	}
 	if cfg.Actions[0].Mode != ModeForeground {

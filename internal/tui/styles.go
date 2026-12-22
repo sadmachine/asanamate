@@ -89,6 +89,14 @@ func applyPalette(p config.Palette) {
 	readPill, editPill = pillStyle(c.Mode.Read), pillStyle(c.Mode.Edit)
 }
 
+// canvasColor is c for tea.View, or nil to keep the terminal's default.
+func canvasColor(c config.HexColor) color.Color {
+	if c == "" {
+		return nil
+	}
+	return lipgloss.Color(string(c))
+}
+
 // lipStyle draws a themed role.
 func lipStyle(s config.Style) lipgloss.Style {
 	st := lipgloss.NewStyle()

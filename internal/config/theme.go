@@ -19,8 +19,11 @@ const ThemeAuto = "auto"
 
 // Theme selects a built-in, a file in ThemesDir, or ThemeAuto.
 type Theme struct {
-	Name string     `toml:"name"`
-	Auto AutoThemes `toml:"auto"`
+	Name string `toml:"name"`
+	// Background draws the theme's Colors.Background, Foreground, and
+	// BackgroundInactive; false keeps the terminal's own.
+	Background bool       `toml:"background"`
+	Auto       AutoThemes `toml:"auto"`
 }
 
 // AutoThemes selects themes for dark and light terminal backgrounds.
@@ -32,6 +35,14 @@ type AutoThemes struct {
 // Colors holds a style per themed role. Theme files and config.toml share it;
 // in config.toml every role overrides the active theme.
 type Colors struct {
+	// Background and Foreground replace the terminal's default colors while
+	// asanamate runs. Unset keeps the terminal's.
+	Background HexColor `toml:"background"`
+	Foreground HexColor `toml:"foreground"`
+	// BackgroundInactive fills panes without focus. Unset draws them like the
+	// focused one.
+	BackgroundInactive HexColor `toml:"background_inactive"`
+
 	Accent    Style          `toml:"accent"`
 	Border    Style          `toml:"border"`
 	Muted     Style          `toml:"muted"`
@@ -250,6 +261,9 @@ func (c Config) Palette(darkBackground bool) Palette {
 		t = builtinThemes["ansi-dark"]
 	}
 	colors := c.Colors.Over(t.Colors)
+	if !c.Theme.Background {
+		colors.Background, colors.Foreground, colors.BackgroundInactive = "", "", ""
+	}
 	colors.Header = colors.Header.Over(colors.Accent)
 	colors.Selection = colors.Selection.Over(colors.Accent)
 	colors.Mode.Normal = colors.Mode.Normal.Over(colors.Accent)
@@ -286,6 +300,8 @@ func (c Colors) Over(base Colors) Colors {
 func overFields(dst, base reflect.Value) {
 	for i := range dst.NumField() {
 		switch field := dst.Field(i).Addr().Interface().(type) {
+		case *HexColor:
+			*field = cmp.Or(*field, base.Field(i).Interface().(HexColor))
 		case *Style:
 			*field = field.Over(base.Field(i).Interface().(Style))
 		case *[]Style:
@@ -307,6 +323,10 @@ func validateFields(v reflect.Value, prefix string) error {
 	for i := range v.NumField() {
 		key := prefix + "." + v.Type().Field(i).Tag.Get("toml")
 		switch field := v.Field(i).Interface().(type) {
+		case HexColor:
+			if err := field.validate(key); err != nil {
+				return err
+			}
 		case Style:
 			if err := field.validate(key); err != nil {
 				return err

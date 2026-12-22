@@ -481,7 +481,7 @@ func (a Action) Interactive() bool {
 // Default returns the values used for keys the config file omits.
 func Default() Config {
 	return Config{
-		Theme:         Theme{Name: ThemeAuto, Auto: AutoThemes{Dark: "ansi-dark", Light: "ansi-light"}},
+		Theme:         Theme{Name: ThemeAuto, Background: true, Auto: AutoThemes{Dark: "ansi-dark", Light: "ansi-light"}},
 		ConfirmWrites: true,
 		Icons:         map[string]string{},
 		Agents:        Agents{Focus: ""},

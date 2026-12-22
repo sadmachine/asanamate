@@ -17,7 +17,7 @@ import (
 // SettingKeys lists settings shared by the user and TUI, in file order.
 // Every other key belongs exclusively to config.toml.
 var SettingKeys = []string{
-	"theme.name", "theme.auto.dark", "theme.auto.light",
+	"theme.name", "theme.background", "theme.auto.dark", "theme.auto.light",
 	"list.separator", "list.header.spacing", "list.selection.style",
 	"list.refresh_interval", "reader.view", "reader.since.show", "layout.focus.dim",
 	"whats_new.on_startup",

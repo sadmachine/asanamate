@@ -1,0 +1,43 @@
+internal/whatsnew/unreleased/clear-since.md
+  s_c95799179b6937::t_746be76e47e6e7 1-6
+internal/tui/now.go
+  s_c95799179b6937::t_746be76e47e6e7 88
+internal/keymap/keymap.go
+  s_c95799179b6937::t_c0ca6942f2b8fb 107-108,110
+README.md
+  s_c95799179b6937::t_746be76e47e6e7 342-347,440
+  s_c95799179b6937::t_c0ca6942f2b8fb 441
+internal/tui/since.go
+  s_c95799179b6937::t_746be76e47e6e7 17-18,24-57,165-167
+internal/keymap/keymap_test.go
+  s_c95799179b6937::t_c0ca6942f2b8fb 109,114-116
+internal/tui/comment.go
+  s_c95799179b6937::t_746be76e47e6e7 184
+internal/keymap/catalog.go
+  s_c95799179b6937::t_746be76e47e6e7 54
+internal/tui/since_test.go
+  s_c95799179b6937::t_746be76e47e6e7 131-211
+internal/tui/now_test.go
+  s_c95799179b6937::t_746be76e47e6e7 139-144
+internal/tui/keys.go
+  s_c95799179b6937::t_a0ca95f92a41af 229-230
+  s_c95799179b6937::t_746be76e47e6e7 231-238
+internal/tui/reader.go
+  s_c95799179b6937::t_746be76e47e6e7 39-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "614912639fc047a79c92c0f16df7e33b3cf46bc4",
+  "prompts": {},
+  "sessions": {
+    "s_c95799179b6937": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e97029f-a8a6-4cf2-931f-d8db9b7755a1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

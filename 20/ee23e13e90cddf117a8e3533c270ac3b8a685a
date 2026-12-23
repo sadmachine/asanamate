@@ -1,0 +1,43 @@
+internal/config/config_test.go
+  s_cc84a211d396a7::t_03c1bc9e342e9d 322
+internal/tui/background_test.go
+  s_cc84a211d396a7::t_03c1bc9e342e9d 9,87-261
+internal/config/config.go
+  s_cc84a211d396a7::t_3307428aa17c48 139-141,149-154,496,817-819
+internal/setup/setup.go
+  s_cc84a211d396a7::t_3307428aa17c48 495-497
+internal/tui/model.go
+  s_cc84a211d396a7::t_3307428aa17c48 126-127,130,285,287,322-323,386,670-671,1058-1059,1061-1062
+README.md
+  s_cc84a211d396a7::t_3307428aa17c48 920,934,1872-1874
+  s_cc84a211d396a7::t_30bb1aec2fafd8 1875-1877
+internal/setup/setup_test.go
+  s_cc84a211d396a7::t_3307428aa17c48 203,208,240
+internal/tui/background.go
+  s_cc84a211d396a7::t_3307428aa17c48 5-8,21-22,32,40-44,66,68-74,81,96-130
+internal/tui/connection.go
+  s_cc84a211d396a7::t_3307428aa17c48 184
+internal/whatsnew/unreleased/agent-polling.md
+  s_cc84a211d396a7::t_3307428aa17c48 1-7
+docs/extensions.md
+  s_cc84a211d396a7::t_30bb1aec2fafd8 528-529
+  s_cc84a211d396a7::t_3307428aa17c48 526-527
+internal/tui/cmds.go
+  s_cc84a211d396a7::t_3307428aa17c48 216-248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "20ee23e13e90cddf117a8e3533c270ac3b8a685a",
+  "prompts": {},
+  "sessions": {
+    "s_cc84a211d396a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "40f3bb6f-9f42-44ff-b578-2972ed77817b",
+        "model": "unknown"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

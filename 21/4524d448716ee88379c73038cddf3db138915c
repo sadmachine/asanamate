@@ -1,0 +1,27 @@
+internal/tui/model.go
+  s_cc84a211d396a7::t_e48ec654e130fa 126,287,322-323
+internal/whatsnew/unreleased/agent-polling.md
+  s_cc84a211d396a7::t_0785a8de0d98f7 4-7
+internal/tui/background.go
+  s_cc84a211d396a7::t_e48ec654e130fa 98,101,103-108,115-116,120-125,127-130
+README.md
+  s_cc84a211d396a7::t_e48ec654e130fa 1873
+internal/tui/background_test.go
+  s_cc84a211d396a7::t_cb4e9c8164bd86 219-220,222,225,229,232,234,236,242,244,249,251-257,259-260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "214524d448716ee88379c73038cddf3db138915c",
+  "prompts": {},
+  "sessions": {
+    "s_cc84a211d396a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "40f3bb6f-9f42-44ff-b578-2972ed77817b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}

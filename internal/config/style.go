@@ -83,3 +83,14 @@ func (s Style) validate(key string) error {
 	}
 	return nil
 }
+
+// HexColor is a "#rrggbb" color, or empty for unset. ANSI numbers are not
+// accepted, since setting a terminal's default colors needs an exact color.
+type HexColor string
+
+func (c HexColor) validate(key string) error {
+	if c != "" && (!strings.HasPrefix(string(c), "#") || !validColor(string(c))) {
+		return fmt.Errorf("%s must be #rrggbb, got %q", key, c)
+	}
+	return nil
+}

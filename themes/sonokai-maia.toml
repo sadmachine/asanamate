@@ -4,6 +4,9 @@
 base = "dark"
 
 [colors]
+background = "#2b363b"
+background_inactive = "#20282d"
+foreground = "#e1e2e3"
 accent = { fg = "#78cee9", bold = true }
 border = "#55626d"
 muted = { fg = "#82878b", faint = false }

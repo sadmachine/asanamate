@@ -39,7 +39,9 @@ type themeChoice struct {
 }
 
 // openThemes shows every theme with a preview of the highlighted one. It
-// asks the terminal for its background, so the auto theme previews right.
+// asks the terminal for its background again, so the auto theme previews
+// right after the terminal changed. A theme background would answer in the
+// terminal's place, so the startup answer stands while one is drawn.
 func (m *Model) openThemes() tea.Cmd {
 	path, err := m.configPath()
 	if err != nil {
@@ -84,6 +86,9 @@ func (m *Model) openThemes() tea.Cmd {
 		return themePreview(choice.cfg.Palette(!m.lightBackground), width, height)
 	}
 	m.modal = p
+	if m.palette.Colors.Background != "" {
+		return nil
+	}
 	return tea.RequestBackgroundColor
 }
 
@@ -106,7 +111,7 @@ func (m *Model) setTheme(dir, name string) {
 func themePreview(p config.Palette, width, height int) string {
 	s := newPreviewStyles(p.Colors)
 	if width >= 80 && height >= 22 {
-		return s.full(p.Base, width, min(height, 30))
+		return onCanvas(s.full(p.Base, width, min(height, 30)), p.Colors, width)
 	}
 	lines := []string{
 		previewPane(s.accent.Render(" Tickets "), s.accent, width, 10, s.ticketLines(width-4)),
@@ -114,7 +119,41 @@ func themePreview(p config.Palette, width, height int) string {
 		s.names(),
 		s.swatches(p.Base),
 	}
-	return lipgloss.NewStyle().MaxHeight(height).MaxWidth(width).Render(strings.Join(lines, "\n"))
+	return onCanvas(lipgloss.NewStyle().MaxHeight(height).MaxWidth(width).Render(strings.Join(lines, "\n")), p.Colors, width)
+}
+
+// onCanvas draws view, w wide, on c's background and foreground. A preview
+// cannot use the terminal's default colors, which the active theme holds, so
+// it sets them on every cell, again after each style reset.
+func onCanvas(view string, c config.Colors, w int) string {
+	var on string
+	if fg := canvasColor(c.Foreground); fg != nil {
+		on = ansi.NewStyle().ForegroundColor(fg).String()
+	}
+	if on += backgroundOn(c.Background); on == "" {
+		return view
+	}
+	return under(lipgloss.NewStyle().Width(w).Render(view), on)
+}
+
+// onInactive draws view, whose lines are all full width, on c's background
+// for panes without focus.
+func onInactive(view string, c config.Colors) string {
+	on := backgroundOn(c.BackgroundInactive)
+	if on == "" {
+		return view
+	}
+	return under(view, on)
+}
+
+// backgroundOn is the escape sequence that starts background c, or empty when
+// c is unset.
+func backgroundOn(c config.HexColor) string {
+	bg := canvasColor(c)
+	if bg == nil {
+		return ""
+	}
+	return ansi.NewStyle().BackgroundColor(bg).String()
 }
 
 // previewStyles are a palette's styles for drawing a preview.
@@ -215,7 +254,7 @@ func (s previewStyles) full(base string, w, h int) string {
 	listW := w * 2 / 5
 	readW := w - listW - 1
 	list := previewPane(s.accent.Render(" Tickets ")+s.muted.Render("· My Tasks "), s.accent, listW, paneH, s.ticketLines(listW-4))
-	reader := previewPane(" Ticket ", s.border, readW, paneH, s.ticketDetail(readW-4))
+	reader := onInactive(previewPane(" Ticket ", s.border, readW, paneH, s.ticketDetail(readW-4)), s.c)
 	hint := func(key, label string) string { return s.accent.Render(key) + " " + s.muted.Render(label) }
 	status := previewRow(
 		pillStyle(s.c.Mode.Normal).Render(" NORMAL ")+" My Tasks "+lipStyle(s.c.Warn).Render("is:open")+s.muted.Render(" 12/40"),

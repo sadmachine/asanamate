@@ -147,7 +147,8 @@ refresh plugins you already registered.
 Upgrade the way you installed: replace the binary with a newer archive, or
 rerun `sh ./install.sh` from an updated checkout. Archive installs run
 `sh ./install-themes.sh` to add any new themes; existing theme files are never
-overwritten. Upgrades
+overwritten. To take a preset's newer version, such as its background, delete
+its file from `~/.config/asanamate/themes` first. Upgrades
 never touch your config, actions, or state. See [Upgrading](#upgrading) for each
 release's steps.
 
@@ -431,7 +432,7 @@ key press.
 | `V` | recall or manage saved views |
 | `]` / `[` | apply the next/previous saved view, in name order |
 | `ctrl+s` | save the current filter, grouping, and sorting under a name |
-| `s` | visual settings: separators, header spacing, reader view, selection style, dim unfocused panes, Since you looked, and theme save in `settings.toml`; list columns save per project in state |
+| `s` | visual settings: separators, header spacing, reader view, selection style, dim unfocused panes, Since you looked, theme background, and theme save in `settings.toml`; list columns save per project in state |
 | `,` | settings & tools: `a` builds / edits actions, `o` opens extensions, `i` sets the auto-update interval (saved in `settings.toml`), `n` opens session status history, and `c` opens connection status |
 | `o` | open the ticket in the browser |
 | `w` | agents: the ticket's running agents, then its saved conversations (see [Conversations](#conversations-optional)); also `enter` on the reader's Agents section. `enter` on an agent runs `agents.focus`. Skipped when your `[keys.main]` already binds `w` |
@@ -969,6 +970,7 @@ they take effect at the next start or the next app write.
 | Key | Default | Meaning |
 |---|---|---|
 | `theme.name` | `"auto"` | `auto`, `ansi-dark`, `ansi-light`, or a file in `themes/`; `s`, then `t` opens the theme picker. See [Themes](#themes) |
+| `theme.background` | `true` | draw the theme's own background and default text color; `false` keeps the terminal's. `s`, then `b` toggles. See [Themes](#themes) |
 | `theme.auto.dark` | `"ansi-dark"` | theme for a dark terminal background when `theme.name = "auto"` |
 | `theme.auto.light` | `"ansi-light"` | theme for a light terminal background when `theme.name = "auto"` |
 | `list.separator` | `false` | frame tickets with shared separator lines; `s`, then `s` toggles |
@@ -1205,8 +1207,14 @@ light = "one-light"
 ```
 
 Presets adapt their palettes to the UI roles and reading pane Markdown.
-They do not change your terminal's background; use a matching terminal
-theme for the closest appearance. Palette references live in each standard
+Each preset also sets its own background and default text color while asanamate
+runs, with a darker background for panes without focus. Dark presets draw the
+focused pane slightly brighter than their upstream palette, to set it apart.
+Your terminal's colors return when asanamate exits or opens an editor. To keep
+your terminal's background, such as a transparent one, press `s`, then `b`, or
+set `theme.background = false` in `settings.toml`. `ansi-dark` and `ansi-light`
+always keep it. Terminals that cannot change their default colors ignore the
+background. Palette references live in each standard
 theme file under the repository's `themes/` directory. Standard themes are
 not embedded in the binary; selecting one requires its installed file.
 
@@ -1219,6 +1227,9 @@ standard file directly or copy it under another name. Setup and `asanamate confi
 base = "dark"            # built-in theme for every color this file leaves out
 
 [colors]
+background = "#1a1b26"   # "#rrggbb" only; leave both out to keep the terminal's
+foreground = "#c0caf5"
+background_inactive = "#12131b" # panes without focus
 accent = "#7aa2f7"
 selection = { fg = "#bb9af7", bold = true }
 
@@ -1262,6 +1273,8 @@ pink = "#f76c7c"
 
 | Role | Used for |
 |---|---|
+| `background`, `foreground` | the whole screen's background and default text, as one `#rrggbb` color each; set both. Unset keeps the terminal's; `theme.background = false` ignores them |
+| `background_inactive` | the background of panes without focus, and of every pane behind a dialog, as a `#rrggbb` color. Unset draws all panes alike; `theme.background = false` ignores it |
 | `accent` | informational status messages, reader headings, focused panel border, NORMAL and VIEWS pills |
 | `border` | unfocused panel and card borders |
 | `muted` | secondary text: distant due dates, list fields, and tickets in the Later and No due date groups |

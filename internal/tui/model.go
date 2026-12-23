@@ -83,8 +83,9 @@ type Deps struct {
 	// ExitOnAction runs background actions as exit actions, so asanamate
 	// quits first. It suits popups, which close when asanamate exits.
 	ExitOnAction bool
-	// LightBackground picks theme.auto.light for the auto theme; false picks
-	// theme.auto.dark.
+	// LightBackground reports the terminal's own background, read before the
+	// theme replaces it. It picks theme.auto.light for the auto theme; false
+	// picks theme.auto.dark.
 	LightBackground bool
 	// Ticket opens only this ticket's reader, full screen, with no list or
 	// Places panel.
@@ -1363,6 +1364,10 @@ func (m *Model) View() tea.View {
 	v := tea.NewView(frame)
 	v.AltScreen = true
 	v.ReportFocus = true
+	// Bubble Tea resets the terminal's own colors on exit and while an
+	// editor or action runs.
+	v.BackgroundColor = canvasColor(m.palette.Colors.Background)
+	v.ForegroundColor = canvasColor(m.palette.Colors.Foreground)
 	if m.deps.Config.Mouse.Enabled {
 		v.MouseMode = tea.MouseModeCellMotion
 	}
@@ -1448,13 +1453,14 @@ func (m *Model) body() string {
 	default:
 		return panes
 	}
-	// Float the modal over the panes, faded so the modal stands out.
+	// Float the modal over the panes, faded and on the background for panes
+	// without focus, so the modal stands out.
 	box := style.Render(content)
 	x := max((m.width-lipgloss.Width(box))/2, 0)
 	y := max((h-lipgloss.Height(box))/2, 0)
 	m.hits.overlay, m.hits.box, m.hits.boxW, m.hits.boxH = kind, hitArea{x, y, lipgloss.Width(box), lipgloss.Height(box)}, w, mh
 	canvas := lipgloss.NewCanvas(m.width, h).Compose(lipgloss.NewCompositor(
-		lipgloss.NewLayer(dimStyle.Render(ansi.Strip(panes))),
+		lipgloss.NewLayer(onInactive(dimStyle.Render(ansi.Strip(panes)), m.palette.Colors)),
 		lipgloss.NewLayer(box).X(x).Y(y).Z(1),
 	))
 	// Canvas trims trailing blanks; restore the full body height.

@@ -49,6 +49,11 @@ func (m *Model) openSettings(cursor int) {
 		m.renderDetail(true)
 		return m.sinceShow
 	})})
+	items = append(items, pickItem{Label: "Theme background", Hint: onOff(m.deps.Config.Theme.Background), Key: "b", Value: toggle("theme.background", func() any {
+		m.deps.Config.Theme.Background = !m.deps.Config.Theme.Background
+		m.setPalette(m.deps.Config.Palette(!m.lightBackground))
+		return m.deps.Config.Theme.Background
+	})})
 	items = append(items,
 		pickItem{Label: "Theme", Hint: cmp.Or(m.deps.Config.Theme.Name, config.ThemeAuto), Key: "t", Value: func() tea.Cmd {
 			m.modal = nil

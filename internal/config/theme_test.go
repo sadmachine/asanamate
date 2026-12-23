@@ -102,6 +102,9 @@ func TestStandardThemesLoadFromFiles(t *testing.T) {
 					t.Fatalf("palette = %+v, want base %s and accent %s", p, tc.base, tc.accent)
 				}
 				c := p.Colors
+				if c.Background == "" || c.Foreground == "" || c.BackgroundInactive == "" || c.BackgroundInactive == c.Background {
+					t.Errorf("preset must set its foreground and two backgrounds, got %q, %q, %q", c.Foreground, c.Background, c.BackgroundInactive)
+				}
 				for role, style := range map[string]Style{
 					"accent": c.Accent, "border": c.Border, "muted": c.Muted, "highlight": c.Highlight,
 					"ok": c.OK, "warn": c.Warn, "error": c.Error, "working": c.Working,
@@ -237,6 +240,31 @@ func TestPaletteAutoPicksByBackground(t *testing.T) {
 	}
 }
 
+func TestThemeBackgroundLayersAndOptsOut(t *testing.T) {
+	const theme = "base = \"light\"\n[colors]\nbackground = \"#fafafa\"\nforeground = \"#383a42\"\nbackground_inactive = \"#f0f0f0\"\n"
+	for name, tc := range map[string]struct {
+		config string
+		bg, fg HexColor
+	}{
+		"theme":           {"[theme]\nname = \"x\"\n", "#fafafa", "#383a42"},
+		"config override": {"[theme]\nname = \"x\"\n[colors]\nbackground = \"#ffffff\"\n", "#ffffff", "#383a42"},
+		"opt out":         {"[theme]\nname = \"x\"\nbackground = false\n", "", ""},
+		"ansi":            {"[theme]\nname = \"ansi-light\"\n", "", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := writeThemeConfig(t, "workspace = \"1\"\n"+tc.config)
+			writeTheme(t, path, "x", theme)
+			cfg, err := Load(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c := cfg.Palette(true).Colors; c.Background != tc.bg || c.Foreground != tc.fg || (c.BackgroundInactive != "") != (tc.bg != "") {
+				t.Fatalf("background, foreground = %q, %q, want %q, %q; inactive = %q", c.Background, c.Foreground, tc.bg, tc.fg, c.BackgroundInactive)
+			}
+		})
+	}
+}
+
 func TestThemeFileErrors(t *testing.T) {
 	for name, tc := range map[string]struct{ config, theme, want string }{
 		"missing file": {"[theme]\nname = \"nope\"\n", "", `theme.name: no theme "nope"`},
@@ -246,6 +274,7 @@ func TestThemeFileErrors(t *testing.T) {
 		"missing base": {"[theme]\nname = \"x\"\n", "[colors]\naccent = \"1\"\n", "base must be"},
 		"unknown key":  {"[theme]\nname = \"x\"\n", "base = \"dark\"\n[colors]\naccnt = \"1\"\n", "unknown keys"},
 		"bad color":    {"[theme]\nname = \"x\"\n", "base = \"dark\"\n[colors.mode]\nread = \"blue\"\n", "colors.mode.read"},
+		"ansi canvas":  {"[theme]\nname = \"x\"\n", "base = \"dark\"\n[colors]\nbackground = \"0\"\n", "colors.background must be #rrggbb"},
 		"bad author":   {"[theme]\nname = \"x\"\n", "base = \"dark\"\n[colors]\nauthors = [\"1\", \"x\"]\n", "colors.authors[1]"},
 	} {
 		t.Run(name, func(t *testing.T) {

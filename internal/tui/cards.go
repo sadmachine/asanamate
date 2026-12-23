@@ -694,9 +694,9 @@ func (m *Model) box(title, body string, width int, border color.Color) string {
 // panel boxes a pane's body, width by height cells in all, with title and
 // right set into the top edge. A focused panel's edge is in the accent color
 // and its title is a filled tab; alert, if not nil, colors the edge and title
-// instead, such as while the pane loads. With layout.focus.dim, an
-// unfocused panel's body is faint. body must already fit width-2 by height-2
-// cells.
+// instead, such as while the pane loads. An unfocused panel draws on
+// colors.background_inactive and, with layout.focus.dim, its body is faint.
+// body must already fit width-2 by height-2 cells.
 func (m *Model) panel(title, right, body string, width, height int, focused bool, alert color.Color) string {
 	edge, head := lipgloss.NewStyle().Foreground(borderColor), dimStyle
 	if focused {
@@ -719,18 +719,25 @@ func (m *Model) panel(title, right, body string, width, height int, focused bool
 		right = dimStyle.Render(right)
 	}
 	top := m.topEdge(head.Render(title), right, width, edge)
+	out := top + "\n" + box
 	if height <= 2 {
 		// No room for a body: the top edge over the bottom edge.
 		b := m.sym.border
-		return top + "\n" + edge.Render(b.BottomLeft+strings.Repeat(b.Bottom, max(width-2, 0))+b.BottomRight)
+		out = top + "\n" + edge.Render(b.BottomLeft+strings.Repeat(b.Bottom, max(width-2, 0))+b.BottomRight)
 	}
-	return top + "\n" + box
+	if !focused {
+		out = onInactive(out, m.palette.Colors)
+	}
+	return out
 }
 
-// faint draws s in the terminal's faint intensity over its own colors,
-// renewing it after every reset.
-func faint(s string) string {
-	const on, reset = "\x1b[2m", "\x1b[m"
+// faint draws s in the terminal's faint intensity over its own colors.
+func faint(s string) string { return under(s, "\x1b[2m") }
+
+// under starts every line of s with the escape sequence on, renewing it after
+// every reset, so it shows wherever s sets no style of its own.
+func under(s, on string) string {
+	const reset = "\x1b[m"
 	lines := strings.Split(s, "\n")
 	for i, line := range lines {
 		line = strings.ReplaceAll(line, "\x1b[0m", reset)

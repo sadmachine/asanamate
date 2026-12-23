@@ -539,7 +539,9 @@ func startTUI(d tui.Deps) error {
 	d.InTmux = os.Getenv("TMUX") != ""
 	d.Symbols = cfg.SymbolSet(os.Getenv)
 	d.ReducedMotion = reducedMotion(cfg)
-	d.LightBackground = !darkBackground(cfg)
+	// Ask even for a fixed theme: once its background is drawn, the terminal
+	// reports that one, and the theme picker still needs the terminal's own.
+	d.LightBackground = !lipgloss.HasDarkBackground(os.Stdin, os.Stdout)
 	m := tui.New(d)
 	if _, err := tea.NewProgram(m).Run(); err != nil {
 		return err
@@ -549,15 +551,6 @@ func startTUI(d tui.Deps) error {
 		return nil
 	}
 	return action.Exec(cmd)
-}
-
-// darkBackground asks the terminal for its background, only when the theme
-// follows it.
-func darkBackground(cfg config.Config) bool {
-	if cmp.Or(cfg.Theme.Name, config.ThemeAuto) != config.ThemeAuto {
-		return true
-	}
-	return lipgloss.HasDarkBackground(os.Stdin, os.Stdout)
 }
 
 // reducedMotion honors the config, else the OS accessibility setting

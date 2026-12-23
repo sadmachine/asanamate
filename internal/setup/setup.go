@@ -272,7 +272,7 @@ branch_field = ""
 # Static agent symbols instead of the spinner. Unset: follow the OS setting.
 # reduced_motion = true
 
-# Theme selection and the auto pair live in settings.toml.
+# Theme selection, its background switch, and the auto pair live in settings.toml.
 
 [colors]
 # Overrides on top of the active theme. Each value is a color (an ANSI number
@@ -281,6 +281,13 @@ branch_field = ""
 #     underline = false, faint = false, reverse = false }
 # A bare color sets fg only; fields left out keep the theme's value.
 # Values below are ansi-dark's.
+# Default background and text colors, "#rrggbb" only; set both. Unset keeps the
+# terminal's own, as the ansi themes do. theme.background = false in
+# settings.toml ignores them.
+# background = ""
+# foreground = ""
+# Background of panes without focus, "#rrggbb" only. Unset draws every pane alike.
+# background_inactive = ""
 # Reader headings, the focused panel border, NORMAL and VIEWS pills.
 # accent = { fg = "4", bold = true }
 # Unfocused panel and card borders.
@@ -672,6 +679,9 @@ var themeFiles = []struct{ name, body string }{
 base = "dark"
 
 [colors]
+background = "#1a1b26"
+background_inactive = "#12131b"
+foreground = "#c0caf5"
 accent = "#7aa2f7"
 border = "#3b4261"
 muted = "#565f89"

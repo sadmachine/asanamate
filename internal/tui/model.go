@@ -123,7 +123,7 @@ type Model struct {
 	refreshInterval time.Duration    // auto-update interval, from saved settings or config
 	refreshSeq      uint64           // invalidates timers from earlier session intervals
 	timerRefresh    bool             // the loading reload came from the auto-update timer
-	unfocused       bool             // the terminal lost focus, or its tmux pane started hidden
+	unfocused       bool             // the terminal lost focus, or its tmux pane started without it
 	focusReported   bool             // the terminal has sent a focus event
 	timers          backgroundTimers // last runs and unfocused intervals of the timers
 	agentSeq        uint64           // the current agent poll chain; older chains stop
@@ -284,7 +284,7 @@ func (m *Model) Init() tea.Cmd {
 	if m.deps.Config.AgentsEnabled() {
 		cmd = tea.Batch(cmd, m.pollAgents())
 	}
-	return tea.Batch(cmd, loadMe(m.deps.Client), checkForUpdate(m.deps.Version), m.checkPaneVisibility())
+	return tea.Batch(cmd, loadMe(m.deps.Client), checkForUpdate(m.deps.Version), m.checkPaneFocus())
 }
 
 func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
@@ -319,8 +319,8 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		return m, m.focusChanged(true)
 	case tea.BlurMsg:
 		return m, m.focusChanged(false)
-	case paneVisibilityMsg:
-		return m, m.gotPaneVisibility(msg)
+	case paneFocusMsg:
+		return m, m.gotPaneFocus(msg)
 	case feedMsg:
 		m.gotFeed(msg)
 	case gitMsg:

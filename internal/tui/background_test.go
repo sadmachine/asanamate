@@ -216,46 +216,48 @@ func TestSpinnerPausesWhileUnfocused(t *testing.T) {
 	}
 }
 
-func TestPaneHiddenAtStartupCountsAsUnfocused(t *testing.T) {
-	t.Run("hidden", func(t *testing.T) {
+func TestPaneUnfocusedAtStartup(t *testing.T) {
+	t.Run("unfocused", func(t *testing.T) {
 		m, now := agentPollModel(t, "1", "")
-		m.Update(paneVisibilityMsg{hidden: true})
+		m.Update(paneFocusMsg{unfocused: true})
 		*now = now.Add(time.Hour)
 		if agentTick(m) {
-			t.Fatal("a pane that started hidden must not poll")
+			t.Fatal("a pane that started unfocused must not poll")
 		}
 		m.Update(tea.FocusMsg{})
 		if !m.agentPolling {
-			t.Fatal("showing the pane must resume polling")
+			t.Fatal("focusing the pane must resume polling")
 		}
 	})
-	t.Run("visible", func(t *testing.T) {
+	t.Run("focused", func(t *testing.T) {
 		m, _ := agentPollModel(t, "1", "")
-		m.Update(paneVisibilityMsg{})
+		m.Update(paneFocusMsg{})
 		if !agentTick(m) {
-			t.Fatal("a visible pane must count as focused")
+			t.Fatal("a pane that started focused must keep polling")
 		}
 	})
 	t.Run("focus event came first", func(t *testing.T) {
 		m, _ := agentPollModel(t, "1", "")
 		m.Update(tea.FocusMsg{})
-		m.Update(paneVisibilityMsg{hidden: true})
+		m.Update(paneFocusMsg{unfocused: true})
 		if !agentTick(m) {
-			t.Fatal("a focus event must outrank the older visibility check")
+			t.Fatal("a focus event must outrank the older check")
 		}
 	})
 }
 
-func TestHiddenPane(t *testing.T) {
+func TestPaneUnfocused(t *testing.T) {
 	for out, want := range map[string]bool{
-		"1|0\n": true,  // reports focus, shown by no client
-		"1|1\n": false, // on screen
-		"0|0\n": false, // focus-events off: no event would ever resume it
-		"1|\n":  false, // tmux without window_active_clients
-		"":      false,
+		"1|0|1\n": true,  // shown by no client
+		"1|1|0\n": true,  // on screen beside the active pane
+		"1|0|0\n": true,  // neither
+		"1|1|1\n": false, // on screen and active
+		"0|0|0\n": false, // focus-events off: no event would ever resume it
+		"1||1\n":  false, // tmux without window_active_clients
+		"":        false,
 	} {
-		if got := hiddenPane(out); got != want {
-			t.Errorf("hiddenPane(%q) = %v, want %v", out, got, want)
+		if got := paneUnfocused(out); got != want {
+			t.Errorf("paneUnfocused(%q) = %v, want %v", out, got, want)
 		}
 	}
 }

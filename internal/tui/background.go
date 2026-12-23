@@ -95,35 +95,39 @@ func (m *Model) setFocused(focused bool) tea.Cmd {
 }
 
 // paneCheckDelay lets the terminal process the request for focus events before
-// the visibility check, so showing the pane after the check sends an event.
+// the check, so focusing the pane after the check sends an event.
 const paneCheckDelay = time.Second
 
-type paneVisibilityMsg struct{ hidden bool }
+type paneFocusMsg struct{ unfocused bool }
 
-// checkPaneVisibility finds out whether asanamate started in a tmux pane that
-// no client shows. tmux reports focus only when it changes, so such a pane
-// gets no event until it is first shown.
-func (m *Model) checkPaneVisibility() tea.Cmd {
-	pane := os.Getenv("TMUX_PANE") // unset in popups, which are always shown
+// checkPaneFocus finds out whether asanamate started in a tmux pane without
+// focus: one that no client shows, or one beside its window's active pane.
+// tmux reports focus only when it changes, so such a pane gets no event until
+// it first gains focus.
+func (m *Model) checkPaneFocus() tea.Cmd {
+	pane := os.Getenv("TMUX_PANE") // unset in popups, which always have focus
 	if !m.deps.InTmux || pane == "" {
 		return nil
 	}
 	return tea.Tick(paneCheckDelay, func(time.Time) tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, "tmux", "display-message", "-p", "-t", pane, "#{focus-events}|#{window_active_clients}").Output()
-		return paneVisibilityMsg{hidden: err == nil && hiddenPane(string(out))}
+		out, err := exec.CommandContext(ctx, "tmux", "display-message", "-p", "-t", pane, "#{focus-events}|#{window_active_clients}|#{pane_active}").Output()
+		return paneFocusMsg{unfocused: err == nil && paneUnfocused(string(out))}
 	})
 }
 
-// hiddenPane reads checkPaneVisibility's tmux output. A pane counts as hidden
-// only if tmux will report when it is shown; otherwise nothing would resume it.
-func hiddenPane(out string) bool { return strings.TrimSpace(out) == "1|0" }
+// paneUnfocused reads checkPaneFocus's tmux output. A pane counts as unfocused
+// only if tmux reports focus changes; otherwise nothing would resume it.
+func paneUnfocused(out string) bool {
+	f := strings.Split(strings.TrimSpace(out), "|")
+	return len(f) == 3 && f[0] == "1" && (f[1] == "0" || f[2] == "0")
+}
 
-// gotPaneVisibility treats a hidden pane as unfocused, unless a focus event,
-// which is newer than the check, already arrived.
-func (m *Model) gotPaneVisibility(msg paneVisibilityMsg) tea.Cmd {
-	if !msg.hidden || m.focusReported {
+// gotPaneFocus applies the startup check, unless a focus event, which is
+// newer than the check, already arrived.
+func (m *Model) gotPaneFocus(msg paneFocusMsg) tea.Cmd {
+	if !msg.unfocused || m.focusReported {
 		return nil
 	}
 	return m.setFocused(false)

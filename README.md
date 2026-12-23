@@ -1870,7 +1870,7 @@ idle      = ["sleeping"]   # anything unmapped is "unknown"
 ```
 
 The command runs every 5 seconds. While the terminal is unfocused, including
-a tmux pane that no client shows, it pauses unless
+a tmux pane that is not shown or not the active one, it pauses unless
 `agents.background_interval` sets a slower interval, and it runs again when
 focus returns. In tmux, this needs `set -g focus-events on`.
 

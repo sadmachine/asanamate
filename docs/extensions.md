@@ -523,7 +523,10 @@ sources: `asanamate-ccmux` (`cmd/asanamate-ccmux`), the ccmux adapter, is an
 agents command like any other.
 
 **When it runs.** When the TUI starts, then 5 seconds after each run
-finishes, while the TUI is open. `asanamate doctor` runs it once.
+finishes, while the TUI is open. While the terminal is unfocused, runs pause
+unless `agents.background_interval` sets a slower interval; regaining focus
+runs the command at once if 5 seconds have passed. `asanamate doctor` runs it
+once.
 
 **Input.** None: no arguments, empty stdin.
 

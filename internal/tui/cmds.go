@@ -213,6 +213,39 @@ func loadAgents(cfg config.Agents, seq uint64) tea.Cmd {
 	}
 }
 
+// pollAgents runs the agents command for the current chain.
+func (m *Model) pollAgents() tea.Cmd {
+	m.agentPolling = true
+	return loadAgents(m.deps.Config.Agents, m.agentSeq)
+}
+
+// restartAgents polls now in a new chain, which replaces the current one.
+func (m *Model) restartAgents() tea.Cmd {
+	m.agentSeq++
+	return m.pollAgents()
+}
+
+// agentTick polls unless polling is paused or slowed while unfocused; the
+// chain keeps ticking either way.
+func (m *Model) agentTick(msg agentTickMsg) tea.Cmd {
+	if msg.seq != m.agentSeq {
+		return nil
+	}
+	if !m.timers.agents.tick(m.now(), m.unfocused) {
+		return scheduleAgents(msg.seq)
+	}
+	return m.pollAgents()
+}
+
+// catchUpAgents polls on regaining focus if the normal interval has passed. A
+// running poll continues the chain itself.
+func (m *Model) catchUpAgents(now time.Time) tea.Cmd {
+	if !m.deps.Config.AgentsEnabled() || m.agentPolling || !m.timers.agents.catchUp(now, agentRefresh) {
+		return nil
+	}
+	return m.restartAgents()
+}
+
 func scheduleAgents(seq uint64) tea.Cmd {
 	return tea.Tick(agentRefresh, func(time.Time) tea.Msg { return agentTickMsg{seq: seq} })
 }

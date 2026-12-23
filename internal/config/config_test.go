@@ -319,6 +319,7 @@ func TestBackgroundIntervalConfig(t *testing.T) {
 		"list":     func(c Config) (time.Duration, error) { return c.List.UnfocusedInterval() },
 		"activity": func(c Config) (time.Duration, error) { return c.Activity.UnfocusedInterval() },
 		"feed":     func(c Config) (time.Duration, error) { return c.Feed.UnfocusedInterval() },
+		"agents":   func(c Config) (time.Duration, error) { return c.Agents.UnfocusedInterval() },
 	} {
 		t.Run(key, func(t *testing.T) {
 			if d, err := get(cfg); err != nil || d != 0 {

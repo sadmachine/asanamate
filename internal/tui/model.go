@@ -123,9 +123,11 @@ type Model struct {
 	refreshInterval time.Duration    // auto-update interval, from saved settings or config
 	refreshSeq      uint64           // invalidates timers from earlier session intervals
 	timerRefresh    bool             // the loading reload came from the auto-update timer
-	unfocused       bool             // the terminal reported losing focus
+	unfocused       bool             // the terminal lost focus, or its tmux pane started without it
+	focusReported   bool             // the terminal has sent a focus event
 	timers          backgroundTimers // last runs and unfocused intervals of the timers
 	agentSeq        uint64           // the current agent poll chain; older chains stop
+	agentPolling    bool             // the current chain's agents command is running
 	taskSeq         uint64           // the latest task load; an older load's result is stale
 	candidatesSeq   uint64           // the latest repo candidates request
 	viewerSeq       uint64           // the latest image viewer request
@@ -280,9 +282,9 @@ func (m *Model) Init() tea.Cmd {
 		cmd = tea.Batch(loadTasks(m.deps.Client, m.deps.Config.Workspace, m.viewProject, m.pinnedTasks(), m.taskSeq), m.startSpinner(), m.scheduleRefresh(), m.startActivity(), m.startFeed())
 	}
 	if m.deps.Config.AgentsEnabled() {
-		cmd = tea.Batch(cmd, loadAgents(m.deps.Config.Agents, m.agentSeq))
+		cmd = tea.Batch(cmd, m.pollAgents())
 	}
-	return tea.Batch(cmd, loadMe(m.deps.Client), checkForUpdate(m.deps.Version))
+	return tea.Batch(cmd, loadMe(m.deps.Client), checkForUpdate(m.deps.Version), m.checkPaneFocus())
 }
 
 func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
@@ -317,6 +319,8 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		return m, m.focusChanged(true)
 	case tea.BlurMsg:
 		return m, m.focusChanged(false)
+	case paneFocusMsg:
+		return m, m.gotPaneFocus(msg)
 	case feedMsg:
 		m.gotFeed(msg)
 	case gitMsg:
@@ -379,10 +383,7 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		m.frame++
 		return m, scheduleSpinner()
 	case agentTickMsg:
-		if msg.seq != m.agentSeq {
-			return m, nil
-		}
-		return m, loadAgents(m.deps.Config.Agents, msg.seq)
+		return m, m.agentTick(msg)
 	case projectFieldsMsg:
 		return m, m.gotProjectFields(msg)
 	case candidatesMsg:
@@ -666,6 +667,8 @@ func (m *Model) gotAgents(msg agentsMsg) tea.Cmd {
 	if msg.seq != m.agentSeq {
 		return m.startSpinner()
 	}
+	// The interval counts from the end of a run.
+	m.agentPolling, m.timers.agents.ranAt = false, m.now()
 	return tea.Batch(scheduleAgents(msg.seq), m.startSpinner())
 }
 
@@ -1052,10 +1055,11 @@ func (m *Model) refreshViewing(tasks ...asana.Task) bool {
 	return false
 }
 
-// animating reports whether anything shown uses the spinner.
+// animating reports whether anything shown uses the spinner. Nothing animates
+// while the terminal is unfocused, since every frame redraws the screen.
 func (m *Model) animating() bool {
-	return m.loading || m.waiting != "" || m.anyWorking() || m.activityOpen && m.activity.loading ||
-		m.composer != nil && (m.composer.busy || m.composer.box.progress != "") || m.modal != nil && m.modal.progress != ""
+	return !m.unfocused && (m.loading || m.waiting != "" || m.anyWorking() || m.activityOpen && m.activity.loading ||
+		m.composer != nil && (m.composer.busy || m.composer.box.progress != "") || m.modal != nil && m.modal.progress != "")
 }
 
 func (m *Model) modalLook() modalLook {

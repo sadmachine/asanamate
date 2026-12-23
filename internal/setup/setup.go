@@ -492,6 +492,9 @@ enabled = true
 # such as the ccmux adapter, asanamate-ccmux, or your own tool.
 # [agents]
 # command = "asanamate-ccmux"
+# The command runs 5 seconds after each run finishes. This interval replaces
+# that while the terminal is unfocused; "0" pauses it until focus returns.
+# background_interval = "0"
 # Optional: focus an exact running conversation instead of resuming another
 # copy. Runs without terminal input and keeps asanamate open. Other agent
 # sources can use their own focus command with the same target variable.

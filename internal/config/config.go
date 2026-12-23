@@ -136,11 +136,20 @@ func (c Config) ProjectLinksEnabled() bool {
 // the symbol shown per state.
 type Agents struct {
 	Command string `toml:"command"`
+	// BackgroundInterval replaces the 5-second wait between runs of Command
+	// while the terminal is unfocused; "0" pauses them.
+	BackgroundInterval string `toml:"background_interval"`
 	// Focus is an optional noninteractive command that focuses the selected agent's target
 	// without resuming a conversation or closing asanamate.
 	Focus   string              `toml:"focus"`
 	States  map[string][]string `toml:"states"`
 	Symbols map[string]string   `toml:"symbols"`
+}
+
+// UnfocusedInterval is the agent poll interval while the terminal is
+// unfocused; 0 pauses polling.
+func (a Agents) UnfocusedInterval() (time.Duration, error) {
+	return optionalInterval(a.BackgroundInterval)
 }
 
 // AgentsEnabled reports whether agent tracking is turned on.
@@ -484,7 +493,7 @@ func Default() Config {
 		Theme:         Theme{Name: ThemeAuto, Background: true, Auto: AutoThemes{Dark: "ansi-dark", Light: "ansi-light"}},
 		ConfirmWrites: true,
 		Icons:         map[string]string{},
-		Agents:        Agents{Focus: ""},
+		Agents:        Agents{BackgroundInterval: "0", Focus: ""},
 		Conversations: Conversations{},
 		TimeTracking:  TimeTracking{},
 		ProjectLinks:  ProjectLinks{},
@@ -805,6 +814,9 @@ func oneOf(key, got string, allowed ...string) error {
 }
 
 func (a Agents) validate() error {
+	if _, err := a.UnfocusedInterval(); err != nil {
+		return fmt.Errorf("agents.background_interval: %w", err)
+	}
 	if strings.TrimSpace(a.Focus) != "" && strings.TrimSpace(a.Command) == "" {
 		return errors.New("agents.command is required when agents.focus is set")
 	}

@@ -200,12 +200,12 @@ func TestTemplateMatchesDefaults(t *testing.T) {
 }
 
 func TestMergePreservesAgentFocus(t *testing.T) {
-	updated, _, _, err := Merge("workspace = \"1\"\n[agents]\ncommand = \"custom-source\"\nfocus = 'custom-focus \"$ASANAMATE_AGENT_TARGET\"'\n")
+	updated, _, _, err := Merge("workspace = \"1\"\n[agents]\ncommand = \"custom-source\"\nbackground_interval = \"10m\"\nfocus = 'custom-focus \"$ASANAMATE_AGENT_TARGET\"'\n")
 	if err != nil {
 		t.Fatal(err)
 	}
 	cfg := loadString(t, updated)
-	if cfg.Agents.Command != "custom-source" || cfg.Agents.Focus != `custom-focus "$ASANAMATE_AGENT_TARGET"` {
+	if cfg.Agents.Command != "custom-source" || cfg.Agents.BackgroundInterval != "10m" || cfg.Agents.Focus != `custom-focus "$ASANAMATE_AGENT_TARGET"` {
 		t.Fatalf("agent configuration changed: %+v", cfg.Agents)
 	}
 }
@@ -237,7 +237,7 @@ func TestTemplateOptionsStayTopLevel(t *testing.T) {
 		t.Fatalf("config with every commented option enabled does not load: %v", err)
 	}
 	if cfg.Symbols != "unicode" || cfg.ReducedMotion == nil || cfg.Agents.Command != "asanamate-ccmux" ||
-		cfg.Agents.Focus != `ccmux switch "$ASANAMATE_AGENT_TARGET"` ||
+		cfg.Agents.BackgroundInterval != "0" || cfg.Agents.Focus != `ccmux switch "$ASANAMATE_AGENT_TARGET"` ||
 		!slices.Contains(cfg.Agents.States["working"], "running") || cfg.Agents.Symbols["waiting"] == "" ||
 		len(cfg.Hooks) != 3 || cfg.Hooks[0].Run != "edit:branch" || cfg.Hooks[2].On != config.HookComplete ||
 		!slices.Equal(cfg.PullRequests.Commands, []string{"asanamate-github", "asanamate-gitlab"}) {

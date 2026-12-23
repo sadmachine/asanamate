@@ -917,6 +917,7 @@ saved with the action builder (`A`) apply at once. Run `asanamate doctor` to che
 | `list.fields` | `["section", "schedule"]` | default values shown with the title, in aligned columns in the `single` layout. Use `s`, then `c` to override columns per project. See [List fields and views](#list-fields-and-views) |
 | `branch_field` | `""` | custom field holding the ticket's git branch (`$ASANAMATE_BRANCH`); empty uses the ticket's ID field, else the title slug |
 | `agents.command` | unset (off) | opt-in agent tracking, such as `"asanamate-ccmux"`; see [Agents](#agents-optional) |
+| `agents.background_interval` | `"0"` | interval between `agents.command` runs while the terminal is unfocused, at least `1s`; `"0"` pauses them. While focused, the command runs 5 seconds after each run finishes |
 | `agents.states.<state>` | unset | extra raw statuses mapped onto a state (`working`, `waiting`, `completed`, `idle`), such as `working = ["busy"]`; a status equal to a state name already maps to it, and unmapped ones show as `unknown`. See [Agents](#agents-optional) |
 | `agents.symbols.<state>` | unset | the symbol for one state (`working`, `waiting`, `completed`, `idle`, `unknown`), such as `waiting = "!"`; overriding `working` turns its spinner off |
 | `agents.focus` | unset (off) | shell command that switches to one running agent from the `w` modal, reading `$ASANAMATE_AGENT_TARGET` and the other agent exports, such as `'ccmux switch "$ASANAMATE_AGENT_TARGET"'`; requires `agents.command` |
@@ -930,7 +931,7 @@ saved with the action builder (`A`) apply at once. Run `asanamate doctor` to che
 | `list.default_view.sort.by` | `""` (Asana order) | starting sort, until the project has its own saved view: any list field, `schedule`, or `title`; `B` picks a field and direction; applies within groups or across an ungrouped list |
 | `list.default_view.sort.direction` | `"asc"` | `asc` (earliest dates / A–Z) or `desc` (latest dates / Z–A); missing values always last |
 | `list.header.style` | `"rule"` | group headers: `rule` (`── Label (n) ───`) or `bar` (reversed bar) |
-| `list.background_interval` | `"0"` | automatic list reload interval while the terminal is unfocused, at least `1s`; `"0"` pauses reloads. On focus, the list, Activity, and feeds catch up if their normal interval passed. Needs a terminal that reports focus; in tmux, `set -g focus-events on` |
+| `list.background_interval` | `"0"` | automatic list reload interval while the terminal is unfocused, at least `1s`; `"0"` pauses reloads. On focus, the list, Activity, feeds, and agents catch up if their normal interval passed. Needs a terminal that reports focus; in tmux, `set -g focus-events on` |
 | `list.new.section` | `false` | in My Tasks, list tickets with a `NEW` badge first, under a **New** header; a ticket you open stays there until you move away. See [Keys](#keys) |
 | `images.mode` | `"auto"` | kitty graphics: `auto`, `kitty` (force on), or `off` |
 | `images.inline` | `false` | cards view: draw images in descriptions and comments in place of their links (needs `images.mode` on and a terminal with kitty Unicode placeholders, such as kitty or Ghostty) |
@@ -1868,7 +1869,12 @@ completed = ["done", "finished"]
 idle      = ["sleeping"]   # anything unmapped is "unknown"
 ```
 
-The command runs every 5 seconds. With `asanamate-ccmux`, a session that
+The command runs every 5 seconds. While the terminal is unfocused, including
+a tmux pane that no client shows, it pauses unless
+`agents.background_interval` sets a slower interval, and it runs again when
+focus returns. In tmux, this needs `set -g focus-events on`.
+
+With `asanamate-ccmux`, a session that
 finished a turn you have not looked at yet counts as `completed`, and an
 agent's title is ccmux's session summary, else its first prompt (one line, cut
 to 60 characters), else its pane title. Agents link by the branch and repo

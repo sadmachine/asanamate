@@ -101,32 +101,75 @@ func TestCompleteKeyTogglesLinkedTicket(t *testing.T) {
 	}
 }
 
+// subtaskModel lists one subtask, named name, of "Checkout redesign".
+func subtaskModel(t *testing.T, name string) *Model {
+	t.Helper()
+	m, _ := editModel(t)
+	m.visible = []asana.Task{{GID: "2", Name: name, Parent: &asana.Ref{GID: "1", Name: "Checkout redesign"}}}
+	m.measureColumns()
+	return m
+}
+
 func TestListRowMarksSubtask(t *testing.T) {
 	for name, set := range symbolSets {
-		m, _ := editModel(t)
+		m := subtaskModel(t, "Patch")
 		m.sym = set
-		sub := asana.Task{GID: "2", Name: "Patch", Parent: &asana.Ref{GID: "1", Name: "Fix"}}
-		m.tasks, m.visible = append(m.tasks, sub), append(m.visible, sub)
-		m.measureColumns()
-		row, _ := m.listRow(1, m.rowCols(80))
-		if got, want := ansi.Strip(row[0]), set.open+"  "+set.subtask+" Patch  part of Fix"; got != want {
-			t.Errorf("%s: row title = %q, want %q", name, got, want)
+		row, _ := m.listRow(0, nil)
+		got := ansi.Strip(m.renderRowLine(row[0], "", m.rowParent(0), " tail", 60, false))
+		if !strings.HasPrefix(got, set.open+"  "+set.subtask+"  Patch  ") || !strings.HasSuffix(got, "  "+set.parent+" Checkout redesign  tail") || ansi.StringWidth(got) != 60 {
+			t.Errorf("%s: row = %q", name, got)
 		}
-		if row, _ := m.listRow(0, m.rowCols(80)); strings.Contains(ansi.Strip(row[0]), set.subtask) {
-			t.Errorf("%s: top-level row title = %q", name, ansi.Strip(row[0]))
+		m.visible[0].Parent = nil
+		if row, _ := m.listRow(0, nil); ansi.Strip(row[0]) != set.open+"  Patch" || m.rowParent(0) != "" {
+			t.Errorf("%s: top-level row = %q, parent %q", name, ansi.Strip(row[0]), m.rowParent(0))
 		}
 	}
 }
 
-func TestLongSubtaskTitleKeepsMarker(t *testing.T) {
-	m, _ := editModel(t)
-	sub := asana.Task{GID: "2", Name: strings.Repeat("long ", 30), Parent: &asana.Ref{GID: "1", Name: "Fix"}}
-	m.visible = []asana.Task{sub}
-	m.measureColumns()
-	row, tail := m.listRow(0, m.rowCols(60))
-	got := ansi.Strip(m.renderRowLine(row[0], "", tail, 60, false))
-	if !strings.HasPrefix(got, m.sym.open+"  "+m.sym.subtask+" long") || strings.Contains(got, "part of") {
-		t.Fatalf("row = %q", got)
+func TestRowParentTakesOnlySpareRoom(t *testing.T) {
+	for _, tt := range []struct {
+		title  int // title width in a 60-column row
+		parent string
+	}{{20, "↑ Checkout redesign"}, {38, "↑ Checkout re…"}, {42, "↑ Checkou…"}, {43, ""}, {100, ""}} {
+		title := strings.Repeat("x", tt.title)
+		m := subtaskModel(t, title)
+		m.sym = unicodeSymbols
+		row, _ := m.listRow(0, nil)
+		for _, selected := range []bool{false, true} {
+			for _, style := range []string{config.StyleBar, config.StyleMarker} {
+				m.selectionStyle = style
+				got := strings.TrimRight(ansi.Strip(m.renderRowLine(row[0], "", m.rowParent(0), "", 60, selected)), " ")
+				if !strings.HasPrefix(got, "□  ⊂  xxx") || !strings.HasSuffix(got, tt.parent) || tt.parent == "" && strings.Contains(got, "↑") || ansi.StringWidth(got) > 60 {
+					t.Errorf("title %d, %s, selected %v: row = %q, want parent %q", tt.title, style, selected, got, tt.parent)
+				}
+				if tt.parent != "" && ansi.StringWidth(got) != 60 {
+					t.Errorf("title %d, %s, selected %v: parent is not right-aligned in %q", tt.title, style, selected, got)
+				}
+			}
+		}
+	}
+}
+
+func TestRowParentSharesRowWithBadges(t *testing.T) {
+	m := subtaskModel(t, "Patch")
+	row, _ := m.listRow(0, nil)
+	for _, selected := range []bool{false, true} {
+		got := ansi.Strip(m.renderRowLine(row[0], newPill(selected), m.rowParent(0), "tail", 60, selected))
+		if !strings.Contains(got, "Patch  NEW  ") || !strings.HasSuffix(got, " Checkout redesign tail") || ansi.StringWidth(got) != 60 {
+			t.Errorf("selected %v: row = %q", selected, got)
+		}
+	}
+}
+
+func TestFitListHoldsParent(t *testing.T) {
+	m := subtaskModel(t, strings.Repeat("x", 60))
+	m.fitList()
+	with := m.listW
+	parent := ansi.StringWidth(m.rowParent(0))
+	m.visible[0].Parent = nil
+	m.fitList()
+	if marker := ansi.StringWidth(m.sym.subtask) + 2; with-m.listW != marker+2+parent {
+		t.Fatalf("list width grew by %d, want %d", with-m.listW, marker+2+parent)
 	}
 }
 
@@ -147,25 +190,19 @@ func TestSubtaskMarkerKeepsTitleRoom(t *testing.T) {
 }
 
 func TestSubtaskParentStandsOut(t *testing.T) {
-	m, _ := editModel(t)
-	sub := asana.Task{GID: "2", Name: "Patch", Parent: &asana.Ref{GID: "1", Name: "Fix"}}
-	m.visible = []asana.Task{sub}
-	row, _ := m.listRow(0, make([]int, len(m.listColumns())))
-	if want := subtaskStyle.Italic(true).Render("Fix"); !strings.HasSuffix(row[0], want) {
-		t.Fatalf("open row = %q, want suffix %q", row[0], want)
+	m := subtaskModel(t, "Patch")
+	want := subtaskStyle.Italic(true).Render("Checkout redesign")
+	if got := m.rowParent(0); !strings.HasSuffix(got, want) {
+		t.Fatalf("open parent = %q, want suffix %q", got, want)
 	}
 	// A faded No due date title keeps its parent's color.
-	m.groupBy, m.groups = "due", []string{"No due date"}
-	if !m.distant(0) {
-		t.Fatal("row is not distant")
-	}
-	row, _ = m.listRow(0, make([]int, len(m.listColumns())))
-	if want := subtaskStyle.Italic(true).Render("Fix"); !strings.HasSuffix(row[0], want) {
-		t.Fatalf("distant row = %q, want suffix %q", row[0], want)
+	m.groupBy, m.groups = "due", []string{dueNone}
+	if got := m.rowParent(0); !m.distant(0) || !strings.HasSuffix(got, want) {
+		t.Fatalf("distant parent = %q, want suffix %q", got, want)
 	}
 	m.visible[0].Completed = true
-	row, _ = m.listRow(0, make([]int, len(m.listColumns())))
-	if want := dimStyle.Italic(true).Render("Fix"); !strings.HasSuffix(row[0], want) {
-		t.Fatalf("completed row = %q, want suffix %q", row[0], want)
+	want = dimStyle.Italic(true).Render("Checkout redesign")
+	if got := m.rowParent(0); !strings.HasSuffix(got, want) {
+		t.Fatalf("completed parent = %q, want suffix %q", got, want)
 	}
 }

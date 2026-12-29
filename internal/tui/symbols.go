@@ -18,7 +18,7 @@ type symbolSet struct {
 	cursor     string // left marker of the selected ticket
 	fold       string // leads a folded group's header label
 	robot      string // leads a list row's agent badge
-	parent     string // leads the reader's parent ticket link
+	parent     string // leads a subtask's parent name in the list and reader
 	subtask    string // leads a subtask's title in the list
 	barOn      string // a progress bar's done and to-do cells
 	barOff     string

@@ -96,10 +96,15 @@ func (m *Model) selectionBar() bool {
 	return m.selectionStyle == config.StyleBar && m.listFocused()
 }
 
-// renderRowLine fits line into width with flag after it and tail
-// right-aligned. A selected line is bold, or with selectionBar highlighted
-// across the row up to the tail. Flag and tail style themselves.
-func (m *Model) renderRowLine(line, flag, tail string, width int, selected bool) string {
+// minParentW is the least room a list row shows a subtask's parent in; a
+// shorter piece would not name it.
+const minParentW = 10
+
+// renderRowLine fits line into width with flag after it, and parent then tail
+// right-aligned. parent takes only the room line leaves, and drops out below
+// minParentW. A selected line is bold, or with selectionBar highlighted across
+// the row up to the tail. Flag, parent, and tail style themselves.
+func (m *Model) renderRowLine(line, flag, parent, tail string, width int, selected bool) string {
 	tailW := ansi.StringWidth(tail)
 	if tail != "" && width-tailW-1 < 8 {
 		tail, tailW = "", 0
@@ -108,26 +113,41 @@ func (m *Model) renderRowLine(line, flag, tail string, width int, selected bool)
 	if tail != "" {
 		room = width - tailW - 1
 	}
+	flagW := 0
 	if flag != "" {
-		room = max(room-ansi.StringWidth(flag)-1, 1)
+		flagW = ansi.StringWidth(flag) + 1
 	}
-	line = ansi.Truncate(line, room, "…")
-	switch {
-	case selected && m.selectionBar() && flag != "":
-		fill := strings.Repeat(" ", max(width-tailW-ansi.StringWidth(line)-1-ansi.StringWidth(flag), 0))
-		return selectedStyle.Render(ansi.Strip(line)+" ") + flag + selectedStyle.Render(fill) + tail
-	case selected && m.selectionBar():
-		return selectedStyle.Render(ansi.Strip(line)+strings.Repeat(" ", max(width-tailW-ansi.StringWidth(line), 0))) + tail
-	case selected:
+	line = ansi.Truncate(line, max(room-flagW, 1), "…")
+	used := ansi.StringWidth(line) + flagW
+	// Two spaces keep the parent apart from the title.
+	if left := room - used - 2; left < min(ansi.StringWidth(parent), minParentW) {
+		parent = ""
+	} else {
+		parent = ansi.Truncate(parent, left, "…")
+	}
+	gap := max(width-tailW-used, 0)
+	after := ""
+	if parent != "" {
+		after = strings.Repeat(" ", width-tailW-room)
+		gap = room - used - ansi.StringWidth(parent)
+	}
+	if selected && m.selectionBar() {
+		lead, rest := ansi.Strip(line), strings.Repeat(" ", gap)+ansi.Strip(parent)+after
+		if flag != "" {
+			return selectedStyle.Render(lead+" ") + flag + selectedStyle.Render(rest) + tail
+		}
+		return selectedStyle.Render(lead+rest) + tail
+	}
+	if selected {
 		line = titleStyle.Render(ansi.Strip(line))
 	}
 	if flag != "" {
 		line += " " + flag
 	}
-	if tail == "" {
+	if parent == "" && tail == "" {
 		return line
 	}
-	return line + strings.Repeat(" ", max(width-ansi.StringWidth(line)-tailW, 1)) + tail
+	return line + strings.Repeat(" ", gap) + parent + after + tail
 }
 
 func (m *Model) listView(width, height int) string {
@@ -269,15 +289,15 @@ func (m *Model) listRows(width, height int) (lines []string, rows []int) {
 		}
 		row, rowTail := m.listRow(i, cols)
 		for j, line := range row {
-			flag, tail := "", ""
+			flag, parent, tail := "", "", ""
 			if j == 0 {
-				flag, tail = m.newBadge(i), rowTail
+				flag, parent, tail = m.newBadge(i), m.rowParent(i), rowTail
 			}
 			lead := gutter
 			if i == m.cursor {
 				lead = cursor
 			}
-			add(lead+m.renderRowLine(line, flag, tail, rowW, i == m.cursor), i)
+			add(lead+m.renderRowLine(line, flag, parent, tail, rowW, i == m.cursor), i)
 		}
 	}
 	if sepH > 0 {
@@ -369,12 +389,7 @@ func (m *Model) listRow(i int, cols []int) (row []string, tail string) {
 	name = tagTitle(name, nameStyle)
 	if t.Parent != nil {
 		// The marker leads so a long title cannot push it off the row.
-		style := subtaskStyle
-		if t.Completed {
-			style = dimStyle
-		}
-		name = style.Render(m.sym.subtask) + " " + name + dimStyle.Render("  part of ") +
-			style.Italic(true).Render(ticket.OneLine(t.Parent.Name))
+		name = rowSubtaskStyle(t).Render(m.sym.subtask) + "  " + name
 	}
 	title := dimStyle.Render(mark) + "  " + name
 	rc, today := m.rowContext(), m.now()
@@ -416,6 +431,25 @@ func (m *Model) listRow(i int, cols []int) (row []string, tail string) {
 	return []string{title}, strings.Join(cells, pad("", 2))
 }
 
+// rowSubtaskStyle colors subtask t's marker and parent name in the list,
+// dimmed once t is complete.
+func rowSubtaskStyle(t asana.Task) lipgloss.Style {
+	if t.Completed {
+		return dimStyle
+	}
+	return subtaskStyle
+}
+
+// rowParent names visible ticket i's parent for the right side of its row, or
+// is "" for a top-level ticket.
+func (m *Model) rowParent(i int) string {
+	t := m.visible[i]
+	if t.Parent == nil {
+		return ""
+	}
+	return dimStyle.Render(m.sym.parent+" ") + rowSubtaskStyle(t).Italic(true).Render(ticket.OneLine(t.Parent.Name))
+}
+
 // rowCols returns the field column widths for rows width wide, hiding columns
 // until titles get minTitleW, or the widest title if shorter: other fields
 // from the right, then the schedule or due date. The agent badge always stays.
@@ -425,7 +459,7 @@ func (m *Model) rowCols(width int) []int {
 	// The title line also holds the check mark and the two spaces after it.
 	room := min(m.titleW, minTitleW) + ansi.StringWidth(m.sym.open) + 2
 	if slices.ContainsFunc(m.visible, func(t asana.Task) bool { return t.Parent != nil }) {
-		room += ansi.StringWidth(m.sym.subtask) + 1
+		room += ansi.StringWidth(m.sym.subtask) + 2
 	}
 	var order, deadlines []int
 	for j := len(cols) - 1; j >= 0; j-- {
@@ -569,6 +603,9 @@ func (m *Model) fitList() {
 			lineW := gutter + ansi.StringWidth(line)
 			if flag := m.newBadge(i); j == 0 && flag != "" {
 				lineW += 1 + ansi.StringWidth(flag)
+			}
+			if parent := m.rowParent(i); j == 0 && parent != "" {
+				lineW += 2 + ansi.StringWidth(parent)
 			}
 			if j == 0 && tail != "" {
 				lineW += 2 + ansi.StringWidth(tail)

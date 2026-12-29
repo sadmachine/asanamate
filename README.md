@@ -315,8 +315,8 @@ subtask row shows its schedule and assignee, and `j`/`k` select each subtask,
 Blocked by, and Blocking row: `enter` opens that ticket, `x` completes or
 reopens it. A subtask shows its parent on a line above its title, which
 `enter` opens. In the list, a marker leads a subtask's title (a puzzle piece
-with `symbols = "nerd"`), and "part of" with its parent's name follows when the
-row has room. The cards view's Comments and All tabs show the ticket's comments, or its whole activity
+with `symbols = "nerd"`), and its parent's name shows after an `↑` on the right
+of the row when there is room. The cards view's Comments and All tabs show the ticket's comments, or its whole activity
 with system changes such as assignment and due dates on faint lines between the
 comments; `enter` on the tabs switches them, and the choice holds until you
 quit. The markdown view always shows the whole activity. In narrower terminals the list

@@ -101,16 +101,71 @@ func TestCompleteKeyTogglesLinkedTicket(t *testing.T) {
 	}
 }
 
-func TestListRowNamesParent(t *testing.T) {
+func TestListRowMarksSubtask(t *testing.T) {
+	for name, set := range symbolSets {
+		m, _ := editModel(t)
+		m.sym = set
+		sub := asana.Task{GID: "2", Name: "Patch", Parent: &asana.Ref{GID: "1", Name: "Fix"}}
+		m.tasks, m.visible = append(m.tasks, sub), append(m.visible, sub)
+		m.measureColumns()
+		row, _ := m.listRow(1, m.rowCols(80))
+		if got, want := ansi.Strip(row[0]), set.open+"  "+set.subtask+" Patch  part of Fix"; got != want {
+			t.Errorf("%s: row title = %q, want %q", name, got, want)
+		}
+		if row, _ := m.listRow(0, m.rowCols(80)); strings.Contains(ansi.Strip(row[0]), set.subtask) {
+			t.Errorf("%s: top-level row title = %q", name, ansi.Strip(row[0]))
+		}
+	}
+}
+
+func TestLongSubtaskTitleKeepsMarker(t *testing.T) {
+	m, _ := editModel(t)
+	sub := asana.Task{GID: "2", Name: strings.Repeat("long ", 30), Parent: &asana.Ref{GID: "1", Name: "Fix"}}
+	m.visible = []asana.Task{sub}
+	m.measureColumns()
+	row, tail := m.listRow(0, m.rowCols(60))
+	got := ansi.Strip(m.renderRowLine(row[0], "", tail, 60, false))
+	if !strings.HasPrefix(got, m.sym.open+"  "+m.sym.subtask+" long") || strings.Contains(got, "part of") {
+		t.Fatalf("row = %q", got)
+	}
+}
+
+func TestSubtaskMarkerKeepsTitleRoom(t *testing.T) {
+	m, _ := editModel(t)
+	m.visible = []asana.Task{{GID: "2", Name: strings.Repeat("x", 50)}}
+	m.deps.Config.List.Fields = []string{"tags"}
+	m.cols, m.badgeW, m.titleW = []int{10}, 0, 50
+	// Exactly wide enough for a top-level title beside the column.
+	width := minTitleW + ansi.StringWidth(m.sym.open) + 2 + 1 + 10
+	if m.rowCols(width)[0] == 0 {
+		t.Fatal("column hidden without subtasks")
+	}
+	m.visible[0].Parent = &asana.Ref{GID: "1", Name: "Fix"}
+	if m.rowCols(width)[0] != 0 {
+		t.Fatal("column kept although the marker takes title room")
+	}
+}
+
+func TestSubtaskParentStandsOut(t *testing.T) {
 	m, _ := editModel(t)
 	sub := asana.Task{GID: "2", Name: "Patch", Parent: &asana.Ref{GID: "1", Name: "Fix"}}
-	m.tasks, m.visible = append(m.tasks, sub), append(m.visible, sub)
-	m.measureColumns()
-	row, _ := m.listRow(1, m.rowCols(80))
-	if got := ansi.Strip(row[0]); !strings.HasSuffix(got, "Patch  ↳ Fix") {
-		t.Fatalf("row title = %q", got)
+	m.visible = []asana.Task{sub}
+	row, _ := m.listRow(0, make([]int, len(m.listColumns())))
+	if want := subtaskStyle.Italic(true).Render("Fix"); !strings.HasSuffix(row[0], want) {
+		t.Fatalf("open row = %q, want suffix %q", row[0], want)
 	}
-	if row, _ := m.listRow(0, m.rowCols(80)); strings.Contains(ansi.Strip(row[0]), "↳") {
-		t.Fatalf("top-level row title = %q", ansi.Strip(row[0]))
+	// A faded No due date title keeps its parent's color.
+	m.groupBy, m.groups = "due", []string{"No due date"}
+	if !m.distant(0) {
+		t.Fatal("row is not distant")
+	}
+	row, _ = m.listRow(0, make([]int, len(m.listColumns())))
+	if want := subtaskStyle.Italic(true).Render("Fix"); !strings.HasSuffix(row[0], want) {
+		t.Fatalf("distant row = %q, want suffix %q", row[0], want)
+	}
+	m.visible[0].Completed = true
+	row, _ = m.listRow(0, make([]int, len(m.listColumns())))
+	if want := dimStyle.Italic(true).Render("Fix"); !strings.HasSuffix(row[0], want) {
+		t.Fatalf("completed row = %q, want suffix %q", row[0], want)
 	}
 }

@@ -33,6 +33,7 @@ var (
 	stateStyles   map[agents.State]lipgloss.Style
 	asanaStyles   map[string]lipgloss.Style // by Asana project or enum option color
 	branchStyle   lipgloss.Style
+	subtaskStyle  lipgloss.Style   // a list subtask's marker and parent name
 	tagStyles     []lipgloss.Style // leading [TAG] of ticket titles
 	// Mode pills: normal (also PLACES and loading), filter, read, and edit.
 	normalPill, filterPill, readPill, editPill lipgloss.Style
@@ -83,7 +84,7 @@ func applyPalette(p config.Palette) {
 			asanaStyles[name] = lipStyle(family.style)
 		}
 	}
-	branchStyle = lipStyle(c.Branch)
+	branchStyle, subtaskStyle = lipStyle(c.Branch), lipStyle(c.Asana.Purple)
 	authorStyles, tagStyles = cycleStyles(authorStyles, c.Authors), cycleStyles(tagStyles, c.TitleTags)
 	normalPill, filterPill = pillStyle(c.Mode.Normal), pillStyle(c.Mode.Filter)
 	readPill, editPill = pillStyle(c.Mode.Read), pillStyle(c.Mode.Edit)

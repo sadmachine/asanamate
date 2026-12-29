@@ -327,6 +327,7 @@ branch_field = ""
 [colors.asana]
 # Project markers and enum options use these hue families. Unset values
 # use error, pinned, warn, ok, working, accent, viewing, viewing, and muted.
+# purple also colors a list subtask's marker and parent name.
 # red = "1"
 # orange = "208"
 # yellow = "3"

@@ -367,11 +367,16 @@ func (m *Model) listRow(i int, cols []int) (row []string, tail string) {
 		nameStyle = dimStyle
 	}
 	name = tagTitle(name, nameStyle)
-	title := dimStyle.Render(mark) + "  " + name
 	if t.Parent != nil {
-		// A subtask names its parent after its title.
-		title += dimStyle.Render("  " + m.sym.child + " " + ticket.OneLine(t.Parent.Name))
+		// The marker leads so a long title cannot push it off the row.
+		style := subtaskStyle
+		if t.Completed {
+			style = dimStyle
+		}
+		name = style.Render(m.sym.subtask) + " " + name + dimStyle.Render("  part of ") +
+			style.Italic(true).Render(ticket.OneLine(t.Parent.Name))
 	}
+	title := dimStyle.Render(mark) + "  " + name
 	rc, today := m.rowContext(), m.now()
 	if m.deps.Config.List.Layout == config.LayoutMulti {
 		var parts []string
@@ -419,6 +424,9 @@ func (m *Model) rowCols(width int) []int {
 	columns := m.listColumns()
 	// The title line also holds the check mark and the two spaces after it.
 	room := min(m.titleW, minTitleW) + ansi.StringWidth(m.sym.open) + 2
+	if slices.ContainsFunc(m.visible, func(t asana.Task) bool { return t.Parent != nil }) {
+		room += ansi.StringWidth(m.sym.subtask) + 1
+	}
 	var order, deadlines []int
 	for j := len(cols) - 1; j >= 0; j-- {
 		field := strings.TrimSpace(columns[j].Field)

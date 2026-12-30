@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.6
 
 - Check only the asana-sessions marketplace in Codex so unrelated marketplace
   requests cannot stall plugin refresh or doctor. Failed provider checks stop
@@ -9,6 +9,12 @@
   dependencies to fix published vulnerabilities.
 - Update the shipped `cross-spawn` (7.1.2) dependency to fix
   GHSA-ghv9-86vm-4v8m.
+- Update the pinned Claude Agent SDK from 0.3.301 to 0.3.339. The shrinkwrap
+  now also lists the SDK's Windows arm64 platform package.
+- After upgrading, run `/hooks` in Codex and trust the asana-sessions hooks
+  again. Codex 0.180.0 ties trust to the plugin's contents, including its
+  version, so it skips the hooks after every asana-sessions upgrade until you
+  review them, even when the hook commands are unchanged.
 
 ## 0.1.5
 

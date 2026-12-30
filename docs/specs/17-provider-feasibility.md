@@ -483,3 +483,48 @@ only the registered folder path changed, which the migration checks cover.
 Codex registration is unchanged. Earlier observations above remain the
 evidence for hook firing, trust, the explicit skill, disable/remove, and
 missing-helper cases.
+
+## 0.1.6 live gate (2026-12-29)
+
+The user authorized a focused live gate for 0.1.6, which scopes the Codex
+plugin listing to this package's marketplace, stops pruning after a failed
+refresh, and updates shipped dependencies. Versions: Claude Code 2.1.358,
+Codex CLI 0.180.0, Node 24.18.0, and the pinned Claude Agent SDK 0.3.339.
+Provider executables ran through `caveman`. Both providers used disposable
+homes, state, and working directories. Codex received only a copied
+`auth.json`, removed after each run. No personal history was copied.
+
+- `scripts/live-reentrancy.sh` passed all 24 checks across both providers. One
+  hook claimed each link, both batches finished in 1 second, and no lock
+  remained.
+- Claude's plugin passed `claude plugin validate`, with only the optional icon
+  warning.
+- The published `asana-sessions/v0.1.5` assets matched their checksums. With
+  both plugins registered by 0.1.5, installing the packed 0.1.6 tarball
+  re-registered both at 0.1.6. Claude stayed registered through `current`.
+  Two more installs kept Claude `ready` and pruned only install directories
+  older than the previous one. `setup` could be repeated, and `remove`
+  unregistered both plugins.
+- Codex `hooks/list` showed exactly one prompt, one PostToolUse, and one Stop
+  hook from the plugin.
+- Codex 0.180.0 reports a plugin hook's hash as `<definition>/<content>` and
+  saves it as `trusted_hash` and `trusted_content_hash`. The content hash
+  changes with the plugin version. Hooks trusted at 0.1.5 therefore became
+  `modified` after the upgrade although their commands were unchanged, and
+  setup and doctor reported `untrusted`. The changelog tells users to trust
+  the hooks again.
+- With the reviewed 0.1.6 definitions trusted, one `codex exec` turn with a
+  task URL deferred the link at the prompt hook. PostToolUse fired for `Bash`
+  and `apply_patch`, and every event carried `transcript_path`. The pending
+  entry stayed until Stop, which linked `Conversation [asana:<GID>]` and
+  cleared it. No lock remained.
+
+Two earlier Codex turns ran while the harness had saved the trust hash in the
+wrong form. Codex marked the plugin hooks `Failed`, linked nothing, and both
+turns finished normally, so untrusted hooks still leave the chat usable.
+
+Not run: a real Claude turn, because the disposable CLAUDE_CONFIG_DIR has no
+login. Also not repeated: interactive title generation before PostToolUse, the
+link persisting across a resumed Codex turn, the explicit skill, and
+missing-helper cases. Hook code, `hooks.json`, and the skills are unchanged
+since 0.1.5, so earlier observations above remain the evidence for those.

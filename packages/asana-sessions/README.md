@@ -184,7 +184,7 @@ Exercised on macOS with disposable provider homes:
 | Component | Version |
 |---|---|
 | Node | 24.18.0 |
-| `@anthropic-ai/claude-agent-sdk` | 0.3.301 (pinned) |
+| `@anthropic-ai/claude-agent-sdk` | 0.3.339 (pinned) |
 | Claude Code | 2.1.301 |
 | Codex CLI | 0.162.1 |
 

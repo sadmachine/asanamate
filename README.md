@@ -314,9 +314,9 @@ the cards view puts the agents and subtasks beside the details card. Each
 subtask row shows its schedule and assignee, and `j`/`k` select each subtask,
 Blocked by, and Blocking row: `enter` opens that ticket, `x` completes or
 reopens it. A subtask shows its parent on a line above its title, which
-`enter` opens, and in the list a subtask's title is followed by its parent's
-name. The cards
-view's Comments and All tabs show the ticket's comments, or its whole activity
+`enter` opens. In the list, a marker leads a subtask's title (a puzzle piece
+with `symbols = "nerd"`), and its parent's name shows after an `↑` on the right
+of the row when there is room. The cards view's Comments and All tabs show the ticket's comments, or its whole activity
 with system changes such as assignment and due dates on faint lines between the
 comments; `enter` on the tabs switches them, and the choice holds until you
 quit. The markdown view always shows the whole activity. In narrower terminals the list
@@ -1289,7 +1289,7 @@ pink = "#f76c7c"
 | `more` | `+N more` badge on Activity events in a row on one ticket |
 | `branch` | branch column, ticket header chip, and Details branch field |
 | `title_tags` | stable colors for leading bracket tags in ticket titles; defaults to `authors` |
-| `asana.red`, `.orange`, `.yellow`, `.green`, `.teal`, `.blue`, `.purple`, `.pink`, `.gray` | Asana project markers and enum option colors |
+| `asana.red`, `.orange`, `.yellow`, `.green`, `.teal`, `.blue`, `.purple`, `.pink`, `.gray` | Asana project markers and enum option colors; `.purple` also colors a list subtask's marker and parent name |
 | `authors` | comment authors' dots and gutters and `initials` badges, cycled |
 | `mode.normal`, `mode.filter`, `mode.read`, `mode.edit` | statusline mode pills |
 | `markdown.text`, `.heading`, `.h1`, `.link`, `.code`, `.code_block`, `.quote`, `.rule` | reading pane Markdown, on top of glamour's dark or light style |

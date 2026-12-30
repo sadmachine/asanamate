@@ -5,6 +5,36 @@ section and, only when needed, a `### Changed` section; see AGENTS.md.
 Unreleased highlights wait in `unreleased/`, one file per change, until a
 release moves them here.
 
+## v0.4.12
+
+### New
+
+- **Work tickets with coding agents in tmux.** Asanamux is a separate,
+  optional tool that takes tickets from the first agent chat through commit
+  review to merge requests and cleanup. Try it:
+  [install asanamux](https://github.com/sadmachine/asanamux#install).
+- **Clear Since you looked.** Return a ticket's new comments and changes to
+  their places in the activity once you have read them. Try it: press `M`
+  while the card shows. Reloading with `r` clears it too, then lists only
+  what the reload brought in.
+- **Go back one picker.** Press `backspace` in an edit or action picker to revisit the previous choice. In search mode, Backspace still deletes text.
+- **Draft a comment from the command line.** Run
+  `asanamate draft <gid> - < comment.md` to save a comment without posting
+  it, then `asanamate read --comment <gid>` to open the ticket with that
+  draft in the comment editor, ready to review and post.
+
+### Changed
+
+- **Agent status rests in the background.** While the terminal is unfocused,
+  or its tmux pane is hidden or not active, asanamate stops running
+  `agents.command` and animating the spinner, then catches up when you
+  return. To keep checking at a slower pace, set `background_interval` under
+  `[agents]`, such as `"1m"`. In tmux, turn on `set -g focus-events on`.
+- **Subtasks stand out in the list.** A marker now leads every subtask's
+  title, so long titles no longer hide it, and the parent's name sits on the
+  right after an `↑` when the row has room. Try it: filter with `is:subtask`.
+- **Themes draw their own background.** Presets now set their background and text color while asanamate runs, so light themes look light in a dark terminal, and panes without focus get a darker shade. Your installed preset files are kept as they are: to get the backgrounds, delete them from `~/.config/asanamate/themes` and rerun `install-themes.sh`. To keep your terminal's background, press `s`, then `b`.
+
 ## v0.4.11
 
 ### New

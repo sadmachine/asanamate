@@ -1,0 +1,21 @@
+go.mod
+  s_29c06c150adba4::t_6c46ab2c7e4f24 16
+go.sum
+  s_29c06c150adba4::t_3a500fbe940ba1 37-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "40342af2531d575eec754fbd3f92af6a8fa834d4",
+  "prompts": {},
+  "sessions": {
+    "s_29c06c150adba4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "783a888a-0347-4508-a47d-7a44dc4e08a2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Austin Fishbaugh <austinfishbaugh@imarc.com>"
+    }
+  }
+}
